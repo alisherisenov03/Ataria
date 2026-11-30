@@ -9,12 +9,12 @@ GOLD = (232, 192, 104)
 F = lambda w, s: ImageFont.truetype(os.path.join(FONTS, f'Montserrat-{w}.ttf'), s)
 znak = Image.open(os.path.join(ROOT, 'brand/logo/ataria_znak_white.png')).convert('RGBA')
 
-def fit(p):
+def fit(p, raw=False):
     im = Image.open(p).convert('RGB'); r = max(W / im.width, H / im.height)
     im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
     l, t = (im.width - W) // 2, (im.height - H) // 2
     im = im.crop((l, t, l + W, t + H))
-    return im if os.path.basename(p).startswith('h') else grade(im)   # кадры Soul (h*) уже в нужном стиле
+    return im if raw or os.path.basename(p).startswith('h') else grade(im)   # кадры Soul (h*) уже в нужном стиле
 
 def grade(im, k=1.0):
     """Мягкая цветокоррекция под кадр №3: чуть приглушить цвет, приподнять тени, тёплый оттенок, лёгкое зерно."""
@@ -83,7 +83,7 @@ block(im, 'СОВЕТ', 'Муку — через сито', 'Тесто полу
 save(im, 'Посты/06_совет_мука.jpg')
 # --- карусель «Баурсаки»
 C = 'Карусель_Баурсаки/'
-im = fit(G('c1.png')); grad(im, True, 700, .6)
+im = fit(G('c1.png'), raw=True); grad(im, True, 700, .6)   # обложка — в прежнем стиле, без цветокоррекции (решение владельца)
 block(im, 'РЕЦЕПТ', 'Баурсаки\nкак у апы', 'Пышные, на молоке.\nСохраните, чтобы не потерять →'); save(im, C + '01.jpg')
 im = fit(G('c2.png')); grad(im, True, 640, .55)
 block(im, 'ШАГ 1 · ПРОДУКТЫ', 'Что нужно', '500 г муки · 250 мл тёплого молока\n1 яйцо · 7 г сухих дрожжей\n1 ст. л. сахара · 1 ч. л. соли\n30 г сливочного масла'); save(im, C + '02.jpg')
