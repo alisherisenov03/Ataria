@@ -62,7 +62,7 @@ def save(im, name):
 os.makedirs(os.path.join(OUT, 'Посты'), exist_ok=True); os.makedirs(os.path.join(OUT, 'Карусель_Баурсаки'), exist_ok=True)
 G = lambda n: os.path.join(GEN, n)
 # --- лента (номер = позиция в сетке, слева направо, сверху вниз)
-for n, src in [('01_лепёшка', f'{TEST}/01.jpg'), ('03_чай', f'{TEST}/02.jpg'), ('05_комбайн', os.path.join(OUT, '_src/04_комбайн_исправлен.jpg')),
+for n, src in [('01_мама_и_сын_тесто', G('h1.png')), ('запас_лепёшка', f'{TEST}/01.jpg'), ('03_чай', f'{TEST}/02.jpg'), ('05_комбайн', os.path.join(OUT, '_src/04_комбайн_исправлен.jpg')),
                ('08_утро_кухня', f'{TEST}/03.jpg'), ('04_казы', G('f4.png')), ('07_ужин_Алматы', G('f6.png')),
                ('09_манты', G('f9.png'))]:
     save(fit(src), f'Посты/{n}.jpg')
@@ -91,7 +91,7 @@ for i, (t, f, c) in enumerate([('ПРИГОТОВИЛИ?', F('Black', 72), (255,
     y = [620, 730, 780, 900][i]; d.text(((W - d.textlength(t, font=f)) / 2, y), t, font=f, fill=c)
 im.save(os.path.join(OUT, C + '06.jpg'), quality=92, subsampling=0)
 # --- превью сетки
-order = ['01_лепёшка', None, '03_чай', '04_казы', '05_комбайн', '06_совет_мука', '07_ужин_Алматы', '08_утро_кухня', '09_манты']
+order = ['01_мама_и_сын_тесто', None, '03_чай', '04_казы', '05_комбайн', '06_совет_мука', '07_ужин_Алматы', '08_утро_кухня', '09_манты']
 tw, th, gap = 360, 450, 6; sheet = Image.new('RGB', (tw * 3 + gap * 2, th * 3 + gap * 2), (255, 255, 255))
 for i, n in enumerate(order):
     p = os.path.join(OUT, 'Карусель_Баурсаки/01.jpg' if n is None else f'Посты/{n}.jpg')
