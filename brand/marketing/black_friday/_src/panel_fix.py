@@ -52,11 +52,11 @@ def replace_print(img, rect, text, weight='SemiBold', thr=18, cap=None, shape='r
     base[py:py + H, px:px + W] = reg * (1 - al[..., None]) + c * al[..., None]
     return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
 
-def _seg_canvas(W, H, text='10:00'):
+def _seg_canvas(W, H, text='10:00', thick=.12):
     """7-сегментный «10:00» на чёрном холсте W×H (горит) + маска «призраков» 88:88."""
     lit = np.zeros((H, W), np.float32); ghost = np.zeros((H, W), np.float32)
     SEG = {'1': 'bc', '0': 'abcdef', '8': 'abcdefg'}
-    dh = min(H * .78, W / 3.45); dw = dh * .5; t = dh * .12; sk = dh * .08; gap = t * .2
+    dh = min(H * .78, W / 3.45); dw = dh * .5; t = dh * thick; sk = dh * .08; gap = t * .2
     slots = [0, 1, None, 2, 3]; total = 4 * dw + 3 * t * 1.4 + t * 1.6; x = (W - total) / 2; y = (H - dh) / 2
     def poly(seg, ox):
         X, Y = ox, y
@@ -81,17 +81,17 @@ def _seg_canvas(W, H, text='10:00'):
         ox += dw + t * 1.4
     return lit, ghost
 
-def display_digits(img, quad, color=(185, 215, 255), glow=(60, 130, 255), strength=.88, ss=4):
+def display_digits(img, quad, color=(185, 215, 255), glow=(60, 130, 255), strength=.88, ss=4, thick=.12, glow_k=.55, ghost=1.0):
     """quad — 4 угла области цифр на стекле (TL, TR, BR, BL) в координатах кадра. Яркость — аддитивно (screen)."""
     a = np.array(img).astype(np.float32) / 255; q = np.array(quad, np.float32)
     W = int(max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[3])) * ss); H = int(max(np.linalg.norm(q[3] - q[0]), np.linalg.norm(q[2] - q[1])) * ss)
-    lit, ghost = _seg_canvas(W, H)
+    lit, gh = _seg_canvas(W, H, thick=thick)
     M = cv2.getPerspectiveTransform(np.array([[0, 0], [W, 0], [W, H], [0, H]], np.float32), q)
     h, w = a.shape[:2]
-    L = cv2.warpPerspective(lit, M, (w, h), flags=cv2.INTER_AREA); G = cv2.warpPerspective(ghost, M, (w, h), flags=cv2.INTER_AREA)
+    L = cv2.warpPerspective(lit, M, (w, h), flags=cv2.INTER_AREA); G = cv2.warpPerspective(gh, M, (w, h), flags=cv2.INTER_AREA) * ghost
     L = cv2.GaussianBlur(L, (0, 0), .55); halo = cv2.GaussianBlur(L, (0, 0), max(1.5, H / ss * .09))
     col = np.array(color) / 255; gl = np.array(glow) / 255
-    add = (L[..., None] * col * .95 + halo[..., None] * gl * .55 + G[..., None] * np.array([.012, .016, .022])) * strength
+    add = (L[..., None] * col * .95 + halo[..., None] * gl * glow_k + G[..., None] * np.array([.012, .016, .022])) * strength
     out = 1 - (1 - a) * (1 - np.clip(add, 0, 1))                                                    # screen
     sd = .012; out += np.random.default_rng(5).normal(0, sd, out.shape) * (L[..., None] > .05)
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
