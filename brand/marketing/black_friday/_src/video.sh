@@ -6,7 +6,7 @@ python3 - "$D" "$T" <<'PY'
 import sys, os
 from PIL import Image, ImageFilter
 D, T = sys.argv[1], sys.argv[2]
-fr = [os.path.join(D, 'Сторис_9x16/01.jpg')] + [os.path.join(D, f'Instagram_4x5/{i:02d}.jpg') for i in range(2, 8)]
+fr = [os.path.join(D, "Сторис_9x16/01.jpg")] + [os.path.join(D, f"Instagram_4x5/{i:02d}.jpg") for i in range(2, 7)] + [os.path.join(D, "Сторис_9x16/02.jpg")]
 for k, f in enumerate(fr):
     im = Image.open(f).convert('RGB')
     if im.size != (1080, 1920):
