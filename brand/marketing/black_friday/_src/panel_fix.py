@@ -139,9 +139,10 @@ def _seg_real(W, H, text='10:00'):
     """Цифры как на реальном дисплее: 4 знакоместа на всю ширину окна, наклон, тонкие сегменты со скосами."""
     lit = np.zeros((H, W), np.float32)
     SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '5': 'afgcd', '8': 'abcdefg'}
-    padx, pady = W * .05, H * .12; dh = H - 2 * pady; t = dh * .11; sk = dh * .16; gap = t * .18
-    sp = dh * .3; colon_w = dh * .2; dw = min(dh * .52, (W - 2 * padx - colon_w - 3 * sp) / 4)
-    padx = (W - (4 * dw + 3 * sp + colon_w)) / 2
+    k = 4 * .6 + 3 * .17 + .18
+    dh = min(H * .84, W * .93 / k); t = dh * .08; sk = dh * .12; gap = t * .18
+    dw, sp, colon_w = dh * .6, dh * .17, dh * .18
+    padx = (W - (4 * dw + 3 * sp + colon_w)) / 2; pady = (H - dh) / 2
     def poly(seg, X):
         Y = pady; tt = t
         P = {'a': [(X + gap + tt * .6, Y), (X + dw - gap - tt * .6, Y), (X + dw - gap - tt * 1.2, Y + tt), (X + gap + tt * 1.2, Y + tt)],
@@ -186,10 +187,10 @@ def buttons_real2(img, centers, ring_r, inner_r):
     """Кнопки как на реальном фото: внутренность — тёмное стекло, тонкое светлое голубоватое кольцо, чёткие TIME / + / −."""
     a = np.array(img).astype(np.float32); h, w = a.shape[:2]; ss = 8
     for (cx, cy), t in zip(centers, ['TIME', '+', '−']):
-        R = int(ring_r + 3); x0, y0 = int(cx - R), int(cy - R); reg = a[y0:y0 + 2 * R, x0:x0 + 2 * R]
+        R = int(ring_r + 6); x0, y0 = int(cx - R), int(cy - R); reg = a[y0:y0 + 2 * R, x0:x0 + 2 * R]
         yy, xx = np.mgrid[0:2 * R, 0:2 * R].astype(np.float32); d = np.hypot(xx - (cx - x0), yy - (cy - y0))
-        glass = np.median(np.concatenate([reg[(d > ring_r + 1.5) & (d < ring_r + 3)]]), axis=0)
-        inner = np.clip((ring_r - .8 - d) / 1.0, 0, 1)[..., None]                                    # залить старую подпись стеклом
+        glass = np.median(reg[(d > ring_r + 3.2) & (d < ring_r + 5)], axis=0)
+        inner = np.clip((ring_r + 2.8 - d) / 1.2, 0, 1)[..., None]                                   # стереть старое кольцо и подпись
         reg = reg * (1 - inner) + glass * inner
         ring = np.clip(1 - np.abs(d - ring_r) / .75, 0, 1)[..., None] * .85                           # новое кольцо
         reg = reg * (1 - ring) + np.array([178, 196, 232]) * ring
@@ -198,7 +199,8 @@ def buttons_real2(img, centers, ring_r, inner_r):
         bb = dd.textbbox((0, 0), t, font=f); tw, th = bb[2] - bb[0], bb[3] - bb[1]
         tmp = Image.new('L', (tw + 4, th + 4), 0); ImageDraw.Draw(tmp).text((2 - bb[0], 2 - bb[1]), t, font=f, fill=255)
         if t == 'TIME': tmp = tmp.resize((int(tmp.width * .8), tmp.height), Image.LANCZOS)
-        m.paste(tmp, (int((cx - x0) * ss - tmp.width / 2), int((cy - y0) * ss - tmp.height / 2)))
+        dy = ss * .9 if t == '−' else 0   # минус визуально по центру кольца
+        m.paste(tmp, (int((cx - x0) * ss - tmp.width / 2), int((cy - y0) * ss - tmp.height / 2 + dy)))
         al = np.asarray(m.resize((2 * R, 2 * R), Image.LANCZOS)).astype(np.float32)[..., None] / 255
         reg = reg * (1 - al) + np.array(REAL_LBL) * al
         a[y0:y0 + 2 * R, x0:x0 + 2 * R] = reg
