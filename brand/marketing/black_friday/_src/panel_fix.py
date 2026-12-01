@@ -208,15 +208,15 @@ def buttons_real2(img, centers, ring_r, inner_r):
 
 
 # ---------------- Подсказки над дисплеем «как на реальном фото» ----------------
-def hint_text(img, rect, text, cap, weight='Medium', track=.10, color=None, thr=14, sharp=.4):
+def hint_text(img, rect, text, cap, weight='Medium', track=.10, color=None, thr=14, sharp=.4, erase='glyph'):
     """Как replace_print, но с разрядкой букв (на реальной панели текст разрежен) и средним начертанием."""
     a = np.array(img); x0, y0, x1, y1 = rect
     roi = a[y0:y1, x0:x1].astype(np.int16); lum = roi.mean(axis=2)
     bg = cv2.medianBlur(lum.astype(np.uint8), 9).astype(np.int16); g = ((lum - bg) > thr).astype(np.uint8)
     ys, xs = np.nonzero(g); col = roi[g > 0].reshape(-1, 3)
     color = np.array(color if color is not None else (np.percentile(col, 92, axis=0) if len(col) > 5 else (215, 215, 215)), np.float32)
-    cy = (ys.min() + ys.max()) / 2 + y0 if len(ys) else (y0 + y1) / 2; cx = (x0 + x1) / 2
-    mask = np.zeros(a.shape[:2], np.uint8); mask[y0:y1, x0:x1] = cv2.dilate(g, np.ones((3, 3), np.uint8)) * 255
+    cy = (ys.min() + ys.max()) / 2 + y0 if (len(ys) and erase != 'rect') else (y0 + y1) / 2; cx = (x0 + x1) / 2
+    mask = np.zeros(a.shape[:2], np.uint8); mask[y0:y1, x0:x1] = 255 if erase == 'rect' else cv2.dilate(g, np.ones((3, 3), np.uint8)) * 255
     base = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), mask, 3, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB).astype(np.float32)
     ss = 8; f = _font(int(cap * ss / .72), weight); tr = f.size * track
     ws = [ImageDraw.Draw(Image.new('L', (1, 1))).textlength(c, font=f) for c in text]; Wt = int(sum(ws) + tr * (len(text) - 1) + 4 * ss)
