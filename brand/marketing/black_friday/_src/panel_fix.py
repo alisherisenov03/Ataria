@@ -205,3 +205,51 @@ def buttons_real2(img, centers, ring_r, inner_r):
         reg = reg * (1 - al) + np.array(REAL_LBL) * al
         a[y0:y0 + 2 * R, x0:x0 + 2 * R] = reg
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+# ---------------- Подсказки над дисплеем «как на реальном фото» ----------------
+def hint_text(img, rect, text, cap, weight='Medium', track=.10, color=None, thr=14, sharp=.4):
+    """Как replace_print, но с разрядкой букв (на реальной панели текст разрежен) и средним начертанием."""
+    a = np.array(img); x0, y0, x1, y1 = rect
+    roi = a[y0:y1, x0:x1].astype(np.int16); lum = roi.mean(axis=2)
+    bg = cv2.medianBlur(lum.astype(np.uint8), 9).astype(np.int16); g = ((lum - bg) > thr).astype(np.uint8)
+    ys, xs = np.nonzero(g); col = roi[g > 0].reshape(-1, 3)
+    color = np.array(color if color is not None else (np.percentile(col, 92, axis=0) if len(col) > 5 else (215, 215, 215)), np.float32)
+    cy = (ys.min() + ys.max()) / 2 + y0 if len(ys) else (y0 + y1) / 2; cx = (x0 + x1) / 2
+    mask = np.zeros(a.shape[:2], np.uint8); mask[y0:y1, x0:x1] = cv2.dilate(g, np.ones((3, 3), np.uint8)) * 255
+    base = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), mask, 3, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB).astype(np.float32)
+    ss = 8; f = _font(int(cap * ss / .72), weight); tr = f.size * track
+    ws = [ImageDraw.Draw(Image.new('L', (1, 1))).textlength(c, font=f) for c in text]; Wt = int(sum(ws) + tr * (len(text) - 1) + 4 * ss)
+    asc, desc = f.getmetrics(); m = Image.new('L', (Wt, asc + desc + 4 * ss), 0); d = ImageDraw.Draw(m); x = 2 * ss
+    for c, w in zip(text, ws): d.text((x, 2 * ss), c, font=f, fill=255); x += w + tr
+    bb = m.getbbox(); m = m.crop(bb)
+    m = m.resize((max(1, round(m.width / ss)), max(1, round(m.height / ss))), Image.LANCZOS)
+    al = cv2.GaussianBlur(np.asarray(m).astype(np.float32) / 255, (0, 0), sharp); H, W = al.shape
+    px, py = int(round(cx - W / 2)), int(round(cy - H / 2)); reg = base[py:py + H, px:px + W]
+    sd = _noise_std(a.mean(axis=2), mask); c = color + np.random.default_rng(3).normal(0, sd * .8, reg.shape)
+    base[py:py + H, px:px + W] = reg * (1 - al[..., None]) + c * al[..., None]
+    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
+
+def icon_from_ref(ref_img, box):
+    """Маска иконки с реального фото (светлая печать на тёмном корпусе) → 0..1."""
+    r = np.array(ref_img.crop(box).convert('L')).astype(np.float32)
+    bg = cv2.medianBlur(r.astype(np.uint8), 21).astype(np.float32)
+    m = cv2.GaussianBlur(r - bg, (0, 0), 1.2); m = np.clip((m - 14) / 22, 0, 1); return m
+
+def transplant_icon(img, mask_src, box, color=None, thr=9, sharp=.4):
+    """Стереть ИИ-иконку в box (по маске печати) и поставить реальную иконку, вписанную по высоте в box."""
+    a = np.array(img); x0, y0, x1, y1 = box
+    roi = a[y0:y1, x0:x1].astype(np.int16); lum = roi.mean(axis=2)
+    bg = cv2.medianBlur(lum.astype(np.uint8), 9).astype(np.int16); g = ((lum - bg) > thr).astype(np.uint8)
+    col = roi[g > 0].reshape(-1, 3)
+    color = np.array(color if color is not None else (np.percentile(col, 92, axis=0) if len(col) > 5 else (215, 215, 215)), np.float32)
+    mask = np.zeros(a.shape[:2], np.uint8); mask[y0:y1, x0:x1] = 255   # стираем всю область иконки целиком
+    base = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), mask, 5, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB).astype(np.float32)
+    ys, xs = np.nonzero(mask_src > .3); ms = mask_src[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    bw, bh = x1 - x0, y1 - y0; k = min(bw / ms.shape[1], bh / ms.shape[0]) * .82
+    al = cv2.resize(ms, (max(1, int(ms.shape[1] * k)), max(1, int(ms.shape[0] * k))), interpolation=cv2.INTER_AREA)
+    al = cv2.GaussianBlur(al, (0, 0), sharp); H, W = al.shape; px, py = x0 + (bw - W) // 2, y0 + (bh - H) // 2
+    reg = base[py:py + H, px:px + W]; sd = _noise_std(a.mean(axis=2), mask)
+    c = color + np.random.default_rng(4).normal(0, sd * .5, reg.shape[:2])[..., None]   # монохромное зерно
+    base[py:py + H, px:px + W] = reg * (1 - al[..., None]) + c * al[..., None]
+    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
