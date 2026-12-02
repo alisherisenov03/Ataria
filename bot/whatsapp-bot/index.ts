@@ -373,6 +373,11 @@ async function reply(phone: string, messageId: string) {
     "Каталог (id, название, цена, цена по промокоду, ссылка Kaspi):\n" +
     products.map((p) => `${p.id} | ${p.name} — ${p.note} | ${p.price} ₸ | ${p.promo_price} ₸ | ${p.kaspi_url}`).join("\n");
 
+  // owner-edited facts (table bot_knowledge): updated with SQL, no redeploy needed
+  const { data: facts } = await db.from("bot_knowledge").select("topic,content").eq("active", true).order("sort");
+  const factsText = "Справочник о комбайне (это проверенные факты; чего здесь нет — не придумывай, а уточняй у другого менеджера):\n" +
+    (facts ?? []).map((f) => `${f.topic}: ${f.content}`).join("\n");
+
   const messages = await history(phone);
   for (let turn = 0; turn < 6; turn++) {
     const response = await claude.beta.messages.create({
@@ -384,6 +389,7 @@ async function reply(phone: string, messageId: string) {
       system: [
         { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
         { type: "text", text: catalogText },
+        { type: "text", text: factsText },
       ],
       tools,
       messages,
