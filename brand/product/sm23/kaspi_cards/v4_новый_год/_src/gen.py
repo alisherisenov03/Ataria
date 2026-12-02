@@ -88,7 +88,12 @@ page(5, 5, f'''<div class="a wd sil sh" style="left:0;width:750px;text-align:cen
 <div class="a" style="left:48px;top:170px;width:654px;height:1px;background:rgba(216,181,116,.35)"></div>''', L('180deg', .75, 42))
 
 # 6 — Тесто и лапша
-page(6, 6, f'''<div class="a wd" style="left:40px;top:560px;font-size:11px;color:{G}">Тестораскатка · лапшерезка</div>
+page(6, 6, f'''<div class="a" style="left:32px;top:22px;width:306px;height:100px;background:rgba(14,13,12,.8);border:1px solid rgba(216,181,116,.45);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></div>
+<div class="a" style="left:38px;top:32px;width:146px;height:80px;border-radius:10px;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)"></div>
+<img class="a" src="file://{D}/fixed/noodle_cut.png" style="left:44px;top:42px;width:134px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))">
+<div class="a" style="left:192px;top:36px"><div class="wd" style="font-size:9.5px;color:{G}">+ в комплекте</div>
+<div class="h1 sil" style="font-size:23px;margin-top:6px">Лапшерезка</div><div class="lt" style="font-size:12px;margin-top:6px">ровная лапша<br>за минуты</div></div>
+<div class="a wd" style="left:40px;top:560px;font-size:11px;color:{G}">Тестораскатка · лапшерезка</div>
 <div class="a h1 sil sh" style="left:38px;top:582px;font-size:50px">Тесто для бешбармака</div>
 <div class="a lt" style="left:40px;top:646px;font-size:15px">8 толщин — от тонкого листа до плотного, ровная лапша за минуты</div>''', L('0deg', .9, 40))
 
