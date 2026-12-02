@@ -42,23 +42,17 @@ def pic(k, inner, img=None, pos='center', size='cover'):
     bg = f'background-image:url({U(img)});background-position:{pos};background-size:{size};' if img else 'background:#100e0d;'
     return f'<div class="pic" style="top:{k*T+P}px;{bg}">{inner}</div>'
 
-# 1 — 6 в 1: фото кухни сверху, снизу витрина из 6 насадок (студийные фото по реальным)
-PH = 1010
-att = [('a_tools', 'Миксер', 'венчик · лопатка · крюк'), ('a_blender', 'Блендер', 'стекло, 1,5 л'), ('a_grinder', 'Мясорубка', 'металл'),
-       ('a_slicer', 'Овощерезка', '3 барабана'), ('a_roller', 'Тестораскатка', '8 толщин'), ('a_noodle', 'Лапшерезка', 'широкая лапша')]
-cw = (S - 2 * 34 - 5 * 18) // 6
-cards = ''.join(f'''<div style="width:{cw}px">
-<div style="width:{cw}px;height:{cw}px;border-radius:14px;background:url({U("raw/"+f+".png")}) center/cover;box-shadow:0 0 0 1px rgba(216,181,116,.45),0 14px 24px rgba(0,0,0,.55)"></div>
-<div style="font-family:Man;font-weight:700;font-size:25px;margin-top:16px;text-align:center">{t}</div>
-<div class="lt" style="font-size:18px;margin-top:4px;text-align:center">{d}</div></div>''' for f, t, d in att)
-h.append(pic(0, f'''<div class="a" style="left:0;top:0;width:{S}px;height:{PH}px;background:url({U("fixed/1.png")}) 50% 38%/cover"></div>
-<div class="a" style="left:0;top:0;width:{S}px;height:{PH}px;background:radial-gradient(ellipse 60% 65% at 12% 25%,rgba(8,7,6,.85),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))"></div>
-<div class="a" style="left:0;top:{PH-260}px;width:{S}px;height:262px;background:linear-gradient(180deg,rgba(16,14,13,0),#100e0d)"></div>
+# 1 — 6 в 1: кухня на всё фото, справа — колонка насадок (крупные студийные фото)
+att = [('a_tools', 'Миксер', 'венчик · лопатка · крюк'), ('a_blender', 'Блендер', 'стекло, 1,5 л'), ('a_grinder', 'Мясорубка', 'металлический корпус'),
+       ('a_slicer', 'Овощерезка', '3 барабана'), ('a_roller', 'Тестораскатка', '8 толщин — на бешбармак'), ('a_noodle', 'Лапшерезка', 'широкая домашняя лапша')]
+rows = ''.join(f'''<div style="display:flex;align-items:center;gap:22px;height:180px;padding:12px;border-radius:20px;background:rgba(16,13,11,.72);border:1px solid rgba(216,181,116,.32);margin-bottom:14px;box-shadow:0 14px 30px rgba(0,0,0,.45)">
+<div style="width:156px;height:156px;flex:none;border-radius:13px;background:url({U("raw/"+f+".png")}) center/cover;box-shadow:0 0 0 1px rgba(216,181,116,.4)"></div>
+<div><div style="font-family:Man;font-weight:700;font-size:31px">{t}</div><div class="lt" style="font-size:21px;margin-top:6px">{d}</div></div></div>''' for f, t, d in att)
+h.append(pic(0, dark('radial-gradient(ellipse 55% 55% at 12% 20%,rgba(8,7,6,.85),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))') + dark('linear-gradient(270deg,rgba(8,7,6,.55) 0%,rgba(8,7,6,0) 40%)') + f'''
 <div class="a" style="left:72px;top:80px"><div class="wd" style="font-size:20px;color:{G}">Новогодняя коллекция</div>
 <div class="h1 sil sh" style="font-size:84px;margin-top:16px">Кухонный<br>комбайн</div>
 <div class="cn gold sh" style="font-size:176px;margin-top:10px">6 в 1</div></div>
-<div class="a" style="left:0;width:{S}px;text-align:center;top:{PH-40}px"><span class="wd" style="font-size:18px;color:{G}">шесть приборов в одном</span></div>
-<div class="a" style="left:34px;top:{PH+20}px;display:flex;gap:18px">{cards}</div>'''))
+<div class="a" style="right:44px;top:60px;width:560px">{rows}</div>''', 'fixed/1.png', '30% 45%'))
 
 # 2 — шестерни (рентген корпуса, логотип по центру)
 h.append(pic(1, dark('linear-gradient(0deg,rgba(8,7,6,.9) 0%,rgba(8,7,6,.6) 20%,rgba(8,7,6,0) 36%)') + f'''
