@@ -26,7 +26,7 @@ body{{width:{T}px;height:{T*N}px;position:relative;overflow:hidden;font-family:M
 .pic{{position:absolute;left:{P}px;width:{S}px;height:{S}px;background-size:cover;background-position:center;overflow:hidden;
   box-shadow:0 0 0 2px #c9a464,0 0 0 13px rgba(216,181,116,0),0 0 0 14px rgba(216,181,116,.55),0 40px 80px -20px rgba(0,0,0,.75),0 10px 30px rgba(0,0,0,.5)}}
 .sil{{background:linear-gradient(180deg,#fff 0%,#e4e6e9 45%,#a9adb3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
-.gold{{background:linear-gradient(180deg,#f6e4b8 0%,#d8b574 50%,#a77d3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.gold{{background:linear-gradient(180deg,#fbeccb 0%,#e6c486 50%,#b98d49 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important;filter:drop-shadow(0 4px 20px rgba(0,0,0,.55))}}
 .h1{{font-family:Man;font-weight:800;letter-spacing:-1.2px;line-height:.98}}
 .cn{{font-family:Osw;font-weight:600;text-transform:uppercase;line-height:1}}
 .wd{{font-family:Ten;text-transform:uppercase;letter-spacing:.32em}}
@@ -51,8 +51,8 @@ rows = ''.join(f'''<div style="display:flex;align-items:center;gap:22px;height:1
 <div><div style="font-family:Man;font-weight:700;font-size:31px">{t}</div><div class="lt" style="font-size:21px;margin-top:6px">{d}</div></div></div>''' for f, t, d in att)
 h.append(pic(0, dark('radial-gradient(ellipse 55% 55% at 12% 20%,rgba(8,7,6,.85),rgba(8,7,6,.45) 50%,rgba(8,7,6,0))') + dark('linear-gradient(270deg,rgba(8,7,6,.55) 0%,rgba(8,7,6,0) 40%)') + f'''
 <div class="a" style="left:72px;top:80px"><div class="wd" style="font-size:20px;color:{G}">Новогодняя коллекция</div>
-<div class="h1 sil sh" style="font-size:84px;margin-top:16px">Кухонный<br>комбайн</div>
-<div class="cn gold sh" style="font-size:176px;margin-top:10px">6 в 1</div></div>
+<div class="h1 sh" style="font-size:84px;margin-top:16px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.4)">Кухонный<br>комбайн</div>
+<div class="cn" style="font-size:176px;margin-top:10px;background:linear-gradient(180deg,#fff6dc 0%,#f2d28e 45%,#d9ad5f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(0,0,0,.6))">6 в 1</div></div>
 <div class="a" style="right:44px;top:60px;width:560px">{rows}</div>''', 'fixed/1.png', '30% 45%'))
 
 # 2 — шестерни (рентген корпуса, логотип по центру)
@@ -68,7 +68,11 @@ h.append(pic(2, dark('linear-gradient(270deg,rgba(8,7,6,.92) 0%,rgba(8,7,6,.85) 
 <div class="h1 sil" style="font-size:56px;margin-top:10px">скоростей<br>+ импульс P</div>
 <div style="height:1px;width:200px;margin:34px 0;background:linear-gradient(90deg,{G},rgba(216,181,116,0))"></div>
 <div class="lt" style="font-size:26px">Плавная регулировка — от нежного крема до тугого теста</div>
-<div class="lt" style="font-size:26px;margin-top:22px">Синяя подсветка шкалы</div></div>''', 'fixed/3.png'))
+<div class="lt" style="font-size:26px;margin-top:22px">Синяя подсветка шкалы</div></div>
+<div class="a" style="right:90px;bottom:170px;display:flex;align-items:center;gap:26px;flex-direction:row-reverse">
+<div style="width:300px;height:300px;flex:none;border-radius:50%;background:url({U("fixed/foot.jpg")}) center/cover;box-shadow:0 0 0 3px #c9a464,0 0 0 13px rgba(216,181,116,.5),0 24px 40px rgba(0,0,0,.6)"></div>
+<div style="text-align:right;width:300px"><div style="font-family:Man;font-weight:700;font-size:30px">Силиконовые присоски</div>
+<div class="lt" style="font-size:22px;margin-top:8px">комбайн не скользит даже при тугом тесте</div></div></div>''', 'fixed/3.png'))
 
 # 4 — подарок (живое фото)
 h.append(pic(3, dark('radial-gradient(ellipse 55% 50% at 16% 18%,rgba(8,7,6,.82),rgba(8,7,6,.4) 55%,rgba(8,7,6,0))') + f'''
