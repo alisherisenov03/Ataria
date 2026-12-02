@@ -58,7 +58,7 @@ page(1, 1, f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:
 <div class="a sm" style="left:40px;top:650px;font-size:12px;color:#fff;border:1px solid {G};border-radius:30px;padding:10px 20px">Гарантия 1 год</div>''', L('90deg', .8, 48))
 
 # 2 — Почему ATARIA
-rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Металл и стекло', 'Хлипкий пластик'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
+rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
 r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px">{ico('check', G, 20)}{a}</div>
 <div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:300;font-size:16px;color:#9a9a9a">{ico('cross', '#8a8a8a', 18)}{b}</div>''' for i, (a, b) in enumerate(rows))
 page(2, 2, f'''<div class="a wd" style="left:0;width:750px;text-align:center;top:30px;font-size:11px;color:#bbb">Почему выбирают</div>
