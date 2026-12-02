@@ -3,6 +3,7 @@
 Переходы: скульптурный атласный бант с золотыми искрами / заснеженная ветвь с шарами и золотой лентой — на стыках, поверх обеих рам.
 Низ ленты — сугроб со снегом и огоньками."""
 import os
+from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__))
 V4 = os.path.join(D, '../../v4_новый_год/_src/fonts')
 F = lambda n: f'file://{V4}/{n}'
@@ -82,7 +83,7 @@ for k, (f, w, tr) in enumerate(seams, 1):
     ratio = {'seam_bow': 820 / 3168, 'seam_branch': 1087 / 2854}[f]; hh = int(w * ratio)
     h.append(f'<img class="el" src="{U("el/"+f+".png")}" style="left:{(T-w)//2}px;top:{k*T-hh//2 - (10 if f=="seam_bow" else 0)}px;width:{w}px;transform:{tr}">')
 # сугроб внизу
-sw = T + 80; sh_ = int(sw * 644 / 3168)
+sw = T + 80; sh_ = int(sw * Image.open(os.path.join(D,"el/snow.png")).height / 3168)
 h.append(f'<img class="a" src="{U("el/snow.png")}" style="left:-40px;top:{N*T-sh_+30}px;width:{sw}px;filter:drop-shadow(0 -10px 20px rgba(0,0,0,.35))">')
 
 open(f'{D}/page.html', 'w').write(f'<!doctype html><meta charset="utf-8">{CSS}<body>{"".join(h)}</body>')
