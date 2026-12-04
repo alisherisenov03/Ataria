@@ -49,13 +49,13 @@ def page(n, img, body, shade=''):
 L = lambda d='90deg', a=.85, stop=55: f'<div class="a" style="inset:0;background:linear-gradient({d},rgba(8,7,6,{a}) 0%,rgba(8,7,6,0) {stop}%)"></div>'
 
 # 1 — Главная
-spec = lambda y, big, small: f'<div class="a" style="left:40px;top:{y}px"><div class="cn" style="font-size:46px;color:#f6d896;text-shadow:0 2px 14px rgba(0,0,0,.5)">{big}</div><div class="lt" style="font-size:12px;text-transform:uppercase;letter-spacing:.16em;margin-top:2px;color:#f2f2f2;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.6)">{small}</div></div>'
-page(1, '1b', f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:#f0d9a8">Новогодняя коллекция · 2027</div>
-<div class="a h1" style="left:38px;top:76px;font-size:50px;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)">Кухонный<br>комбайн</div>
-<div class="a" style="left:40px;top:190px;display:flex;align-items:baseline;gap:12px"><span class="cn" style="font-size:40px;color:#f6d896;text-shadow:0 2px 14px rgba(0,0,0,.5)">6 в 1</span></div>
+spec = lambda y, big, small: f'<div class="a" style="left:40px;top:{y}px"><div class="cn" style="font-size:46px;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.5))">{big}</div><div class="lt" style="font-size:12px;text-transform:uppercase;letter-spacing:.16em;margin-top:2px;color:#f2f2f2;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.6)">{small}</div></div>'
+page(1, 1, f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:#e6c88f">Новогодняя коллекция · 2027</div>
+<div class="a h1" style="left:38px;top:76px;font-size:50px;background:linear-gradient(180deg,#ffffff 0%,#f3f4f6 50%,#cdd1d7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.55))">Кухонный<br>комбайн</div>
+<div class="a" style="left:40px;top:190px;display:flex;align-items:baseline;gap:12px"><span class="cn" style="font-size:40px;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.5))">6 в 1</span></div>
 <div class="a ln" style="left:40px;top:268px;width:170px"></div>
 {spec(288,'2000 Вт','мощность мотора')}{spec(370,'7 л','чаша из стали')}{spec(452,'1,5 л','стеклянный блендер')}{spec(534,'12','насадок в комплекте')}
-<div class="a sm" style="left:40px;top:650px;font-size:12px;color:#fff;border:1px solid {G};border-radius:30px;padding:10px 20px;background:rgba(10,8,6,.35)">Гарантия 1 год</div>''', L('90deg', .62, 40))
+<div class="a sm" style="left:40px;top:650px;font-size:12px;color:#fff;border:1px solid {G};border-radius:30px;padding:10px 20px;background:rgba(10,8,6,.35)">Гарантия 1 год</div>''', L('90deg', .8, 48))
 
 # 2 — Почему ATARIA
 rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
