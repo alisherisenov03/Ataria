@@ -44,6 +44,8 @@ for s in a.keep:
     L,S=max(e),min(e)
     # pick the corner order whose 'up' points most upward in the photo (logo always upright)
     cands=[np.roll(box,k,0) for k in range(4)]
+    if L/S>1.8:   # long narrow label: run the logo along its length
+        cands=[c for c in cands if np.linalg.norm(c[1]-c[0])>=np.linalg.norm(c[3]-c[0])]
     def upness(b): u=(b[0]+b[1])/2-(b[3]+b[2])/2; return -u[1]/(np.linalg.norm(u)+1e-6)
     b=max(cands,key=upness).astype(np.float32)
     s_=14; cw,ch=int(np.linalg.norm(b[1]-b[0])*s_),int(np.linalg.norm(b[3]-b[0])*s_)
