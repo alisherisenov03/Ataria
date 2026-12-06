@@ -73,3 +73,9 @@ straight vertical side walls, satin stretched taut» + явно «NOT airy / puf
 Посадка наволочки (замечание владельца): атлас сидит в обтяжку, как перчатка, без свободной ткани, клапанов и острых уголков.
 В промпт: «FITTED satin pillowcase … skin-tight … NO loose fabric, NO flaps, NO pointed corners/ears, NO overhanging edges».
 | gen/silk_21_tea_sitting_labels.png | f42ade2b-e11d-43a0-9d38-61f59a77c360 (с нуля) + логотипы на 4 бирках | героиня сидит по-турецки среди подушек, смеётся, чашка с блюдцем |
+| gen/silk_22_side_sleep_top_labels.png | 8b1489ee-7a11-4400-b88e-14b5ec6d794f (с нуля, идея Claude) + логотипы | вид сверху: спит на боку на подушке, ещё две рядом; та же розовая серия |
+
+## Серия «Розовая студия» (Instagram) — единый стиль
+Розовый бесшовный фон-циклорама, мягкий рассеянный свет, палитра: фон ≈ #e5a7af, пижама ≈ #995c60, подушки ≈ #dfb3b9.
+Героиня — `characters/silk_heroine`. Кадры серии: silk_04 (лежит среди подушек), silk_16 (обнимает), silk_20 (стопка),
+silk_21 (чай), silk_22 (спит на боку, сверху).
