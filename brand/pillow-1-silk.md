@@ -63,3 +63,8 @@
 - После: вклеить результат в исходник по размытой маске (оригинал вне маски сохраняется пиксель в пиксель),
   фон в маске выровнять гладкой подгонкой, логотип на бирку — `fix_labels.py --box x0,y0,x1,y1`.
 | gen/silk_17_stack_lean_labels.png | 07142f94-e784-4dfe-8a0e-98989d1a19f2 (с нуля) + логотипы на 11 бирках | героиня облокотилась на стопку из 12 подушек, 2 подушки на полу; толщина ≈12 см по росту героини |
+| gen/silk_18_stack_firm.png | 6a646bb1-… | попытка «упругие»: стопка ровнее, но подушки на полу пухлые и обе справа — брак |
+| gen/silk_19_stack_firm_v2_labels.png | 1626e777-e31f-43f4-b7f6-734de669ab9c (с нуля) + логотипы на 13 бирках | упругие подушки (плотная пена, ровные стенки, атлас натянут), щека на руках, композиция как у образца |
+
+Приём для упругости: в промпте «solid dense orthopedic memory foam, moulded foam block wrapped tightly in satin, sharp crisp edges,
+straight vertical side walls, satin stretched taut» + явно «NOT airy / puffy / inflated / down cushion».
