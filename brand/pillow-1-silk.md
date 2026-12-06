@@ -79,3 +79,8 @@ straight vertical side walls, satin stretched taut» + явно «NOT airy / puf
 Розовый бесшовный фон-циклорама, мягкий рассеянный свет, палитра: фон ≈ #e5a7af, пижама ≈ #995c60, подушки ≈ #dfb3b9.
 Героиня — `characters/silk_heroine`. Кадры серии: silk_04 (лежит среди подушек), silk_16 (обнимает), silk_20 (стопка),
 silk_21 (чай), silk_22 (спит на боку, сверху).
+| gen/silk_23_side_sleep_low.png | 4ab79142-… | брак: голова на руке, подушка сбоку как прямоугольный брусок |
+| gen/silk_24_side_sleep_low_v2_labels.png | f84410d1-d1ea-4882-bbef-3ece5f041c23 (с нуля) + логотип | спит на боку, вид сбоку, лицо к камере, голова прямо на подушке, видна форма «бабочки» |
+
+Приём для вида сбоку: камера низко, ракурс 3/4 с угла подушки («both top surface and side wall visible»), явно «NOT a rectangular block»,
+«cheek on the satin, NOT on her hand».
