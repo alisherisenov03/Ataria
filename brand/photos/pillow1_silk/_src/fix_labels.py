@@ -42,11 +42,11 @@ for s in a.keep:
     if e[0]<e[1]: box=np.roll(box,-1,0)
     c0=box.mean(0); box=c0+(box-c0)*a.grow; e=[x*a.grow for x in e]
     L,S=max(e),min(e)
-    # two readable orientations (long edge horizontal); pick the one whose 'up' points up in the photo
-    cands=[box,np.roll(box,2,0)]
+    # pick the corner order whose 'up' points most upward in the photo (logo always upright)
+    cands=[np.roll(box,k,0) for k in range(4)]
     def upness(b): u=(b[0]+b[1])/2-(b[3]+b[2])/2; return -u[1]/(np.linalg.norm(u)+1e-6)
     b=max(cands,key=upness).astype(np.float32)
-    s_=14; cw,ch=int(L*s_),int(S*s_)
+    s_=14; cw,ch=int(np.linalg.norm(b[1]-b[0])*s_),int(np.linalg.norm(b[3]-b[0])*s_)
     lab=np.full((ch,cw),16,np.float32)
     lh=int(ch*0.88); lw=int(lh*logo.shape[1]/logo.shape[0])
     if lw>cw*0.92: lw=int(cw*0.92); lh=int(lw*logo.shape[0]/logo.shape[1])
