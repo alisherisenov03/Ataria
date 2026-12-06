@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Life OS</title>
+  <meta name="description" content="Задачи, цели, заметки, напоминания и будильники — одной фразой на русском.">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Life OS">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+  <main id="view" class="view" tabindex="-1"></main>
+  <div id="dock" class="dock">
+    <div id="banner"></div>
+    <div id="result"></div>
+    <form id="command" class="command" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="Задача, заметка, напоминание, будильник…" aria-label="Команда" enterkeyhint="send"></textarea>
+      <button id="send" type="submit" aria-label="Выполнить" disabled>
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M12 17V7m0 0l-4.5 4.5M12 7l4.5 4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </button>
+    </form>
+  </div>
+  <div id="sheet-root"></div>
+  <noscript>Для работы Life OS нужен JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
