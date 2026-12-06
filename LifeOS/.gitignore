@@ -4,3 +4,10 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 .DS_Store
+
+# Генерируется XcodeGen
+LifeOS.xcodeproj/
+App/Resources/Info.plist
+App/Resources/LifeOS.entitlements
+Widget/Info.plist
+Widget/LifeOSWidget.entitlements

@@ -384,9 +384,23 @@ final class RequiredScenarioTests: XCTestCase {
 
     func testScenarioB_TaskWithoutDate() {
         let s = T.session()
-        s.say("Создай задачу изучать монтаж")
+        let r = s.say("Создай задачу изучать монтаж")
         XCTAssertNil(s.db.tasks[0].due)
         XCTAssertEqual(s.db.tasks[0].title, "Изучать монтаж")
+        // Задача без срока тоже уходит в «Напоминания» (запись без даты).
+        XCTAssertEqual(r.effects, [.syncTask(s.db.tasks[0].id)])
+    }
+
+    func testScenarioC_ProjectWithSubtasks() {
+        let s = T.session()
+        XCTAssertEqual(s.say("Создай цель начать снимать видео").kind, .success)
+        XCTAssertEqual(s.say("Добавь подзадачу изучить оборудование").kind, .success)
+        XCTAssertEqual(s.say("Добавь подзадачу подготовить сценарий").kind, .success)
+        XCTAssertEqual(s.db.projects.count, 1)
+        let project = s.db.projects[0]
+        let stages = s.db.tasks(in: project.id).map(\.title)
+        XCTAssertEqual(Set(stages), ["Изучить оборудование", "Подготовить сценарий"])
+        XCTAssertEqual(s.db.progress(of: project.id).total, 2)
     }
 
     /// Сценарий D: подзадача с напоминанием и будильником в одной фразе.

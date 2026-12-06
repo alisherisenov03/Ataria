@@ -27,6 +27,8 @@ public struct ReconcileReport: Hashable, Sendable {
     public var detached: [UUID] = []
     public var relinked: [UUID] = []
 
+    public init() {}
+
     public var isEmpty: Bool {
         updated.isEmpty && completed.isEmpty && reopened.isEmpty && imported.isEmpty && detached.isEmpty && relinked.isEmpty
     }
