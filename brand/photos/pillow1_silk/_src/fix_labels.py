@@ -5,6 +5,7 @@ import sys, argparse, cv2, numpy as np
 ap=argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst')
 ap.add_argument('--keep',nargs='*',default=[]); ap.add_argument('--remove',nargs='*',default=[])
 ap.add_argument('--offset',nargs=2,type=int,default=[40,70],help='shift of source patch (positive = take from up-left)')
+ap.add_argument('--box',nargs='*',default=[],help='explicit label boxes x0,y0,x1,y1')
 ap.add_argument('--grow',type=float,default=1.25)
 ap.add_argument('--logo',default='/home/user/Ataria/brand/photos/pillow1_silk/ataria_label_logo.jpg')
 a=ap.parse_args()
@@ -35,9 +36,12 @@ for s in a.remove:
     im=(im*(1-f)+shifted*f).astype(np.uint8)
 
 out=im.astype(np.float32); rng=np.random.default_rng(7)
-for s in a.keep:
-    cx,cy=map(int,s.split(','))
-    box,_,_=tag_box(cx,cy)
+items=[('k',v) for v in a.keep]+[('b',v) for v in a.box]
+for kind,s in items:
+    if kind=='k':
+        cx,cy=map(int,s.split(',')); box,_,_=tag_box(cx,cy)
+    else:
+        x0,y0,x1,y1=map(float,s.split(',')); box=np.float32([[x0,y0],[x1,y0],[x1,y1],[x0,y1]])
     e=[np.linalg.norm(box[(i+1)%4]-box[i]) for i in range(4)]
     if e[0]<e[1]: box=np.roll(box,-1,0)
     c0=box.mean(0); box=c0+(box-c0)*a.grow; e=[x*a.grow for x in e]
