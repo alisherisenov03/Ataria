@@ -72,3 +72,4 @@ straight vertical side walls, satin stretched taut» + явно «NOT airy / puf
 
 Посадка наволочки (замечание владельца): атлас сидит в обтяжку, как перчатка, без свободной ткани, клапанов и острых уголков.
 В промпт: «FITTED satin pillowcase … skin-tight … NO loose fabric, NO flaps, NO pointed corners/ears, NO overhanging edges».
+| gen/silk_21_tea_sitting_labels.png | f42ade2b-e11d-43a0-9d38-61f59a77c360 (с нуля) + логотипы на 4 бирках | героиня сидит по-турецки среди подушек, смеётся, чашка с блюдцем |
