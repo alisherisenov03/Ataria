@@ -68,3 +68,7 @@
 
 Приём для упругости: в промпте «solid dense orthopedic memory foam, moulded foam block wrapped tightly in satin, sharp crisp edges,
 straight vertical side walls, satin stretched taut» + явно «NOT airy / puffy / inflated / down cushion».
+| gen/silk_20_stack_fitted_labels.png | 494f1ada-0309-4380-8c38-1118b5b88f16 (с нуля) + логотипы | наволочка в обтяжку, без «ушек» и свободных краёв; пижама #995b64 ≈ утв. |
+
+Посадка наволочки (замечание владельца): атлас сидит в обтяжку, как перчатка, без свободной ткани, клапанов и острых уголков.
+В промпт: «FITTED satin pillowcase … skin-tight … NO loose fabric, NO flaps, NO pointed corners/ears, NO overhanging edges».
