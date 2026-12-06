@@ -84,3 +84,10 @@ silk_21 (чай), silk_22 (спит на боку, сверху).
 
 Приём для вида сбоку: камера низко, ракурс 3/4 с угла подушки («both top surface and side wall visible»), явно «NOT a rectangular block»,
 «cheek on the satin, NOT on her hand».
+| gen/silk_25_side_sleep_top_firm_labels.png | b43eff3c-f9af-4b22-bbd1-c098c8a45c2e (с нуля) + логотипы | вид сверху, упругие подушки с эффектом памяти (вмятина под головой) |
+| gen/silk_26_side_arm_cutout.png | 7965a5de-… | брак: рука перед подушкой, не в выемке |
+| gen/silk_27_side_arm_tunnel.png | abf373e2-… | брак: ИИ сделал тоннель в центре (у настоящей — по бокам) |
+| gen/silk_28_side_arm_wing.png | 2193ae20-… | выемки по бокам правильные (образец формы `characters/silk_heroine/shape_front_view_real.jpg`, media 6a2e55ea…), но рука не в выемке |
+
+Выемки для рук: у подушки середина лежит на поверхности, концы-«крылья» приподняты, под ними открытые арки (X-силуэт спереди).
+Генерация «рука в выемке» с человеком не удаётся (3 попытки) — нужен другой подход.
