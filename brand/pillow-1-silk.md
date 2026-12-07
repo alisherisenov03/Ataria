@@ -97,3 +97,6 @@ silk_21 (чай), silk_22 (спит на боку, сверху).
 `photos/pillow1_silk/real_side/three_quarter_wing.jpg` (media 9968b1d5-f130-43de-a7af-2de63a90bec0).
 Форма: основание целиком лежит на кровати, над ним на торце нависает «крыло», под ним вогнутый карман — туда кладётся кисть.
 С этими фото как образцом формы ИИ впервые положил руку в выемку (silk_29).
+| gen/silk_30_side_sleep_top_equal_labels.png | eb1f0b7c-2cf1-4835-8d77-4a0b303183b6 (с нуля, без старого кадра) + логотипы | переделка silk_25 по замечаниям владельца (`photos/pillow1_silk/feedback/silk_25_markup.jpg`): все 3 подушки одного размера, целиком в кадре, без размытых зон |
+
+Приём для кадров с несколькими подушками: «all pillows EXACTLY the same size, same scale… each pillow COMPLETELY inside the frame with clear margin… crisp sharp focus edge to edge, NO blur».
