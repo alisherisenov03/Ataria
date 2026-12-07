@@ -101,3 +101,12 @@ silk_21 (чай), silk_22 (спит на боку, сверху).
 
 Приём для кадров с несколькими подушками: «all pillows EXACTLY the same size, same scale… each pillow COMPLETELY inside the frame with clear margin… crisp sharp focus edge to edge, NO blur».
 | gen/silk_31_bed_belly_legs_up_labels.png | e98174ea-bcf8-4942-b359-ad436713f136 (с нуля, образец владельца описан словами, `photos/pillow1_silk/feedback/ref_bed_belly_legs_up.png`) + логотипы | героиня на животе на атласной кровати, ноги скрещены вверху, руки на подушке; две подушки у стены; верх кадра пустой под текст |
+
+## Новогодний пост «Тайный Санта — скоро» (07.12.2026)
+- Итог: `photos/pillow1_silk/posts/post_santa_soon.png` — ручной дизайн поверх утверждённого кадра silk_31 (гирлянда, искры, тёплая тонировка, текст), без перегенерации.
+  Сборка: `python3 _src/santa_post.py gen/silk_31_bed_belly_legs_up_labels.png posts/post_santa_soon.png _src/fonts` (шрифт Cormorant Garamond, OFL, с кириллицей).
+- Попытки сгенерировать новогоднюю сцену заново — брак, не использовать:
+| gen/silk_32_newyear_santa_raw.png | 53ef529a-… | брак: передняя подушка обычная пухлая, кнопка сбоку |
+| gen/silk_33_newyear_santa_raw.png | 59c15d87-… | брак: все подушки обычные, волосы героини другие |
+| gen/silk_34_newyear_santa_raw.png | 9f78fe12-… | брак: прямоугольные подушки с кантом |
+- Вывод: с новогодним декором в промпте ИИ теряет форму «Бабочки» (3 из 3). Праздничность лучше добавлять дизайном поверх готового кадра.
