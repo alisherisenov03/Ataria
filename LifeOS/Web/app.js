@@ -1350,7 +1350,13 @@ new ResizeObserver(() => {
   document.documentElement.style.setProperty('--dock-h', `${$('#dock').offsetHeight}px`);
 }).observe($('#dock'));
 
-window.addEventListener('hashchange', () => { state.searchBlurred = false; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  state.searchBlurred = false;
+  // Карточка результата не должна закрывать новый экран; открытый уточняющий вопрос остаётся.
+  if (state.result && state.result.kind !== 'clarification') { state.result = null; state.bridge = []; }
+  render();
+  window.scrollTo(0, 0);
+});
 
 // Раз в минуту обновляем экран (просрочка, «сегодня») и снимаем прошедшие будильники.
 setInterval(() => {
