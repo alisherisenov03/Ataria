@@ -1,6 +1,6 @@
 // Работа без интернета. Код (HTML/JS/CSS) — «сначала сеть»: при наличии интернета всегда свежая
 // и согласованная версия, без сети — из кэша. Картинки — «сначала кэш».
-const VERSION = 'lifeos-c69a28497c';
+const VERSION = 'lifeos-45180b980b';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
