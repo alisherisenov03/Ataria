@@ -100,3 +100,4 @@ silk_21 (чай), silk_22 (спит на боку, сверху).
 | gen/silk_30_side_sleep_top_equal_labels.png | eb1f0b7c-2cf1-4835-8d77-4a0b303183b6 (с нуля, без старого кадра) + логотипы | переделка silk_25 по замечаниям владельца (`photos/pillow1_silk/feedback/silk_25_markup.jpg`): все 3 подушки одного размера, целиком в кадре, без размытых зон |
 
 Приём для кадров с несколькими подушками: «all pillows EXACTLY the same size, same scale… each pillow COMPLETELY inside the frame with clear margin… crisp sharp focus edge to edge, NO blur».
+| gen/silk_31_bed_belly_legs_up_labels.png | e98174ea-bcf8-4942-b359-ad436713f136 (с нуля, образец владельца описан словами, `photos/pillow1_silk/feedback/ref_bed_belly_legs_up.png`) + логотипы | героиня на животе на атласной кровати, ноги скрещены вверху, руки на подушке; две подушки у стены; верх кадра пустой под текст |
