@@ -288,7 +288,7 @@ export class MaskedText {
     for (let i = range.location; i < end; i++) this.mask[i] = false;
   }
 
-  #maskedOriginal(from = 0, to = this.original.length) {
+  maskedOriginal(from = 0, to = this.original.length) {
     let s = '';
     for (let i = from; i < to; i++) s += this.mask[i] ? this.original[i] : ' ';
     return s;
@@ -296,12 +296,12 @@ export class MaskedText {
 
   /** Оставшийся исходный текст (с сохранением регистра). */
   get remainingOriginal() {
-    return TextNormalizer.collapseSpaces(this.#maskedOriginal());
+    return TextNormalizer.collapseSpaces(this.maskedOriginal());
   }
 
   /** Оставшийся исходный текст с сохранением переносов строк (для заметок). */
   get remainingOriginalLines() {
-    const text = this.#maskedOriginal();
+    const text = this.maskedOriginal();
     return text
       .split('\n')
       .map((line) => line.split(/[\t\p{Zs}]/u).filter((w) => w.length > 0).join(' '))
@@ -311,6 +311,6 @@ export class MaskedText {
 
   /** Исходный текст в диапазоне, без вырезанных частей. */
   originalIn(range) {
-    return TextNormalizer.collapseSpaces(this.#maskedOriginal(range.location, range.location + range.length));
+    return TextNormalizer.collapseSpaces(this.maskedOriginal(range.location, range.location + range.length));
   }
 }

@@ -137,7 +137,8 @@ input[type="date"].inline, input[type="time"].inline { border: 0; background: va
 /* Нижняя панель ввода */
 .dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 12px calc(8px + var(--dock-safe, env(safe-area-inset-bottom)));
+  transform: translateY(calc(-1 * var(--kb, 0px)));
   display: flex; flex-direction: column; gap: 8px;
   max-width: 720px; margin: 0 auto;
   pointer-events: none;

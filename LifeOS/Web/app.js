@@ -35,39 +35,72 @@ function isValidDB(db) {
   return db && typeof db === 'object' && Array.isArray(db.tasks) && Array.isArray(db.notes) && Array.isArray(db.areas);
 }
 
+/** Дополняет недостающие поля и отбрасывает явно испорченные записи (например, из чужого файла). */
+function normalizeDB(raw) {
+  const base = createDatabase();
+  const db = { ...base, ...raw, settings: { ...(base.settings || {}), ...(raw.settings || {}) } };
+  for (const key of Object.keys(base)) {
+    if (Array.isArray(base[key]) && !Array.isArray(db[key])) db[key] = [];
+  }
+  const okID = (x) => x && typeof x === 'object' && typeof x.id === 'string' && /^[\w-]+$/.test(x.id);
+  for (const key of ['tasks', 'projects', 'notes', 'alarms', 'areas', 'tags', 'reminders']) {
+    if (Array.isArray(db[key])) db[key] = db[key].filter(okID);
+  }
+  db.alarms = db.alarms.filter((a) => Number.isInteger(a.hour) && Number.isInteger(a.minute));
+  if (!Array.isArray(db.history)) db.history = [];
+  db.history = db.history.filter((h) => h && h.ref && typeof h.ref.id === 'string');
+  return db;
+}
+
 function loadDB() {
   const raw = localStorage.getItem(KEY);
   if (!raw) return { db: createDatabase(), warning: null, fresh: true };
   try {
     const db = JSON.parse(raw);
     if (!isValidDB(db)) throw new Error('неизвестный формат');
-    return { db, warning: null };
+    return { db: normalizeDB(db), warning: null };
   } catch (e) {
     // Ничего не перезаписываем молча: повреждённые данные откладываются в сторону.
-    localStorage.setItem(`lifeos.damaged.${Date.now()}`, raw);
+    try { localStorage.setItem(`lifeos.damaged.${Date.now()}`, raw); } catch { /* нет места — копия остаётся в основном ключе */ }
     for (const k of listBackups()) {
       try {
         const db = JSON.parse(localStorage.getItem(k));
-        if (isValidDB(db)) return { db, warning: `Основные данные были повреждены — восстановлена копия от ${k.slice(BACKUP_PREFIX.length)}.` };
+        if (isValidDB(db)) return { db: normalizeDB(db), warning: `Основные данные были повреждены — восстановлена копия от ${k.slice(BACKUP_PREFIX.length)}.` };
       } catch { /* следующая копия */ }
     }
     return { db: createDatabase(), warning: `Не удалось прочитать данные (${e.message}). Повреждённая версия сохранена отдельно, начата пустая база.` };
   }
 }
 
+const isQuota = (e) => e && (e.name === 'QuotaExceededError' || e.code === 22);
+
 function saveDB(db) {
+  let json;
   try {
-    const json = JSON.stringify(db);
-    localStorage.setItem(KEY, json);
+    json = JSON.stringify(db);
+  } catch (e) {
+    return e?.message || String(e);
+  }
+  // Главное — сохранить основные данные. Если места не хватает, жертвуем старыми копиями.
+  for (;;) {
+    try {
+      localStorage.setItem(KEY, json);
+      break;
+    } catch (e) {
+      if (!isQuota(e)) return e?.message || String(e);
+      const backups = listBackups();
+      if (!backups.length) return 'закончилось место для данных сайта — сохрани резервную копию в файл и удали лишнее';
+      localStorage.removeItem(backups[backups.length - 1]);
+    }
+  }
+  try {
     const bk = BACKUP_PREFIX + todayKey();
     if (!localStorage.getItem(bk)) {
       localStorage.setItem(bk, json);
       for (const k of listBackups().slice(BACKUPS_TO_KEEP)) localStorage.removeItem(k);
     }
-    return null;
-  } catch (e) {
-    return e && e.name === 'QuotaExceededError' ? 'закончилось место для данных сайта' : (e?.message || String(e));
-  }
+  } catch { /* копия на сегодня не поместилась — основные данные уже сохранены */ }
+  return null;
 }
 
 // ───────────────────────── Состояние ─────────────────────────
@@ -83,7 +116,6 @@ const state = {
 };
 const S = () => state.session;
 const DB = () => state.session.db;
-if (!DB().settings) DB().settings = {};
 if (loaded.fresh || loaded.warning) persist(true);
 navigator.storage?.persist?.().catch(() => {});
 
@@ -238,7 +270,18 @@ function perform(cmd) {
 }
 
 function undo() {
-  finish(S().undo(new Date()));
+  // Настройки и отметки «уже отправлено в Команды» — факты о внешнем мире, отмена их не откатывает.
+  const settings = { ...DB().settings };
+  const sent = new Map();
+  for (const x of [...DB().tasks, ...DB().alarms]) if (x.webSentKey) sent.set(x.id, [x.webSentKey, x.webSentAt]);
+  const result = S().undo(new Date());
+  DB().settings = { ...DB().settings, ...settings };
+  for (const x of [...DB().tasks, ...DB().alarms]) {
+    const v = sent.get(x.id);
+    if (v) [x.webSentKey, x.webSentAt] = v;
+  }
+  state.savedRevision = -1;
+  finish(result);
 }
 
 /** Изменение из интерфейса (одно действие в истории отмены). */
@@ -361,7 +404,7 @@ const AREA_EMOJI = {
   'Обучение и развитие': '📚', 'Работа и проекты': '💼', 'Идеи и творчество': '💡', 'Финансы': '💰', 'Здоровье и спорт': '🏃',
   'Личная жизнь': '❤️', 'Саморазвитие': '🌱', 'Дом и повседневные дела': '🏠', 'Люди и коммуникации': '👥', 'Другое': '📦',
 };
-const areaEmoji = (a) => (a ? AREA_EMOJI[a.name] || a.emoji || '🔹' : '🔹');
+const areaEmoji = (a) => (a ? AREA_EMOJI[a.name] || esc(a.emoji || '') || '🔹' : '🔹');
 
 const empty = (title, example) => `<div class="empty">${esc(title)}<small>Например: «${esc(example)}»</small></div>`;
 const group = (title, inner, extra = '') => `${title ? `<div class="group-title"><span>${esc(title)}</span>${extra}</div>` : ''}<div class="group">${inner}</div>`;
@@ -374,7 +417,7 @@ function setContext(section, focused = null, listing = null) {
   if (listing) ctx.lastListing = listing;
 }
 
-function history(r) {
+function historyGroup(r) {
   const entries = DB().history.filter((h) => h.ref.kind === r.kind && h.ref.id === r.id).slice(-8).reverse();
   if (!entries.length) return '';
   return group('История', entries.map((h) => `<div class="row plain"><span class="main"><span class="t" style="font-size:15px">${esc(h.summary)}</span>
@@ -512,7 +555,7 @@ VIEWS.task = (id) => {
         ${notes.map((n) => entityRow(ref('note', n.id))).join('')}
         ${tags.length ? `<div class="row plain"><span class="main s">${esc(tags.map((x) => `#${x}`).join(' '))}</span></div>` : ''}`)}
       ${group('Описание', `<div class="row plain"><textarea class="field" style="min-height:70px" data-change="task-details" data-id="${t.id}" placeholder="Подробности">${esc(t.details || '')}</textarea></div>`)}
-      ${history(ref('task', t.id))}
+      ${historyGroup(ref('task', t.id))}
       ${group('', `<button class="row destructive" data-act="delete-task" data-id="${t.id}">Удалить ${subs.length ? 'задачу с подзадачами' : 'задачу'}</button>`)}`,
   };
 };
@@ -588,7 +631,7 @@ VIEWS.note = (id) => {
         ${C.activeProjects(DB()).length ? `<label class="row action"><span class="ico">🔗</span><span class="main">Связать с целью</span><select class="inline" data-change="note-link-project" data-id="${n.id}"><option value="">выбрать</option>${C.activeProjects(DB()).map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>` : ''}
         ${tasks.map(entityRow).join('')}
         ${tags.length ? `<div class="row plain"><span class="main s">${esc(tags.map((x) => `#${x}`).join(' '))}</span></div>` : ''}`)}
-      ${history(ref('note', n.id))}
+      ${historyGroup(ref('note', n.id))}
       ${group('', `<button class="row destructive" data-act="delete-note" data-id="${n.id}">Удалить заметку</button>`)}`,
   };
 };
@@ -645,7 +688,7 @@ VIEWS.project = (id) => {
            <button class="row action" data-act="project-status" data-status="archived" data-id="${p.id}"><span class="ico">🗄️</span><span class="main">В архив</span></button>`
         : `<button class="row action" data-act="project-status" data-status="active" data-id="${p.id}"><span class="ico">↩️</span><span class="main">Вернуть в активные</span></button>`}
         <label class="row plain"><span class="main">Направление</span><select class="inline" data-change="project-area" data-id="${p.id}"><option value="">—</option>${sortedAreas().map((a) => `<option value="${a.id}" ${a.id === p.areaID ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>`)}
-      ${history(ref('project', p.id))}
+      ${historyGroup(ref('project', p.id))}
       ${group('', `<button class="row destructive" data-act="delete-project" data-id="${p.id}">Удалить цель</button>`)}`,
   };
 };
@@ -828,15 +871,16 @@ function dueEditor(id) {
     if (has) {
       if (!d) { alert('Выбери дату'); return false; }
       const [y, m, day] = d.split('-').map(Number);
-      due = { year: y, month: m, day };
-      if (tm) { const [h, mi] = tm.split(':').map(Number); due.hour = h; due.minute = mi; }
+      const [h, mi] = tm ? tm.split(':').map(Number) : [null, null];
+      due = C.makeDue(y, m, day, h, mi);
     }
     const rep = root.querySelector('#due-repeat').value;
     let recurrence = null;
     if (has && rep !== 'none') {
       if (rep === 'weekly') {
         const days = pickedDays(root);
-        recurrence = days.length ? { frequency: 'weekly', interval: 1, weekdays: days } : null;
+        if (!days.length) { alert('Отметь дни недели для повтора'); return false; }
+        recurrence = { frequency: 'weekly', interval: 1, weekdays: days };
       } else recurrence = { frequency: rep, interval: 1, weekdays: [] };
     }
     mutate(`Срок «${t.title}»`, (db) => {
@@ -865,7 +909,7 @@ function alarmEditor() {
       const d = new Date(now);
       d.setHours(hour, minute, 0, 0);
       if (d <= now) d.setDate(d.getDate() + 1);
-      date = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+      date = C.makeDue(d.getFullYear(), d.getMonth() + 1, d.getDate());
     }
     mutate(`Будильник ${Fmt.time(hour, minute)}`, (db) => {
       const id = crypto.randomUUID();
@@ -1154,8 +1198,9 @@ const CHANGES = {
     const file = el.files?.[0];
     if (!file) return;
     try {
-      const db = JSON.parse(await file.text());
-      if (!isValidDB(db)) throw new Error('это не резервная копия Life OS');
+      const parsed = JSON.parse(await file.text());
+      if (!isValidDB(parsed)) throw new Error('это не резервная копия Life OS');
+      const db = normalizeDB(parsed);
       if (!confirm(`Заменить текущие данные копией «${file.name}» (${db.tasks.length} задач, ${db.notes.length} заметок)? Можно будет отменить командой «отмени».`)) return;
       S().replaceDatabase(db, 'Восстановление из копии');
       const err = persist();
@@ -1287,6 +1332,20 @@ $('#command').addEventListener('submit', (e) => {
 });
 
 // Высота нижней панели — чтобы контент не прятался под ней.
+// Клавиатура iPhone: Safari не сжимает страницу, поэтому поднимаем панель ввода над клавиатурой сами.
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const place = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const root = document.documentElement.style;
+    root.setProperty('--kb', `${kb}px`);
+    root.setProperty('--dock-safe', kb > 40 ? '0px' : 'env(safe-area-inset-bottom)');
+  };
+  vv.addEventListener('resize', place);
+  vv.addEventListener('scroll', place);
+  place();
+}
+
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--dock-h', `${$('#dock').offsetHeight}px`);
 }).observe($('#dock'));
