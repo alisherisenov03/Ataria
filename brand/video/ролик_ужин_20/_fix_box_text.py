@@ -44,15 +44,13 @@ arr=cv2.resize(arr,(int(arr.shape[1]*sc),int(arr.shape[0]*sc)),interpolation=cv2
 print('newcap',capH)
 # place: center at line center, rotate
 lx=min(st[i,0] for i in keep)+x0
-Lold=(max(xs)-min(xs))
-cxm=pts[:,0].mean()+ (arr.shape[1]*np.cos(np.radians(ang)) - Lold)/2
-cym=pts[:,1].mean()+ (arr.shape[1]*np.sin(np.radians(ang)) - Lold*np.tan(np.radians(ang)))/2
-h,w=arr.shape; M=cv2.getRotationMatrix2D((w/2,h/2),-ang,1.0)
-cosr,sinr=abs(M[0,0]),abs(M[0,1]); nw,nh=int(h*sinr+w*cosr),int(h*cosr+w*sinr)
-M[0,2]+=nw/2-w/2; M[1,2]+=nh/2-h/2
-rot=cv2.warpAffine(arr,M,(nw,nh))
-newm=np.zeros_like(g,dtype=np.float32)
-ox,oy=int(cxm-nw/2),int(cym-nh/2); newm[oy:oy+nh,ox:ox+nw]=rot/255.
+slope=-0.30
+cxo,cyo=pts[:,0].mean(),pts[:,1].mean(); sl_old=np.tan(np.radians(ang))
+yc=cyo+(lx-cxo)*sl_old
+h,w=arr.shape
+# shear: verticals stay vertical (as in logo), baseline follows box slope
+M=np.float32([[1,0,lx],[slope,1,yc-h/2]])
+newm=cv2.warpAffine(arr.astype(np.float32)/255.,M,(W0,H0))
 newm=cv2.GaussianBlur(newm,(0,0),0.45)
 # features on ref box face
 sift=cv2.SIFT_create(4000)
@@ -75,11 +73,11 @@ for fp in files:
     ids=[i for i in range(1,nn) if ss[i,4]>200 and near[ll==i].any()]
     r8=np.isin(ll,ids).astype(np.uint8)
     r8=cv2.morphologyEx(r8,cv2.MORPH_CLOSE,np.ones((3,15),np.uint8))
-    redd=cv2.dilate(r8,np.ones((11,11),np.uint8))>0
+    redd=cv2.dilate(r8,np.ones((5,5),np.uint8))>0
     sh=cv2.warpPerspective(clean.astype(np.float32),H,(W0,H0))
     # match brightness of clone to local
     mm=(cv2.GaussianBlur(om.astype(np.float32),(0,0),3)/255.)
-    soft=1-cv2.GaussianBlur(redd.astype(np.float32),(0,0),2.5); soft[redd]=0
+    soft=1-cv2.GaussianBlur(redd.astype(np.float32),(0,0),1.5); soft[redd]=0
     mm=mm*soft; mm=mm[...,None]
     ring=cv2.dilate(om,np.ones((25,25),np.uint8))>0; ring&=~(om>0); ring&=~redd
     ok=(~(om>0))&(~redd); okf=ok.astype(np.float32)
