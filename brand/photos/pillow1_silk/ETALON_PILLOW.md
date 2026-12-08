@@ -32,3 +32,8 @@ Clean premium e-commerce look, accurate product.
 - Для сцен: этот же блок описания подушки вставлять дословно; запрещённые слова: two-tier, layer, pocket, undercut, slot, gap, stacked.
 
 ## Чек-лист после генерации — см. `brand/pillow-1-silk.md`, раздел «ОБЯЗАТЕЛЬНАЯ ПРОВЕРКА».
+
+## Сцены с героиней (08.12.2026)
+- Образцы: 3 реальных фото подушки + ТОЛЬКО `characters/silk_heroine/face_only.jpg` (новый аккаунт media f1d55d61-5474-4131-ad7b-798a14d94677).
+  НЕ давать character_card / full_body — на них старые подушки.
+- Блок описания подушки — дословно из промпта эталона. Удачный пример: silk_41 (job e4e30a0b-…).
