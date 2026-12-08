@@ -3,6 +3,9 @@ python3 santa_post.py in.png out.png FONT_DIR"""
 import sys, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 src, out, FD = sys.argv[1:4]
+TEXT_Y = float(sys.argv[4]) if len(sys.argv) > 4 else 0.052   # верх текста, доля высоты
+GAR_Y = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0      # сдвиг гирлянды вниз, доля высоты
+K = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0          # масштаб текстового блока
 random.seed(7)
 im = Image.open(src).convert("RGB")
 W, H = im.size; S = W / 1080
@@ -19,7 +22,7 @@ INK = (112, 50, 64); GOLD = (184, 138, 76)
 glow = Image.new("RGB", (W, H), (0, 0, 0)); gd = ImageDraw.Draw(glow)
 line = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(line)
 bulbs = []
-for (x0, x1, y0, sag) in [(-40*S, W*0.52, 14*S, 46*S), (W*0.48, W+40*S, 14*S, 46*S)]:
+for (x0, x1, y0, sag) in [(-40*S, W*0.52, 14*S+GAR_Y*H, 46*S), (W*0.48, W+40*S, 14*S+GAR_Y*H, 46*S)]:
     pts = []
     for i in range(61):
         t = i / 60; x = x0 + (x1 - x0) * t; y = y0 + sag * 4 * t * (1 - t)
@@ -30,7 +33,7 @@ for x, y in bulbs:
     gd.ellipse((x-26*S, y-26*S, x+26*S, y+26*S), fill=(255, 190, 110))
 for _ in range(12):  # мягкое боке в верхних углах
     side = random.choice([0, 1]); x = random.uniform(0, W*0.16) if side == 0 else random.uniform(W*0.84, W)
-    y = random.uniform(80*S, H*0.30); rr = random.uniform(10, 26) * S
+    y = random.uniform(80*S+GAR_Y*H, H*(0.30 if GAR_Y==0 else 0.42)); rr = random.uniform(10, 26) * S
     gd.ellipse((x-rr, y-rr, x+rr, y+rr), fill=(255, 205, 140))
 glow = glow.filter(ImageFilter.GaussianBlur(14 * S))
 im = Image.composite(im, im, Image.new("L", (W, H), 255))
@@ -41,6 +44,7 @@ d = ImageDraw.Draw(im)
 for x, y in bulbs:
     d.ellipse((x-5*S, y-5*S, x+5*S, y+5*S), fill=(255, 244, 214))
 # 3) текст поверх фото
+S = S * K
 def centered(text, f, y, col, sp=0):
     if sp:
         tw = sum(d.textlength(c, font=f) for c in text) + sp*S*(len(text)-1); x = (W - tw)/2
@@ -48,7 +52,7 @@ def centered(text, f, y, col, sp=0):
     else:
         tw = d.textlength(text, font=f); d.text(((W - tw)/2, y), text, font=f, fill=col)
     bb = f.getbbox(text); return tw, bb
-y = H * 0.052
+y = H * TEXT_Y
 tw, bb = centered("ATARIA", serif(30, 600), y, INK, 16); y += 52*S
 tw, bb = centered("скоро", ital(70, 500), y, GOLD); y += 62*S
 tw, bb = centered("Тайный Санта", serif(124, 600), y, INK); title_bb = (y, tw); y += 140*S
