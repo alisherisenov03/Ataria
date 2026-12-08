@@ -178,3 +178,4 @@ fix_labels.py: несколько `--box` в одном вызове не сра
 | posts/post_santa_soon_feed_4x5.png + _1080x1350.jpg | santa_post.py (0.05, 0, 0.9) | пост в ленту |
 | posts/post_santa_soon_story_9x16.png + _1080x1920.jpg | santa_post.py (0.2, 0.135, 1.15) | сторис; текст ниже зоны интерфейса |
 | gen/silk_45_bed_eyecontact_4k_labels.png + posts/photo_bed_eyecontact_1080x1350.jpg | 382f18e7-8ddf-4ba8-854e-6244a5f4e1b0 (4k 4:5, с нуля) + логотипы (ИИ написал на бирке «ADAMIA» — заменено) | чистый кадр без надписей: героиня смотрит в камеру; задние подушки стоят у стены |
+| gen/silk_45_bed_eyecontact_4k_labels_v3.png | ручная ретушь | по просьбе владельца: на подушке под героиней бирки нет; задние бирки вертикальные, естественные |

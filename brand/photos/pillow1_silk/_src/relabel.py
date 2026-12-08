@@ -27,6 +27,8 @@ for spec in sys.argv[3:]:
             im = (im * (1 - f) + shifted * f).astype(np.uint8)
         else:
             im = cv2.inpaint(im, m, 9, cv2.INPAINT_TELEA)
+    if w <= 0 or h <= 0:   # только убрать бирку, новую не рисовать
+        continue
     # 2) локальный свет: яркость ткани вокруг относительно средней
     pad = im[max(0, cy - 3 * h):cy + 3 * h, max(0, cx - 3 * w):cx + 3 * w].astype(np.float32)
     shade = float(np.clip(cv2.cvtColor(pad.astype(np.uint8), cv2.COLOR_BGR2GRAY).mean() / 185.0, 0.55, 1.15))
