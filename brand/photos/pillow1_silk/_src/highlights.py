@@ -78,27 +78,35 @@ center(d, "нажимайте, чтобы листать  →", inter(46), 3180,
 bg = background(); d = ImageDraw.Draw(bg); header(d, 2, TOTAL); titles(d, "Форма", "«Бабочка»")
 bg = arch(bg, ET, (330, 900, 1830, 2400), (150, 820, 3560, 0)); d = ImageDraw.Draw(bg)
 bullets(d, ["Ортопедическая подушка", "Размер 61 × 40 см", "Крылья по углам и плавные изгибы по бокам"], 2560); slides.append(bg)
+def fullbleed(img):
+    P = img.resize((W, H), Image.LANCZOS)
+    a = np.zeros((H, W), np.float32); y = np.arange(H)[:, None] / H
+    a = np.clip((0.30 - y) / 0.30, 0, 1) ** 1.3 * 0.78 + np.clip((y - 0.62) / 0.38, 0, 1) ** 1.2 * 0.85
+    a = np.repeat(a, W, 1)
+    dark = Image.new("RGB", (W, H), (50, 22, 30))
+    return Image.composite(dark, P, Image.fromarray((a * 255).astype(np.uint8)))
+def dim(d, x, y0, y1, label, side):
+    d.line((x, y0, x, y1), fill=GOLD, width=5)
+    for yy in (y0, y1): d.line((x - 26, yy, x + 26, yy), fill=GOLD, width=5)
+    f = inter(78, True); tw = d.textlength(label, font=f)
+    tx = min(max(x - tw / 2, 60), W - 60 - tw)
+    d.text((tx, y0 - 120), label, font=f, fill=CREAM)
+DET = {k: Image.open(G + f) .convert('RGB') for k, f in [('rol', 'det_rollers_lab.png'), ('mem', 'det_memory.png'), ('zip', 'det_zipper.png'), ('btn', 'det_button.png')]}
+k = W / 3072
 # 3 валики
-bg = background(); d = ImageDraw.Draw(bg); header(d, 3, TOTAL); titles(d, "Два валика", "разной высоты")
-bg = circle(bg, ET, (W // 2, 1560), 560, (1500, 2750), 900); d = ImageDraw.Draw(bg)
-for i, (big, small) in enumerate([("13 см", "высокий валик"), ("11 см", "низкий валик")]):
-    cx = W * (0.3 + 0.4 * i); fb = inter(150, True); d.text((cx - d.textlength(big, font=fb) / 2, 2300), big, font=fb, fill=GOLD)
-    d.text((cx - d.textlength(small, font=inter(60)) / 2, 2500), small, font=inter(60), fill=CREAM)
-d.line((W / 2, 2320, W / 2, 2580), fill=(170, 120, 128), width=3)
-bullets(d, ["Высокий валик с одной стороны, низкий — с другой"], 2780); slides.append(bg)
+bg = fullbleed(DET['rol']); d = ImageDraw.Draw(bg); header(d, 3, TOTAL); titles(d, "Два валика", "разной высоты")
+dim(d, int(230 * k), int(2285 * k), int(3470 * k), "13 см", "r")
+dim(d, int(2890 * k), int(2375 * k), int(3470 * k), "11 см", "l")
+bullets(d, ["Высокий и низкий валик в одной подушке"], 2800); slides.append(bg)
 # 4 эффект памяти
-bg = background(); d = ImageDraw.Draw(bg); header(d, 4, TOTAL); titles(d, "Эффект памяти", "memory foam")
-bg = circle(bg, ET, (W // 2, 1560), 560, (2350, 1900), 1050); d = ImageDraw.Draw(bg)
-bullets(d, ["Упругая пена с эффектом памяти", "Четыре мягкие круглые выемки на поверхности", "Глубокое углубление по центру"], 2350); slides.append(bg)
+bg = fullbleed(DET['mem']); d = ImageDraw.Draw(bg); header(d, 4, TOTAL); titles(d, "Эффект памяти", "memory foam")
+bullets(d, ["Упругая пена с эффектом памяти", "Мягко поддаётся под рукой", "Четыре мягкие круглые выемки"], 2700); slides.append(bg)
 # 5 наволочка
-bg = background(); d = ImageDraw.Draw(bg); header(d, 5, TOTAL); titles(d, "Шёлковая", "наволочка")
-bg = arch(bg, ET, (430, 900, 1730, 2200), (1500, 1050, 3300, 0)); d = ImageDraw.Draw(bg)
-bullets(d, ["Гладкая шёлковая ткань", "Сидит плотно, точно по форме подушки", "Полностью снимается — молния сзади", "Можно стирать"], 2380, size=66, gap=40); slides.append(bg)
+bg = fullbleed(DET['zip']); d = ImageDraw.Draw(bg); header(d, 5, TOTAL); titles(d, "Шёлковая", "наволочка")
+bullets(d, ["Гладкая шёлковая ткань", "Сидит плотно, по форме подушки", "Снимается полностью — молния сзади", "Можно стирать"], 2560, size=64, gap=34); slides.append(bg)
 # 6 детали
-bg = background(); d = ImageDraw.Draw(bg); header(d, 6, TOTAL); titles(d, "Детали", None)
-bg = circle(bg, ET, (W // 2 - 470, 1300), 360, (1960, 2160), 260, "Белая кнопка в центре")
-bg = circle(bg, ET, (W // 2 + 470, 1300), 360, (1170, 3470), 190, "Бирка ATARIA"); d = ImageDraw.Draw(bg)
-bg = circle(bg, ET, (W // 2, 2330), 360, (1300, 2750), 420, "Ровные аккуратные швы"); d = ImageDraw.Draw(bg); slides.append(bg)
+bg = fullbleed(DET['btn']); d = ImageDraw.Draw(bg); header(d, 6, TOTAL); titles(d, "Детали", None)
+bullets(d, ["Белая кнопка в центре", "Ровные аккуратные швы", "Фирменная бирка ATARIA"], 2700); slides.append(bg)
 # 7 заказ
 bg = background(); d = ImageDraw.Draw(bg); header(d, 7, TOTAL); titles(d, "Как заказать", None)
 bg = circle(bg, HER_SLEEP, (W // 2, 1450), 560, (1800, 2235), 520); d = ImageDraw.Draw(bg)
