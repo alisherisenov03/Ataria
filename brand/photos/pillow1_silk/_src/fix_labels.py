@@ -7,13 +7,15 @@ ap.add_argument('--keep',nargs='*',default=[]); ap.add_argument('--remove',nargs
 ap.add_argument('--offset',nargs=2,type=int,default=[40,70],help='shift of source patch (positive = take from up-left)')
 ap.add_argument('--box',nargs='*',default=[],help='explicit label boxes x0,y0,x1,y1')
 ap.add_argument('--grow',type=float,default=1.25)
+ap.add_argument('--r',type=int,default=50,help='search radius around --keep point (use ~200 for 4K)')
 ap.add_argument('--logo',default='/home/user/Ataria/brand/photos/pillow1_silk/ataria_label_logo.jpg')
 a=ap.parse_args()
 im=cv2.imread(a.src); H,W=im.shape[:2]
 dark=(cv2.cvtColor(im,cv2.COLOR_BGR2HSV)[...,2]<70).astype(np.uint8)*255
 logo=cv2.imread(a.logo,cv2.IMREAD_GRAYSCALE)
 
-def tag_box(cx,cy,r=50):
+def tag_box(cx,cy,r=None):
+    r=r or a.r
     x0,y0=max(0,cx-r),max(0,cy-r)
     win=cv2.morphologyEx(dark[y0:cy+r,x0:cx+r],cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
     n,lab,st,_=cv2.connectedComponentsWithStats(win)

@@ -1,5 +1,6 @@
 # ЭТАЛОН ПОДУШКИ — ОДОБРЕН ВЛАДЕЛЬЦЕМ 07.12.2026 («Другое дело!»)
-Кадр-эталон: `gen/silk_38_pillow_etalon_labels.png` (job aad1efb8-12b9-4b74-a6a9-b1b001e0b848, 2k).
+Кадр-эталон 4K: `gen/silk_39_pillow_etalon_4k_labels.png` (job da1dee94-852d-4166-8833-6f34a362f644, 3712×4608, новый аккаунт Higgsfield 08.12.2026).
+Первый одобренный вариант 2K: `gen/silk_38_pillow_etalon_labels.png` (job aad1efb8-…).
 ВСЕГДА брать за основу. Перепроверять перед КАЖДОЙ генерацией.
 
 ## Правила владельца (сказано «первый и последний раз»)
@@ -12,7 +13,9 @@
 - Модель nano_banana_pro, 4:5. Для 4K: resolution "4k" (4 кредита).
 - Образцы — ТОЛЬКО реальные: `real_detail/video_frame_9s.jpg` (media bfa00870-3333-488f-8643-3341a53a354a),
   `real_detail/02_top_button_pocket.jpg` (d8f2281e-9e6d-4f86-bae2-a3feac4ea26a), `real_detail/01_three_quarter_wing.jpg` (364a21ab-3aa6-45ae-99ba-18718ddb2cb2).
-  (media_id действуют в аккаунте Higgsfield; при недоступности — загрузить файлы заново.)
+  Новый аккаунт (08.12.2026): video_frame_9s fe6249be-2bdf-41f6-8bdd-2af8125a418e, 02 5e10667c-a243-41e1-b9b6-b2377283ca9c, 01 0cc31eea-ef26-4899-8e4f-1d74a860d8a9.
+  (Старые id — из прежнего аккаунта; при недоступности — загрузить файлы заново, повернув по EXIF.)
+- Логотип на 4K: `fix_labels.py ... --keep x,y --r 220 --grow 1.06` (иначе окно поиска режет бирку и логотип ложится квадратом).
 - Промпт эталона:
 ```
 Studio product photograph of ONE pillow, ultra sharp, photorealistic, no people, no text, no logos except the small label. The pillow lies flat on a smooth light blush-pink seamless surface (#ecd6d8), soft diffused light, camera at a 3/4 angle from above exactly like image 1, the whole pillow in frame with margin around it.
