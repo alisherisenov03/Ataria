@@ -26,7 +26,7 @@ def center(d, t, f, y, col):
     d.text(((W - d.textlength(t, font=f)) / 2, y), t, font=f, fill=col)
 def header(d, n, total):
     f = serif(44, 600); t = "A T A R I A"; center(d, t, f, 330, ROSE)
-    f2 = inter(34); s = f"{n:02d} / {total:02d}"; d.text((W - 160 - d.textlength(s, font=f2), 338), s, font=f2, fill=(200, 160, 166))
+    pass  # счётчик слайдов убран по просьбе владельца
 def titles(d, t1, t2, y=440):
     center(d, t1, serif(150, 600), y, CREAM)
     if t2: center(d, t2, serif(112, 500, True), y + 175, GOLD)
