@@ -107,12 +107,16 @@ bullets(d, ["Гладкий шёлк, сидит плотно по форме", 
 # 6 детали
 bg = fullbleed(DET['btn']); d = ImageDraw.Draw(bg); header(d, 6, TOTAL); titles(d, "Детали", None)
 bullets(d, ["Белая кнопка в центре", "Ровные аккуратные швы", "Фирменная бирка ATARIA"], 2700); slides.append(bg)
-# 7 заказ
+# 7 заказ: подушка в круге + свободное место под стикер-ссылку
 bg = background(); d = ImageDraw.Draw(bg); header(d, 7, TOTAL); titles(d, "Как заказать", None)
-bg = circle(bg, HER_SLEEP, (W // 2, 1450), 560, (1800, 2235), 520); d = ImageDraw.Draw(bg)
-center(d, "Напишите нам в WhatsApp", inter(68, True), 2260, CREAM)
-center(d, "+7 700 110 4970", inter(120, True), 2410, GOLD)
-center(d, "расскажем подробнее и оформим заказ", serif(70, 500, True), 2640, ROSE); slides.append(bg)
+bg = circle(bg, ET, (W // 2, 1400), 560, (1860, 2380), 1830); d = ImageDraw.Draw(bg)
+center(d, "Нажмите на ссылку ниже", inter(68, True), 2190, CREAM)
+center(d, "ответим и поможем оформить заказ", serif(70, 500, True), 2300, ROSE)
+# стрелка вниз к месту стикера
+ax, ay = W // 2, 2470
+d.line((ax, ay, ax, ay + 130), fill=GOLD, width=5); d.line((ax - 34, ay + 96, ax, ay + 132), fill=GOLD, width=5); d.line((ax + 34, ay + 96, ax, ay + 132), fill=GOLD, width=5)
+# зона ~2650–2950 оставлена пустой — сюда ставится стикер «Ссылка» в Instagram
+slides.append(bg)
 for i, s in enumerate(slides, 1):
     s.save(f"{OUT}/story_{i:02d}.png"); s.convert('RGB').resize((1080, 1920), Image.LANCZOS).save(f"{OUT}/story_{i:02d}_1080x1920.jpg", quality=95)
 # обложка актуального: подушка в круге, золотое кольцо, без текста
