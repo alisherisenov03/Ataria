@@ -91,7 +91,7 @@ def dim(d, x, y0, y1, label, side):
     f = inter(78, True); tw = d.textlength(label, font=f)
     tx = min(max(x - tw / 2, 60), W - 60 - tw)
     d.text((tx, y0 - 120), label, font=f, fill=CREAM)
-DET = {k: Image.open(G + f) .convert('RGB') for k, f in [('rol', 'det_rollers_lab.png'), ('mem', 'det_memory.png'), ('zip', 'det_zipper.png'), ('btn', 'det_button.png')]}
+DET = {k: Image.open(G + f) .convert('RGB') for k, f in [('rol', 'det_rollers_lab.png'), ('mem', 'det_memory_v2.png'), ('zip', 'det_zipper_v2.png'), ('btn', 'det_button.png')]}
 k = W / 3072
 # 3 валики
 bg = fullbleed(DET['rol']); d = ImageDraw.Draw(bg); header(d, 3, TOTAL); titles(d, "Два валика", "разной высоты")
@@ -100,10 +100,10 @@ dim(d, int(2890 * k), int(2375 * k), int(3470 * k), "11 см", "l")
 bullets(d, ["Высокий и низкий валик в одной подушке"], 2800); slides.append(bg)
 # 4 эффект памяти
 bg = fullbleed(DET['mem']); d = ImageDraw.Draw(bg); header(d, 4, TOTAL); titles(d, "Эффект памяти", "memory foam")
-bullets(d, ["Упругая пена с эффектом памяти", "Мягко поддаётся под рукой", "Четыре мягкие круглые выемки"], 2700); slides.append(bg)
+bullets(d, ["Упругая пена с эффектом памяти", "Мягко поддаётся под рукой", "Четыре мягкие круглые выемки"], 2880, size=64, gap=34); slides.append(bg)
 # 5 наволочка
 bg = fullbleed(DET['zip']); d = ImageDraw.Draw(bg); header(d, 5, TOTAL); titles(d, "Шёлковая", "наволочка")
-bullets(d, ["Гладкая шёлковая ткань", "Сидит плотно, по форме подушки", "Снимается полностью — молния сзади", "Можно стирать"], 2560, size=64, gap=34); slides.append(bg)
+bullets(d, ["Гладкий шёлк, сидит плотно по форме", "Снимается полностью: молния по центру", "Можно стирать"], 3110, size=60, gap=26); slides.append(bg)
 # 6 детали
 bg = fullbleed(DET['btn']); d = ImageDraw.Draw(bg); header(d, 6, TOTAL); titles(d, "Детали", None)
 bullets(d, ["Белая кнопка в центре", "Ровные аккуратные швы", "Фирменная бирка ATARIA"], 2700); slides.append(bg)
