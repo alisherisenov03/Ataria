@@ -10,6 +10,8 @@ import os
 D = os.path.dirname(os.path.abspath(__file__))
 F = lambda n: f'file://{D}/fonts/{n}'
 LOGO = f'file://{D}/../../../../../logo/ataria_logo_white.svg'
+import base64
+LOGO64 = 'data:image/svg+xml;base64,' + base64.b64encode(open(f'{D}/../../../../../logo/ataria_logo_white.svg','rb').read()).decode()
 CSS = f'''<style>
 @font-face{{font-family:Man;font-weight:300;src:url({F("Manrope-Light.ttf")})}}
 @font-face{{font-family:Man;font-weight:500;src:url({F("Manrope-Medium.ttf")})}}
@@ -36,12 +38,12 @@ body{{width:750px;height:750px;overflow:hidden;background:#0b0a09;color:#fff;fon
 .sh{{text-shadow:0 2px 18px rgba(0,0,0,.6)}}
 </style>'''
 G = '#d8b574'
-def ico(kind, c=G, s=26):
+def ico(kind, c=G, s=26, w=1.4):
     p = {'check': '<path d="M5 13l4 4 10-10"/>', 'cross': '<path d="M6 6l12 12M18 6L6 18"/>',
          'glass': '<path d="M7 3h10l-1 18H8z"/><path d="M7.5 9h9"/>', 'scale': '<path d="M8 3v18h8V3"/><path d="M8 7h3M8 11h4M8 15h3"/>',
          'push': '<path d="M12 3v12"/><path d="M8 15h8v6H8z"/>', 'gift': '<path d="M4 10h16v11H4zM3 7h18v3H3zM12 7v14"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
          'star': '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'}[kind]
-    return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
+    return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
 def page(n, img, body, shade=''):
     html = f'''<!doctype html><meta charset="utf-8">{CSS}<body><div class="bg" style="background-image:url(file://{D}/fixed/{img}.png)"></div>
 {shade}<img class="logo" src="{LOGO}">{body}</body>'''
@@ -59,11 +61,11 @@ page(1, 1, f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:
 
 # 2 — Почему ATARIA
 rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
-r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)">{ico('check', '#f1d293', 20)}{a}</div>
-<div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:500;font-size:16px;color:#e4e4e4;text-shadow:0 1px 10px rgba(0,0,0,.7)">{ico('cross', '#d0d0d0', 18)}{b}</div>''' for i, (a, b) in enumerate(rows))
+r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(60,230,120,.75))">{ico('check', '#4ef08a', 20, 2.2)}</span>{a}</div>
+<div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:500;font-size:16px;color:#e4e4e4;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(255,70,70,.7))">{ico('cross', '#ff5a5a', 18, 2.2)}</span>{b}</div>''' for i, (a, b) in enumerate(rows))
 page(2, 2, f'''<div class="a wd" style="left:0;width:750px;text-align:center;top:30px;font-size:11px;color:#f2f2f2;text-shadow:0 1px 8px rgba(0,0,0,.7)">Почему выбирают</div>
 <div class="a" style="left:0;width:750px;text-align:center;top:46px"><span class="it" style="font-size:62px;line-height:1;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.55))">ATARIA</span></div>
-<div class="a cn" style="left:60px;top:130px;font-size:15px;letter-spacing:.2em;color:#f6d896;text-shadow:0 1px 10px rgba(0,0,0,.7)">ATARIA</div><div class="a cn" style="left:410px;top:130px;font-size:15px;letter-spacing:.2em;color:#d6d6d6;text-shadow:0 1px 10px rgba(0,0,0,.7)">Другие</div>
+<div class="a" style="left:60px;top:131px;width:118px;height:16px;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-mask:url({LOGO64}) left center/contain no-repeat;mask:url({LOGO64}) left center/contain no-repeat;filter:drop-shadow(0 1px 8px rgba(0,0,0,.6))"></div><div class="a cn" style="left:410px;top:130px;font-size:15px;letter-spacing:.2em;color:#d6d6d6;text-shadow:0 1px 10px rgba(0,0,0,.7)">Другие</div>
 <div class="a" style="left:375px;top:130px;width:1px;height:210px;background:rgba(255,255,255,.3)"></div>{r}''', L('180deg', .7, 60))
 
 # 3 — Дисплей и таймер
