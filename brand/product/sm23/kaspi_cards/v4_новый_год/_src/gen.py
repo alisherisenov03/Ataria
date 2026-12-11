@@ -59,12 +59,12 @@ page(1, 1, f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:
 
 # 2 — Почему ATARIA
 rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
-r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px">{ico('check', G, 20)}{a}</div>
-<div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:300;font-size:16px;color:#9a9a9a">{ico('cross', '#8a8a8a', 18)}{b}</div>''' for i, (a, b) in enumerate(rows))
-page(2, 2, f'''<div class="a wd" style="left:0;width:750px;text-align:center;top:30px;font-size:11px;color:#bbb">Почему выбирают</div>
-<div class="a" style="left:0;width:750px;text-align:center;top:46px"><span class="it gold" style="font-size:62px;line-height:1">ATARIA</span></div>
-<div class="a cn" style="left:60px;top:130px;font-size:15px;letter-spacing:.2em;color:{G}">ATARIA</div><div class="a cn" style="left:410px;top:130px;font-size:15px;letter-spacing:.2em;color:#777">Другие</div>
-<div class="a" style="left:375px;top:130px;width:1px;height:210px;background:rgba(255,255,255,.14)"></div>{r}''', L('180deg', .7, 60))
+r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)">{ico('check', '#f1d293', 20)}{a}</div>
+<div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:500;font-size:16px;color:#e4e4e4;text-shadow:0 1px 10px rgba(0,0,0,.7)">{ico('cross', '#d0d0d0', 18)}{b}</div>''' for i, (a, b) in enumerate(rows))
+page(2, 2, f'''<div class="a wd" style="left:0;width:750px;text-align:center;top:30px;font-size:11px;color:#f2f2f2;text-shadow:0 1px 8px rgba(0,0,0,.7)">Почему выбирают</div>
+<div class="a" style="left:0;width:750px;text-align:center;top:46px"><span class="it" style="font-size:62px;line-height:1;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.55))">ATARIA</span></div>
+<div class="a cn" style="left:60px;top:130px;font-size:15px;letter-spacing:.2em;color:#f6d896;text-shadow:0 1px 10px rgba(0,0,0,.7)">ATARIA</div><div class="a cn" style="left:410px;top:130px;font-size:15px;letter-spacing:.2em;color:#d6d6d6;text-shadow:0 1px 10px rgba(0,0,0,.7)">Другие</div>
+<div class="a" style="left:375px;top:130px;width:1px;height:210px;background:rgba(255,255,255,.3)"></div>{r}''', L('180deg', .7, 60))
 
 # 3 — Дисплей и таймер
 page(3, 3, f'''<div class="a h1 sil sh" style="left:40px;top:66px;font-size:56px">Дисплей<br>и таймер</div>
