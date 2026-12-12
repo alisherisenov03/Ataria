@@ -17,8 +17,11 @@ for name,(q,factor) in quads.items():
     lum=cv2.cvtColor((im*255).astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)/255
     big=cv2.GaussianBlur(lum*m,(0,0),60)/(cv2.GaussianBlur(m,(0,0),60)+1e-4)
     g=cv2.GaussianBlur(im*m[...,None],(0,0),25)/(cv2.GaussianBlur(m,(0,0),25)[...,None]+1e-4)   # цвет картона
-    shade=np.clip(big/ max(1e-3,(big*m).sum()/m.sum()),0.6,1.5)
+    g=np.minimum(g, np.percentile(im[m>0.5],35,axis=0)[None,None,:]*1.15)   # без пятен выдуманной печати
+    shade=np.ones_like(big)*np.linspace(1.05,0.85,W)[None,:]   # ровный свет слева направо
     a2=np.clip(wa*factor*shade[...,None],0,1)
+    if name in ('panel','end'):
+        grad=np.linspace(0.85,1.08,W)[None,:,None]; a2=np.clip(a2*np.array([1.04,1.0,0.96])*grad,0,1)
     face=1-(1-a2)*(1-g)                                   # screen: печать светится на матовом чёрном
     noise=np.random.default_rng(1).normal(0,0.006,face.shape).astype(np.float32)
     res=res*(1-m[...,None])+(face+noise)*m[...,None]
