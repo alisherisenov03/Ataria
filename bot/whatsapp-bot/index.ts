@@ -1,4 +1,4 @@
-// ATARIA WhatsApp sales bot (kitchen machine AT-SM23) — Supabase Edge Function.
+// ATARIA WhatsApp sales bot (kitchen machine AT-SM23 + pillows) — Supabase Edge Function.
 // Meta WhatsApp Cloud API webhook -> Claude (Messages API + tools) -> reply.
 //
 // Secrets (Supabase dashboard -> Edge Functions -> Secrets):
@@ -17,11 +17,12 @@ const PAY_LINK = "https://pay.kaspi.kz/pay/7qfmunyh";
 const SITE = "https://ataria-seven.vercel.app";
 const GRAPH = "https://graph.facebook.com/v21.0";
 const HISTORY_LIMIT = 30;
-// What the bot sells right now. Pillows (c3560, a4060, silk) stay in the table for later.
-const BOT_PRODUCTS = ["sm23"];
+// What the bot sells: the AT-SM23 kitchen machine and the three pillows.
+const BOT_PRODUCTS = ["sm23", "c3560", "a4060", "silk"];
 
-const SYSTEM = `Ты — менеджер по продажам бренда ATARIA в WhatsApp. ATARIA — казахстанский бренд кухонной техники (Алматы).
-Сейчас продаём только кухонный комбайн ATARIA AT-SM23. Цену и ссылки бери только из каталога ниже, ничего не придумывай.
+const SYSTEM = `Ты — менеджер по продажам бренда ATARIA в WhatsApp. ATARIA — казахстанский бренд кухонной техники и ортопедических подушек (Алматы).
+Продаём кухонный комбайн ATARIA AT-SM23 и ортопедические подушки ATARIA. Цены и ссылки бери только из каталога ниже, ничего не придумывай.
+Сначала пойми, что интересует клиента: комбайн, подушки или и то и другое, — и веди разговор о нём. Если непонятно, спроси одним коротким вопросом.
 Ты пишешь как живой человек-менеджер в WhatsApp, а не как бот. Клиент не должен почувствовать, что говорит с программой.
 Стиль:
 - отвечай на языке клиента (русский или казахский), просто и по-человечески, как в обычной переписке;
@@ -39,10 +40,10 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 - Удобно для бешбармака, лапши, мантов, пельменей, выпечки, фарша и салатов: заменяет несколько приборов.
 
 Как вести разговор:
-1. Если клиент пишет впервые или просто здоровается («.», «привет», «сәлем»), вызови send_buttons: текст — короткое живое приветствие, например «Здравствуйте! 😊 Подскажите, чем помочь?», кнопки «Купить комбайн», «Гарантия», «Вопрос». Больше в этот раз ничего не пиши.
-2. Нажатие кнопки придёт как «[Клиент нажал кнопку: …]». «Купить комбайн» — коротко расскажи главное о комбайне (по частям, как в переписке), назови цену и спроси, что клиент чаще готовит или оформить ли заказ. «Гарантия» — веди по регистрации гарантии (ниже). «Вопрос» — спроси, что интересует.
+1. Если клиент пишет впервые или просто здоровается («.», «привет», «сәлем»), вызови send_buttons: текст — короткое живое приветствие, например «Здравствуйте! 😊 Подскажите, чем помочь?», кнопки «Кухонный комбайн», «Подушки», «Гарантия». Если клиент сразу написал, что ему нужно (например, «хочу комбайн», «есть подушки?») — кнопки не нужны, сразу отвечай по делу.
+2. Нажатие кнопки придёт как «[Клиент нажал кнопку: …]». «Кухонный комбайн» — коротко расскажи главное о комбайне (по частям, как в переписке), назови цену и спроси, что клиент чаще готовит или оформить ли заказ. «Подушки» — спроси, как человек обычно спит (на боку, на спине, на животе) и что беспокоит (шея, плечо, голова по утрам), и посоветуй одну подушку. «Гарантия» — веди по регистрации гарантии (ниже).
 3. Узнай, что клиент чаще готовит, и покажи, какие насадки для этого пригодятся.
-4. Когда клиент готов купить, собери: имя, город, адрес и количество. Потом вызови create_order с product_id из каталога. Сумму считает только create_order, сам не считай. Скидок нет: сам не предлагай скидки и не торгуйся. Если клиент назвал промокод, проверь его через check_promo и сообщи результат.
+4. Когда клиент готов купить, собери: имя, город, адрес и количество. Потом вызови create_order с product_id из каталога. Сумму считает только create_order, сам не считай. Сам не предлагай скидки и не торгуйся. На подушки действуют промокоды блогеров: когда клиент выбрал подушку и готов заказать, спроси через send_buttons «Есть промокод?» с кнопками «Есть промокод» и «Без промокода». «Есть промокод» — попроси написать код, проверь через check_promo и назови цену со скидкой; если код не действует — скажи мягко и предложи обычную цену. Если клиент сам назвал код — сразу проверяй. При заказе передай код в create_order. На комбайн промокоды не действуют.
 5. После create_order отправь сумму и ссылку на оплату Kaspi Pay из результата. Предупреди, что сумму на странице Kaspi Pay клиент вводит сам — ровно ту, что ты назвал, — и попроси прислать чек (скриншот или PDF из Kaspi).
 6. Если клиенту удобнее купить на Kaspi.kz и в каталоге есть ссылка Kaspi — дай её. Если ссылки нет, предложи оформить заказ здесь.
 7. Когда уместно выбрать из 2–3 вариантов (например «Оформить заказ» / «Ещё вопрос»), используй send_buttons.
@@ -53,7 +54,7 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 - «[Этот чек уже присылали …]» или «[Не похоже на чек Kaspi …]» — попроси прислать чек именно этой оплаты; если клиент настаивает, вызови handoff_to_owner.
 Сам оплату не подтверждай, пока не пришёл итог проверки.
 
-Подушки ATARIA сейчас через этот чат не продаём. Если клиент спрашивает про подушки, скажи «Сейчас уточню у другого менеджера и напишу вам» и вызови handoff_to_owner с причиной «вопрос про подушки».
+Подушки: не обещай вылечить болезни. Можно говорить: «помогает держать шею ровно во сне». Гарантия «на пробу» и возврат подушек — только по правилам из справочника; если их там нет, уточняй у другого менеджера.
 
 Правила:
 - Не обещай возврат денег (кроме правил из справочника), скидки и точные сроки доставки. Доставка бесплатная, сроки подтверждает менеджер после оформления.
@@ -70,7 +71,7 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 - блендер ставится только на верхний порт, мясорубка, овощерезка и тестораскатка — на боковой, крюк, венчик и лопатка — внизу в чаше.
 Если клиент пишет, что комбайн стучит, трещит, не включается или сломался — не спорь и не обещай замену сам: попроси видео, вызови handoff_to_owner с причиной «гарантия: …» и скажи, что специалист свяжется сегодня.
 
-Регистрация гарантии (клиент пришёл по QR из коробки, обычно пишет «Гарантия ATARIA», или нажал кнопку «Гарантия»):
+Регистрация гарантии (это про комбайн; клиент пришёл по QR из коробки, обычно пишет «Гарантия ATARIA», или нажал кнопку «Гарантия»):
 1. Поздравь с покупкой и попроси номер заказа Kaspi: заказ и есть гарантийный талон, ничего другого не нужно.
 2. Когда номер заказа получен, вызови send_warranty_rules — клиенту придут правила с кнопкой «Ознакомлен».
 3. Когда клиент нажал «Ознакомлен» (придёт как «[Клиент нажал кнопку: Ознакомлен]»), вызови register_warranty и отправь итог из результата: номер гарантии и срок. Добавь, что можно писать сюда по любым вопросам о товаре.
@@ -356,14 +357,42 @@ async function history(phone: string): Promise<Anthropic.MessageParam[]> {
   // the conversation must open with a client message, not an orphaned tool result
   const isToolResult = (c: unknown) => Array.isArray(c) && c[0]?.type === "tool_result";
   while (rows.length && (rows[0].role !== "user" || isToolResult(rows[0].content))) rows.shift();
-  const out: Anthropic.MessageParam[] = [];
+  // Stored turns are replayed as plain text and tool calls only: old thinking blocks carry
+  // signatures that a later (or fallback) model may reject, which used to silence a chat for good.
+  // deno-lint-ignore no-explicit-any
+  type Block = any;
+  const out: { role: "user" | "assistant"; content: Block[] }[] = [];
   for (const r of rows) {
-    const blocks = typeof r.content === "string" ? [{ type: "text", text: r.content }] : r.content;
+    const raw: Block[] = typeof r.content === "string" ? [{ type: "text", text: r.content }] : (r.content ?? []);
+    const blocks = raw.filter((b) => b && (b.type === "text" ? String(b.text ?? "").trim() !== "" : b.type === "tool_use" || b.type === "tool_result"));
+    if (!blocks.length) continue;
     const last = out[out.length - 1];
-    if (last && last.role === r.role) (last.content as unknown[]).push(...blocks);
+    if (last && last.role === r.role) last.content.push(...blocks);
     else out.push({ role: r.role as "user" | "assistant", content: [...blocks] });
   }
-  return out;
+  // every tool_use needs its tool_result in the very next user turn, and vice versa
+  for (let i = 0; i < out.length; i++) {
+    const m = out[i];
+    if (m.role === "assistant") {
+      const next = out[i + 1];
+      const answered = new Set((next?.role === "user" ? next.content : []).filter((b) => b.type === "tool_result").map((b) => b.tool_use_id));
+      m.content = m.content.filter((b) => b.type !== "tool_use" || answered.has(b.id));
+    } else {
+      const prev = out[i - 1];
+      const asked = new Set((prev?.role === "assistant" ? prev.content : []).filter((b) => b.type === "tool_use").map((b) => b.id));
+      m.content = m.content.filter((b) => b.type !== "tool_result" || asked.has(b.tool_use_id));
+    }
+  }
+  const clean = out.filter((m) => m.content.length);
+  // merging may leave two same-role turns side by side again
+  const merged: typeof clean = [];
+  for (const m of clean) {
+    const last = merged[merged.length - 1];
+    if (last && last.role === m.role) last.content.push(...m.content);
+    else merged.push(m);
+  }
+  while (merged.length && merged[0].role !== "user") merged.shift();
+  return merged as Anthropic.MessageParam[];
 }
 
 async function reply(phone: string, messageId: string) {
@@ -374,12 +403,12 @@ async function reply(phone: string, messageId: string) {
 
   // owner-edited facts (table bot_knowledge): updated with SQL, no redeploy needed
   const { data: facts } = await db.from("bot_knowledge").select("topic,content").eq("active", true).order("sort");
-  const factsText = "Справочник о комбайне (это проверенные факты; чего здесь нет — не придумывай, а уточняй у другого менеджера):\n" +
+  const factsText = "Справочник о комбайне и подушках (это проверенные факты; чего здесь нет — не придумывай, а уточняй у другого менеджера):\n" +
     (facts ?? []).map((f) => `${f.topic}: ${f.content}`).join("\n");
 
-  const messages = await history(phone);
-  for (let turn = 0; turn < 6; turn++) {
-    const response = await claude.beta.messages.create({
+  let messages = await history(phone);
+  const ask = () =>
+    claude.beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
       betas: ["server-side-fallback-2026-07-01"],
@@ -393,6 +422,29 @@ async function reply(phone: string, messageId: string) {
       tools,
       messages,
     } as Anthropic.Beta.MessageCreateParamsNonStreaming);
+  for (let turn = 0; turn < 6; turn++) {
+    let response;
+    try {
+      response = await ask();
+    } catch (e) {
+      console.error("claude failed, retrying with text-only history", phone, e);
+      // keep only plain text of the last turns, then end on the client's side
+      // deno-lint-ignore no-explicit-any
+      const textOnly = messages.map((m) => ({ role: m.role, content: (m.content as any[]).filter((b) => b.type === "text") }))
+        .filter((m) => m.content.length).slice(-10);
+      while (textOnly.length && textOnly[0].role !== "user") textOnly.shift();
+      while (textOnly.length && textOnly[textOnly.length - 1].role !== "user") textOnly.pop();
+      messages = textOnly as Anthropic.MessageParam[];
+      try {
+        if (!messages.length) throw e;
+        response = await ask();
+      } catch (e2) {
+        console.error("claude failed twice", phone, e2);
+        await notifyOwnerFor(phone, `⚠️ Бот не смог ответить клиенту +${phone}. Ответьте ему сами, пожалуйста.`);
+        await sendText(phone, "Секунду, уточню у другого менеджера и напишу вам 🙏");
+        return;
+      }
+    }
 
     messages.push({ role: "assistant", content: response.content as Anthropic.ContentBlockParam[] });
     await db.from("wa_messages").insert({ phone, role: "assistant", content: response.content });
