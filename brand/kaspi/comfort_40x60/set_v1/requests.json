@@ -1,0 +1,227 @@
+[
+ {
+  "index": 0,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Scene: the pillow lies on a neatly made bed with cream linen in the centre of the frame, three-quarter view. In front right lies a neatly folded mocha-taupe silk pillowcase with a soft lustrous sheen (colour like the pillowcase reference). On the left behind the pillow stands a long matte black gift box with the printed ATARIA panel like the box references. Text: top centre headline 'ОРТОПЕДИЧЕСКАЯ ПОДУШКА', under it smaller 'С эффектом памяти · 40 × 60 см'. Near the silk pillowcase a small elegant gold-outlined label '+ Шёлковая наволочка в подарок'. Near the box a small label '+ Премиум-коробка'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    },
+    {
+     "value": "3884320f-0bdc-4a6c-89a8-ec1c27f920c4",
+     "role": "image_references"
+    },
+    {
+     "value": "9f3563b0-264a-4965-babf-9b894ac341f9",
+     "role": "image_references"
+    },
+    {
+     "value": "87270934-625f-4d6b-965f-6e87354cd23c",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 1,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. Scene: a young woman in a soft knit sweater sits on the edge of the bed in the morning and holds her neck with one hand, slight discomfort on her face, natural believable expression; a regular flat pillow on the bed behind her. A subtle soft red glow around her neck area. Text: top headline 'БЕСПОКОИТ БОЛЬ В ШЕЕ?' with the words 'БОЛЬ В ШЕЕ' in red. Under it small text: 'На обычной подушке шея перегибается, мышцы перенапрягаются — утром скованность, головная боль и онемение рук.' No other text, no watermarks, no extra logos."
+  }
+ },
+ {
+  "index": 2,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Scene: a woman sleeps peacefully on her side on the pillow, her head and neck supported, cream bedding, calm morning light. A thin light-green line along her neck and spine showing straight alignment. Text: top left headline 'Ощутимый эффект после 7 дней' in white, under it 'Наша подушка:' and three green check-mark bullets: 'Снимает боль в шее и спине', 'Избавляет от храпа', 'Предотвращает появление морщин'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 3,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Scene: close-up of the pillow on the bed, a woman's hand pressing into the grey top panel, a soft hand-shaped imprint slowly recovering, macro detail of the fabric, beside it a small cut section of white memory foam showing fine open-cell texture. Text: headline 'ЭФФЕКТ ПАМЯТИ', subheadline 'Пена Memory Foam подстраивается под форму головы и шеи'. Three bullets with small white star icons: 'Антибактериальная', 'Вентилируемая пена', 'Защищает от клещей-сапрофитов'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    },
+    {
+     "value": "d9c1ea93-d21a-4be0-b973-7fdf88786309",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 4,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Scene: the pillow on a bed shown in clean three-quarter side view, bright and clear, light background. Thin elegant white dimension lines with arrows: along the long side '60 см', along the short side '40 см', a vertical line at the higher roller '13 см', a vertical line at the lower roller '11 см'. Text: headline 'ГАБАРИТЫ', small line 'Два валика разной высоты — для женщин и мужчин'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    },
+    {
+     "value": "7a594d54-54be-449c-a231-113b76f379cf",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 5,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Layout: headline at top 'ПОДХОДИТ ДЛЯ ЛЮБОЙ ПОЗЫ', below three equal rounded photo panels side by side, each showing a person sleeping on this pillow in a real bedroom: panel 1 caption 'На спине', panel 2 caption 'На боку', panel 3 caption 'На животе'. Bottom line: 'Комфортный сон без боли в шее'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 6,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. The pillow is the ATARIA orthopedic butterfly memory-foam pillow 40x60 cm exactly as in the reference photos: white quilted diamond-pattern knit sides, smooth light-grey stretch fabric top panel in a butterfly shape with a small round button dimple in the centre, raised rollers on both long sides (13 cm and 11 cm), shoulder cut-outs, small black woven tag with silver ATARIA logo in a corner seam. Scene: close-up of the underside of the pillow on a bed, a woman's hand pulling the long white zipper with silver slider along the bottom centre of the cover, opening it slightly to show the white memory foam inside, exactly like the zipper reference. Text: headline 'СЪЁМНЫЙ ЧЕХОЛ НА МОЛНИИ', three green check-mark bullets: 'Легко снимается', 'Можно стирать в машинке', 'Стирка при 30°, без отбеливателя'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "67c51b0a-8362-4c29-9688-1b7aef515769",
+     "role": "image_references"
+    },
+    {
+     "value": "7ccddd04-ea8f-4f3c-981b-0caa2a0be31f",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 7,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. Scene: close-up of a beautiful mocha-taupe silk pillowcase with a rich lustrous sheen (colour exactly like the pillowcase reference), fitted on the butterfly-shaped pillow, smooth flowing highlights, a woman's cheek and hair resting gently on it, eyes closed, soft morning light, intimate luxurious mood. Text: headline 'ШЁЛКОВАЯ НАВОЛОЧКА В ПОДАРОК', three green check-mark bullets: 'Не электризуется', 'Приятна для кожи лица', 'Мягкий и нежный сон'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "3884320f-0bdc-4a6c-89a8-ec1c27f920c4",
+     "role": "image_references"
+    },
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 8,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "prompt": "Square 1:1 premium marketplace product card. PHOTO: shot on a professional full-frame camera with a 50mm lens, shallow depth of field, soft natural window daylight, a real cosy modern apartment bedroom in warm neutral beige, cream and walnut tones, natural textures, believable real-life details, true-to-life colours, no CGI look, no plastic gloss. DESIGN: clean premium infographic layout integrated into the photo, all text in Russian exactly as written below, perfectly spelled, crisp modern geometric sans-serif font similar to Montserrat, headline in bold warm gold, secondary text in white or dark graphite depending on background, small elegant line icons, green round check-mark bullets where listed. Readable on a phone. Scene: on a bed with cream linen, a woman's hands lift the lid of a long matte black gift box (exactly like the box references: matte black, printed product panel, silver foil ATARIA logo), inside lies the butterfly pillow with white quilted sides and grey top, a mocha silk pillowcase folded beside it, festive yet elegant. Text: headline 'ПРЕМИУМ-КОРОБКА', subheadline 'Идеальный подарок родным и близким'. No other text, no watermarks, no extra logos.",
+   "medias": [
+    {
+     "value": "9f3563b0-264a-4965-babf-9b894ac341f9",
+     "role": "image_references"
+    },
+    {
+     "value": "87270934-625f-4d6b-965f-6e87354cd23c",
+     "role": "image_references"
+    },
+    {
+     "value": "59f197d4-9c7e-455a-af7c-1abdfe9f4487",
+     "role": "image_references"
+    },
+    {
+     "value": "e52797f1-c489-433a-97aa-4fc7168225f3",
+     "role": "image_references"
+    },
+    {
+     "value": "3884320f-0bdc-4a6c-89a8-ec1c27f920c4",
+     "role": "image_references"
+    }
+   ]
+  }
+ }
+]
