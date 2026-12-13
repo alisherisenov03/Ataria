@@ -34,11 +34,29 @@ The mixer is the EXACT machine in the reference images, reproduced 1:1, never re
 Premium appliance commercial cinematography: dark graphite studio or a calm warm real kitchen, sculpted soft key light, thin warm rim light, deep soft shadows, controlled reflections on chrome and steel. Shot on a cinema camera with prime lenses, slow deliberate motion-control camera moves, macro details with shallow depth of field, slow motion for flour and dough. Real food, natural textures (flour, dough, cream, linen, stone, dark wood). Warm, expensive, honest.
 ```
 
-Героиня (клипы 4 и 6): ингредиент `brand/characters/aigerim/aigerim_upper_body_no_mixer.jpg` (обрезано без комбайна —
-на полном фото старый сгенерированный комбайн, его не давать). Текст в промпт:
+## Героиня — новая (решение владельца 14.12.2026)
+
+Старую «Айгерим» (свитер, фартук) НЕ использовать: ни фото, ни описание. Нужна женщина того же возраста,
+опрятная, красиво и дорого одетая. **Главное — максимальный реализм.** Если реализма добиться не удаётся —
+человека в кадре нет, только руки (руки модели получаются надёжно).
+
+**Шаг 0 — сначала утвердить героиню отдельно, до роликов.** В Flow (раздел «Персонажи» или генерация изображения)
+сделать 2–3 портрета по тексту ниже, показать владельцу. Только одобренный портрет потом идёт ингредиентом в клипы 4 и 6.
+На портрете НЕ должно быть комбайна (иначе модель перенесёт его форму в ролики).
+
+Промпт портрета:
 ```
-The woman is the same person as in the woman reference: Kazakh woman about 32, olive-light skin, oval face, high cheekbones, brown almond eyes, dark brown almost black hair in a low neat bun with a few loose strands, small gold stud earrings, thin gold ring on the right ring finger; cream chunky rib-knit sweater with sleeves pushed up, long natural-beige linen apron with light traces of flour. Natural skin, no beauty filter, genuine calm smile.
+Photorealistic editorial portrait photograph, indistinguishable from a real photo. A beautiful, well-groomed Kazakh woman about 32 years old, natural elegance: oval face, high cheekbones, warm brown almond eyes, natural brows, light natural make-up, healthy real skin with visible pores and subtle natural asymmetry, no beauty filter, no plastic skin. Dark brown hair in a sleek low chignon, neat, a few soft strands at the temples. Outfit: an ivory silk blouse with a soft collar, sleeves neatly rolled to the forearm, tucked into high-waisted tailored taupe trousers; small gold hoop earrings, a slim gold watch, neat short nude manicure. Calm, confident, a soft genuine smile. Standing in a bright modern kitchen with warm stone and light oak, soft window light from the left, 85mm lens, shallow depth of field, shot on a full-frame camera. No appliances in frame, no text.
 ```
+Проверка портрета: выглядит как настоящее фото (кожа, волосы, руки, глаза — без «пластика»), опрятная дорогая одежда,
+возраст ~30–35, пять пальцев. Если хоть что-то выдаёт ИИ — не утверждать, переделать или перейти на кадры только с руками.
+
+Текст героини в промпты клипов (после одобрения портрета; портрет — ингредиент):
+```
+The woman is the same person as in the woman reference image: well-groomed Kazakh woman about 32, sleek low chignon, light natural make-up, ivory silk blouse with sleeves neatly rolled, small gold hoop earrings, slim gold watch, neat nude manicure. Photorealistic real skin and hands, natural movement, elegant and calm.
+```
+Где человек в кадре: клип 3 (рука), клип 4 (героиня по пояс, лицо в мягком фокусе), клип 6 (рука на рычаге), клип 7 (руки).
+Запасной вариант без героини: клип 4 — только руки высыпают муку; клип 6 — только рука. Остальное без изменений.
 
 ## Раскадровка
 
@@ -47,9 +65,9 @@ The woman is the same person as in the woman reference: Kazakh woman about 32, o
 | 1 | Ingredients | `01_front`, `04_side`, `07_speed_knob` | **Открытие.** Тёмная студия, комбайн на тёмной каменной подставке почти в темноте. Тонкий тёплый контурный свет медленно проходит по силуэту головы и колонны, затем мягко поднимается основной свет. Медленный наезд. | 0–5 с |
 | 2 | **Frames** | первый кадр: `24_display_on_0030.jpg` | **Панель.** Статичная камера, очень медленный наезд; полоса мягкого света проходит сверху вниз по подсказкам и дисплею; цифры `00:30` светятся синим. Ничего не меняется в цифрах и надписях. | 5–9 с |
 | 3 | **Frames** | первый кадр: `07_speed_knob.jpg` | **Ручка.** Рука с пятью пальцами входит в кадр и плавно поворачивает ручку с 0 на 3; синее кольцо разгорается. Камера неподвижна. Тихий щелчок. | 9–13 с |
-| 4 | Ingredients | `01_front`, `15_dough_hook`, `aigerim_upper_body_no_mixer` | **Человек.** Светлая настоящая кухня, свет из окна слева. Айгерим высыпает муку из стеклянной миски в чашу; облако муки в рапиде висит в луче света. Камера на уровне чаши, медленно сдвигается вбок. Лицо в мягком фокусе, руки и мука резкие. | 13–18 с |
+| 4 | Ingredients | `01_front`, `15_dough_hook`, одобренный портрет героини | **Человек.** Светлая настоящая кухня, свет из окна слева. Героиня высыпает муку из стеклянной миски в чашу; облако муки в рапиде висит в луче света. Камера на уровне чаши, медленно сдвигается вбок. Лицо в мягком фокусе, руки и мука резкие. | 13–18 с |
 | 5 | Ingredients | `01_front`, `15_dough_hook`, `21_head_tilted_whisk_close` | **Тесто, макро.** Вид сверху в чашу: S-образный крюк вращается и собирает гладкий шар теста, мука оседает. Рапид, малая глубина резкости. | 18–23 с |
-| 6 | Ingredients | `03_head_tilted_whisk`, `21_head_tilted_whisk_close`, `aigerim_upper_body_no_mixer` | **Подъём головы.** Рука Айгерим нажимает хромированный рычаг, голова комбайна плавно поднимается; на венчике — пик взбитых сливок. Крупный план руки и венчика, лицо вне фокуса. | 23–28 с |
+| 6 | Ingredients | `03_head_tilted_whisk`, `21_head_tilted_whisk_close`, одобренный портрет героини | **Подъём головы.** Рука героини (видны манжета шёлковой блузы и тонкие золотые часы) нажимает хромированный рычаг, голова комбайна плавно поднимается; на венчике — пик взбитых сливок. Крупный план руки и венчика, лицо вне фокуса. | 23–28 с |
 | 7 | Ingredients | `10_blender_jar`, `11_meat_grinder`, `01_front` | **Возможности.** Быстрый, но плавный проход: стеклянная колба блендера на верхнем порту с ягодным смузи → мясорубка на боковом порту, свежий фарш в керамической миске. Тёплая кухня. | 28–32 с |
 | 8 | Ingredients | `01_front`, `02_front_angle`, `09_logo` | **Финал-герой.** Тёмная студия, комбайн целиком спереди на каменной подставке, рядом свежий хлеб и льняное полотенце, немного муки на камне. Очень медленный наезд, последние 2 с — статика, сверху пустое место под логотип ATARIA (накладывается в монтаже настоящим логотипом). | 32–38 с |
 
@@ -59,7 +77,8 @@ The woman is the same person as in the woman reference: Kazakh woman about 32, o
 
 ## Порядок и цена
 
-1. Сначала клипы 2 и 3 (из реальных фото) — проверяем, что панель и ручка точные. Назвать цену двух клипов, ждать «да».
+0. Шаг 0: портреты героини (2–3 варианта), цену назвать заранее, показать владельцу.
+1. Клипы 2 и 3 (из реальных фото) — проверяем, что панель и ручка точные. Назвать цену двух клипов, ждать «да».
 2. После «ок» — клипы 1, 4, 5, 6, 7, 8 (цену назвать заранее за все сразу).
 3. Брак по чек-листу не показывать как результат.
 4. Одобренные клипы — в `brand/flow/out/sm23/v2/clip<N>.mp4`, итоговый ролик — `brand/flow/out/sm23/v2/ATARIA_SM23_v2.mp4`.
@@ -71,5 +90,5 @@ The woman is the same person as in the woman reference: Kazakh woman about 32, o
 - [ ] дисплей `00:30` синим, кнопки `TIME` `+` `−` (если видны)
 - [ ] рычаг с замком, ручка 0–6 с синим кольцом, порядок сверху вниз верный
 - [ ] насадка в своём порту; крюк S-образный; чаша зеркальная
-- [ ] руки с пятью пальцами; героиня похожа на референс, одежда та же
+- [ ] руки с пятью пальцами; героиня похожа на одобренный портрет, одежда та же, выглядит как настоящий человек
 - [ ] нет текста и чужих логотипов в кадре
