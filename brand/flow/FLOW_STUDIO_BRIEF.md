@@ -1,125 +1,91 @@
-# ATARIA × Google Flow — студийные фото и видео
+# ATARIA × Google Flow — студийные фото и видео комбайна и подушек
 
 Задание для Claude Code, который управляет Google Flow в Chrome владельца.
-Цель: новые фото и видео товаров ATARIA, как с дорогой студийной съёмки бытовой техники:
-тёмный графитовый фон, скульптурный свет, глубокие мягкие тени, минимум предметов, премиальный каталог.
-Всё должно быть реалистично, без «пластикового» ИИ-вида.
+Цель: новые фото и видео товаров ATARIA уровня дорогой студийной съёмки бытовой техники.
+Ориентир по настроению — каталоги премиальной техники (тёмный фон, скульптурный свет, минимум предметов).
+Всё реалистично, без «пластикового» ИИ-вида. Товар в кадре 1:1 как в жизни.
 
-Источники правды (читать перед генерацией):
-- комбайн: `brand/product/sm23/README.md` (ветка `claude/fervent-wright-rwdqps`), кратко ниже;
-- «Бабочка» шёлковая (Премиум 40×60): `brand/photos/pillow1_silk/ETALON_PILLOW.md`;
-- «Волна» (Классический 35×60): `brand/photos/pillow2_wave/ETALON_WAVE.md`;
-- «Комфорт» 40×60: `brand/photos/pillow3_comfort_40x60/ETALON_COMFORT_40x60.md`;
-- коробка: `brand/box/BOX.md`.
+> В этом репозитории (ветка `claude/elegant-ritchie-rk6i4v`) собрано ВСЁ, что известно о товарах: паспорта, эталоны,
+> реальные фото, замечания владельца, удачные и забракованные генерации с причинами.
+> **Шаг 0: прочитать все документы из списка ниже целиком, до первой генерации.** Потом посмотреть реальные фото
+> каждого товара (открыть файлы и разглядеть), чтобы понимать форму, цвет и детали. Только после этого работать в Flow.
 
-## Правила (от владельца, не нарушать)
+## Что читать (обязательно, по порядку)
 
-1. **Референсы только реальные фото** из `brand/flow/refs/`. Старые генерации как образец не загружать никогда.
-2. **Каждая картинка генерируется с нуля.** Блок описания товара вставлять в промпт дословно.
-3. **До траты кредитов назвать цену** (сколько кредитов Flow уйдёт) и ждать «да» владельца.
-4. Характеристики, отзывы и цифры не выдумывать. Текста и надписей на картинке нет, кроме логотипа на самом товаре.
-5. После каждой генерации проверить по чек-листу товара. Неверную форму, цвет или надпись отбрасывать, а не «чинить» повторной генерацией поверх.
-6. Без розового в сценах подушек «Волна» и «Комфорт». Розовый допустим только у шёлковой «Бабочки», если владелец попросит; по умолчанию сатин шампань/бежевый, как на коробке.
-7. Видео делать из уже одобренного владельцем кадра этой серии (кадр как первый кадр видео), чтобы форма товара не «поплыла».
+**Общие правила**
+1. `brand/WORKFLOW.md` — как работаем: ТЗ → вопросы → один дешёвый образец → «ок» → вся серия; цена до генерации.
+2. `brand/instagram/STYLE.md` — палитра, шрифты, форматы бренда.
 
-## Как загружать в Flow
+**Комбайн ATARIA AT-SM23**
+3. `brand/product/sm23/README.md` — паспорт: как выглядит, неизменяемые детали, порты и насадки, что запрещено. **Главный источник правды.**
+4. `brand/product/sm23/chatgpt_instructions.txt` — какой реальный эталон брать под какую сцену + 12 готовых сцен.
+5. `brand/product/sm23/storyboard/index.html` — утверждённая раскадровка 13 ракурсов (картинки в `storyboard/img/`).
+6. `brand/sm23-host-aigerim.md` — героиня «Айгерим» для кадров с человеком (лицо, одежда, правила).
+7. Реальные фото: `brand/product/sm23/refs/01…25` (описание каждого — в таблице README).
+8. Уже сделанные минималистичные кадры: `brand/product/sm23/generated/minimal/` — **только для понимания стиля и ракурсов**, как референс товара в Flow не загружать.
+9. Не в этой ветке (при необходимости): Kaspi-карточки и инструкция — ветка `claude/fervent-wright-rwdqps`, `brand/product/sm23/kaspi_cards/`, `manual/`; 3D-модель и облёт — ветка `claude/ai-agent-audio-multiagent-qb4qz5`, `guide/3d/ataria-sm23.glb`, `guide/video/sm23-orbit.mp4`.
 
-- Перед генерацией в Flow добавить 2–3 реальных фото товара как ингредиенты или референсы (кнопка «+» в поле запроса).
-- Папки: `refs/sm23/`, `refs/silk/`, `refs/wave/`, `refs/comfort/`, `refs/box/`.
-- Фото: формат 4:5 для ленты, 1:1 для Kaspi, 9:16 для сторис и рилс. Видео: 9:16 и 16:9, 8 секунд.
-- Сохранять результаты в `brand/flow/out/<товар>/`, имя файла `<товар>_<кадр>_v<N>.<ext>`.
+**Подушки** (линейка и коробка — `brand/box/BOX.md`: Классический 35×60 = «Волна», Комфорт 40×60 = серая «бабочка», Премиум 40×60 = шёлковая «Бабочка»)
+10. Шёлковая «Бабочка» (Премиум): `brand/pillow-1-silk.md` (история, ошибки, **ОБЯЗАТЕЛЬНАЯ ПРОВЕРКА**) и `brand/photos/pillow1_silk/ETALON_PILLOW.md` (утверждённый эталон и его промпт). Базовая форма — `brand/pillow-1.md`.
+    Реальные фото: `photos/pillow1_silk/real_detail/`, `real_side/`, цвет — `bed_silk_dark_real.jpg`, лист `silk_reference_sheet.jpg`. Замечания владельца на картинках — `feedback/`. Героиня — `brand/characters/silk_heroine/CHARACTER.md` (давать ТОЛЬКО `face_only.jpg`).
+11. «Волна» (Классический): `brand/photos/pillow2_wave/ETALON_WAVE.md`. Реальные фото и кадры видео — `photos/pillow2_wave/real/`, разметка деталей — `etalon/wave_etalon_1..3`. Папку `model3d/` как эталон НЕ использовать.
+12. «Комфорт» 40×60: `brand/photos/pillow3_comfort_40x60/ETALON_COMFORT_40x60.md`, реальные фото — `real/`.
+13. Коробка: `brand/box/BOX.md`, реальные фото — `brand/box/real_v2/`, `box_real_photo.jpg`.
+14. Видео-промо и прошлые сценарии: `brand/video-promo-1.md`.
 
-## Общий студийный блок (добавлять в КАЖДЫЙ промпт)
+## Правила владельца (не нарушать)
 
+1. **Референсы в Flow — только реальные фото** (папки `refs/`, `real/`, `real_detail/`, `real_side/`, `box/real_v2/`). Сгенерированные картинки (`gen/`, `generated/`, `posts/`) как образец товара не загружать никогда.
+2. **Каждая картинка — новая генерация с нуля.** Блок описания товара из паспорта или эталона вставлять в промпт дословно.
+3. **До траты кредитов назвать цену** и ждать «да». Сначала один кадр-образец, серия — только после «ок».
+4. Цифры, характеристики, отзывы не выдумывать. Текста на картинке нет (кроме логотипа на самом товаре).
+5. После генерации проверять по чек-листу товара (README комбайна, «ОБЯЗАТЕЛЬНАЯ ПРОВЕРКА» шёлковой подушки, чек-лист «Волны»). Брак владельцу как результат не показывать; сказать честно, что не так.
+6. ИИ плохо рисует мелкий логотип на бирке подушек — после генерации бирку правят вручную (`photos/pillow1_silk/_src/relabel.py`). Если в Flow бирка вышла криво — отметить это, а не перегенерировать много раз.
+7. Цвета: шёлковая «Бабочка» — пыльная роза `#dfb3b9` (как в эталоне); «Волна» и «Комфорт» — без розового.
+8. Видео делать из кадра этой серии, уже одобренного владельцем (кадр как первый кадр видео), чтобы форма товара не «поплыла».
+9. Уточнение по «Волне»: валики **11 и 9 см** (в мастер-промпте ETALON_WAVE остались старые 13/11 — заменить).
+
+## Студийный стиль (добавлять к блоку описания товара)
+
+Тёмный вариант (основной):
 ```
 High-end studio product photography for a premium home-appliance catalogue. Shot on a medium-format camera, 100mm lens, f/8, razor sharp, true-to-life materials and textures, photorealistic, no CGI look.
 Seamless matte graphite backdrop (#1C1916 to #2A2622 gradient), the product on a low plinth of dark honed stone. Low-key sculpted lighting: one large soft key light from upper left, a thin warm rim light outlining the silhouette from behind, a subtle floor reflection, deep soft shadows. Calm, minimal, expensive; only the product and at most one or two natural props.
 No text, no captions, no watermarks, no extra logos. Correct proportions, nothing added to or removed from the product.
 ```
+Светлый вариант (Kaspi, светлые посты): фон `seamless warm light-beige backdrop (#EEE8E0), light travertine plinth, soft daylight key from the left, gentle shadow`.
+Палитра бренда для реквизита: графит, тёплый беж, золото; камень, лён, дерево, керамика. Без неона и холодного синего (кроме подсветки ручки комбайна).
 
-Светлый вариант (для Kaspi или если владелец захочет светлее): заменить фон на
-`seamless warm light-beige backdrop (#EEE8E0), light travertine plinth, soft daylight key from the left, gentle shadow`.
+## План съёмки
 
----
-
-## 1. Комбайн ATARIA AT-SM23
-
-Референсы: `refs/sm23/01_front.jpg` (главный), `02_front_angle.jpg`, `04_side.jpg`; для деталей добавить
-`07_speed_knob.jpg`, `08_speed_guide_display.jpg`, `09_logo.jpg`; для насадок — `10_blender_jar.jpg`, `11_meat_grinder.jpg`,
-`21_head_tilted_whisk_close.jpg`.
-
-Блок описания товара (дословно):
-```
-The EXACT stand mixer from the reference photos, reproduced 1:1, do not redesign it: ATARIA AT-SM23 planetary stand mixer in matte dark titanium grey (#4A4846 to #5A5856) with a faint metallic sheen, not black, not glossy.
-Shape: an elongated capsule-shaped head with rounded corners, a vertical column on the right, a wide base with rounded corners. Tilt-up head.
-Front of head: the word ATARIA in widely spaced light-grey capital letters on the left; on the right three small printed white oval outlines one above another (hook 1-2, whisk 1-max., beater 1-max.) — printed guides, not buttons.
-Column, top to bottom: a small timer display with blue digits in a silver frame with touch keys TIME + −; a chrome tilt lever with a lock icon; a chrome speed knob with a brushed centre, knurled ring and scale 0–6 with a soft blue glowing ring.
-A mirror-polished stainless steel 7-litre bowl with handles and a clear splash guard with a loading chute.
-No other text or markings on the body.
-```
-
-Кадры (фото):
-| № | Кадр | Формат | Что дописать к промпту |
-|---|---|---|---|
-| SM-01 | Герой, строго спереди | 4:5 и 1:1 | `Front view, eye level with the bowl, the mixer centred on the plinth.` |
-| SM-02 | Три четверти | 4:5 | `Three-quarter view from the front-left, slightly above eye level, long elegant shadow to the right.` |
-| SM-03 | Макро ручки скоростей | 4:5 | `Macro close-up of the speed knob and its blue glowing ring, shallow depth of field, chrome reflections.` Реф: `07_speed_knob.jpg` |
-| SM-04 | Голова поднята, венчик | 4:5 | `Head tilted up, wire whisk attached, a soft cloud of whipped cream in the bowl.` Реф: `21_head_tilted_whisk_close.jpg` |
-| SM-05 | Тесто | 4:5 | `Head down, S-shaped dough hook kneading a smooth ball of dough in the bowl, a light dusting of flour on the plinth.` |
-| SM-06 | Блендер | 4:5 | `Glass 1.5 L blender jar mounted on the top port, filled with a green smoothie.` Реф: `10_blender_jar.jpg` |
-| SM-07 | Мясорубка | 4:5 | `Light-metal meat grinder mounted on the side port of the head, fresh mince coming out into a ceramic bowl.` Реф: `11_meat_grinder.jpg` |
-
-Видео (из одобренного кадра, 8 с):
-| № | Сцена | Промпт |
+**Комбайн** — ракурсы из раскадровки (`storyboard/index.html`) и сцены 1–12 из `chatgpt_instructions.txt`, переведённые в студию:
+| № | Кадр | Реальный эталон |
 |---|---|---|
-| SM-V1 | Облёт | `Slow smooth 90-degree camera orbit around the mixer, lighting fixed, the rim light glints along the edges. Product unchanged, no morphing.` |
-| SM-V2 | Свет «проходит» | `Static camera. A soft beam of light slowly sweeps across the mixer from left to right, revealing the matte titanium texture and the chrome knob.` |
-| SM-V3 | Ручка | `Macro. A hand with five fingers turns the speed knob from 0 to 6, the blue ring glows brighter.` |
-| SM-V4 | Месит | `Dough hook kneading dough in the bowl in real time, slow dolly-in towards the bowl.` |
+| SM-01 | Герой строго спереди, 4:5 и 1:1 | 01 |
+| SM-02 | Три четверти, длинная тень | 02 |
+| SM-03 | Макро ручки скоростей, синее кольцо | 07 |
+| SM-04 | Макро дисплея и подсказок скоростей | 08 |
+| SM-05 | Голова поднята, венчик, крем | 03, 21 |
+| SM-06 | Крюк месит тесто, мука на камне | 01, 15 |
+| SM-07 | Блендер со смузи на верхнем порту | 10 |
+| SM-08 | Мясорубка, фарш в керамике | 11 |
+| SM-09 | Тестораскатка, лист теста | 19, 20 |
+| SM-10 | Рядом коробка | 18 |
+Видео (8 с, из одобренных кадров): медленный облёт 90°; полоса света проходит по корпусу; рука поворачивает ручку 0→6; крюк месит тесто, наезд камеры.
 
-Чек-лист: цвет тёмно-серый матовый; `ATARIA` без искажений; три овальные подсказки справа, не кнопки; дисплей, рычаг, ручка на колонне в правильном порядке; насадка в своём порту; руки с пятью пальцами.
-
----
-
-## 2. Подушка «Бабочка» шёлковая — Премиум 40×60
-
-Референсы: `refs/silk/video_frame_9s.jpg`, `02_top_button_pocket.jpg`, `01_three_quarter_wing.jpg`.
-Блок описания подушки — дословно из промпта эталона в `brand/photos/pillow1_silk/ETALON_PILLOW.md`
-(раздел «Промпт эталона», от «The pillow is an exact copy…» до «…near long side.»), заменив цвет на
-`champagne-beige satin (#E9DCC8)`, если владелец не попросит розовый.
-Запрещённые слова: two-tier, layer, pocket, undercut, slot, gap, stacked.
-
-Кадры: SL-01 герой три четверти на плинте (4:5, 1:1); SL-02 макро сатина и кнопки по центру; SL-03 на матовой чёрной коробке ATARIA (реф коробки `refs/box/box_real_photo.jpg`).
-Видео: SL-V1 медленный облёт; SL-V2 `a hand presses gently into the centre, the memory foam slowly recovers its shape`.
-
-## 3. Подушка «Волна» — Классический 35×60
-
-Референсы: `refs/wave/01_top_three_quarter.jpg`, `03_side_wave.jpg`, `gd_frame_8s.jpg` (бирка).
-Блок описания — дословно «Мастер-промпт» из `brand/photos/pillow2_wave/ETALON_WAVE.md`, НО высоты валиков
-**11 см и 9 см** (в мастер-промпте устаревшие 13/11 — заменить).
-Кадры: WV-01 герой три четверти; WV-02 строго с торца — видна волна и тёмно-синий кант; WV-03 макро трикотажа с точками и крыльями тон-в-тон.
-Видео: WV-V1 медленный облёт; WV-V2 `side view of the wave profile, a hand presses the dip and the foam slowly rises back`.
-Чек-лист — в `ETALON_WAVE.md`.
-
-## 4. Подушка «Комфорт» 40×60 (серая «бабочка»)
-
-Референсы: `refs/comfort/04_top_angle.jpg`, `06_side_view_dims.jpg`, `02_label_corner.jpg`; наволочка — `09_pillowcase_crop.jpg`.
-Блок описания:
-```
-The EXACT orthopedic pillow from the reference photos, reproduced 1:1: a butterfly-shaped memory-foam pillow 40 x 60 cm with two rollers along the long sides. Cover: white quilted knit with a diamond pattern on the sides, a smooth grey insert on top with a small button in the centre. One small black fabric label with a white ATARIA logo on the corner seam. No other labels.
-```
-Синюю бирку чужого бренда с фото поставщика не переносить. Сатиновую наволочку мокко/тауп показывать отдельно (не писать «натуральный шёлк»).
-Кадры: CF-01 герой три четверти; CF-02 подушка + сложенная наволочка мокко рядом. Видео: CF-V1 облёт.
-
-## 5. Общий кадр линейки
-
-LN-01: три подушки («Волна», «Комфорт», «Бабочка») на графитовом плинте ступенями, рядом матовая чёрная коробка ATARIA с серебряным тиснением. Делать только после того, как каждая подушка отдельно одобрена владельцем.
-
----
+**Подушки** — по каждой отдельно: герой три четверти на плинте; строго сбоку/с торца (форма валиков); макро ткани и деталей; на чёрной коробке ATARIA.
+Видео: медленный облёт; рука нажимает — memory foam плавно восстанавливается.
+Общий кадр линейки (три подушки ступенями + коробка) — только когда каждая подушка одобрена отдельно.
 
 ## Порядок работы
 
-1. Начать с SM-01 (комбайн спереди): 1 генерация, показать владельцу.
-2. После «да» — остальные фото комбайна, затем видео SM-V1 из одобренного кадра.
-3. Затем подушки в порядке: «Бабочка» → «Волна» → «Комфорт» → общий кадр.
-4. Каждый одобренный файл скачать в `brand/flow/out/…` и закоммитить.
+1. Прочитать всё из списка, посмотреть реальные фото.
+2. Коротко пересказать владельцу план и задать вопросы, если что-то в документах противоречит друг другу.
+3. SM-01: загрузить в Flow 01, 02, 04 из `brand/product/sm23/refs/`, промпт = студийный блок + блок описания из паспорта. Назвать цену, ждать «да», сгенерировать, проверить по чек-листу, показать.
+4. После «ок» — остальная серия комбайна, потом видео, потом подушки («Бабочка» → «Волна» → «Комфорт» → линейка).
+5. Одобренные файлы сохранять в `brand/flow/out/<товар>/<кадр>_v<N>.<ext>` и записывать в таблицу ниже (кадр, промпт кратко, референсы, статус, замечания владельца).
+
+## Журнал
+
+| файл | кадр | референсы | статус | замечания |
+|---|---|---|---|---|
