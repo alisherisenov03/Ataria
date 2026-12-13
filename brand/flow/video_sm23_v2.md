@@ -1,0 +1,75 @@
+# Цельный ролик комбайна SM23 — v2 (Google Flow)
+
+Решение владельца 14.12.2026 по клипу v1: в целом понравился. Нужно: подача дорогая, как у Борк;
+человек и живые детали, как у KitchenAid; профессиональная работа с кадрами; **каждая деталь комбайна видна и точна.**
+
+Итог: вертикальный ролик 9:16, ~35–40 с, из 8 клипов по 8 с (в монтаже каждый обрезается до 3–6 с).
+Монтаж в Scenebuilder Flow, общая музыка и звук — одним треком на весь ролик.
+
+## Ошибки клипа v1 (исправить)
+
+Сравнение с реальными фото `refs/08_speed_guide_display.jpg`, `refs/24_display_on_0030.jpg`, `refs/25_panel_display_on.jpg`:
+| Деталь | В клипе v1 | Как на самом деле |
+|---|---|---|
+| Подсказки скоростей (3 овала справа на голове) | каракули вместо цифр, значки размыты | тонкая белая линия-рамка; внутри слева значок насадки, по центру текст, справа значок блюда: **крюк · `1-2` · хлеб и батон**; **венчик · `1-max.` · миска крема с яйцом**; **лопатка · `1-max.` · миска салата** |
+| Дисплей | `181` | синие сегментные цифры **`00:30`** с двоеточием на чёрном стекле, серебристая рамка |
+| Кнопки под дисплеем | неразборчивые значки | три круглые сенсорные кнопки с тонким белым контуром: **`TIME`**, **`+`**, **`−`** |
+
+Почему так вышло: видео-модели плохо рисуют мелкий текст с нуля. Поэтому:
+1. **Крупные планы панели и ручки делаются из реального фото** — режим **Frames to Video**, первый кадр = реальное фото,
+   движение минимальное (наезд, проход света). Тогда цифры и значки берутся с фото, а не выдумываются.
+2. В остальных кадрах панель или не в фокусе, или мелко; камера не задерживается на ней.
+3. В промпте каждого клипа — точный текст деталей (блок ниже).
+4. Если в готовом клипе текст всё равно искажён — клип не берём, переделываем с меньшим движением камеры.
+
+## Блок описания комбайна (в начало КАЖДОГО промпта, дословно)
+
+```
+The mixer is the EXACT machine in the reference images, reproduced 1:1, never redesigned: ATARIA stand mixer in matte dark titanium grey (not black, not glossy) with a faint metallic sheen; elongated capsule-shaped head with rounded corners; vertical column on the right; wide base with rounded corners. The word ATARIA in widely spaced light-grey capitals on the left of the head. On the right of the head three thin white outlined ovals one above another, printed on the body, not buttons: oval 1 = dough-hook icon, text "1-2", bread-loaf icon; oval 2 = whisk icon, text "1-max.", bowl-of-cream-with-egg icon; oval 3 = flat-beater icon, text "1-max.", salad-bowl icon. Below them on the column a small square display in a silver frame: black glass with bright blue seven-segment digits reading exactly "00:30", and under the digits three round touch keys with thin white outlines labelled "TIME", "+", "−". Below the display a chrome tilt lever with a small lock icon. Below that a chrome speed knob: brushed radial centre, knurled chrome ring, numbers 0–6 around it and a soft blue glowing ring. Mirror-polished stainless-steel 7 L bowl with two handles and a clear splash guard with a loading chute. No other text or markings anywhere. Hands have five natural fingers. Photorealistic, true-to-life materials, no CGI look, no on-screen captions.
+```
+
+## Стиль (добавлять после блока описания)
+
+```
+Premium appliance commercial cinematography: dark graphite studio or a calm warm real kitchen, sculpted soft key light, thin warm rim light, deep soft shadows, controlled reflections on chrome and steel. Shot on a cinema camera with prime lenses, slow deliberate motion-control camera moves, macro details with shallow depth of field, slow motion for flour and dough. Real food, natural textures (flour, dough, cream, linen, stone, dark wood). Warm, expensive, honest.
+```
+
+Героиня (клипы 4 и 6): ингредиент `brand/characters/aigerim/aigerim_upper_body_no_mixer.jpg` (обрезано без комбайна —
+на полном фото старый сгенерированный комбайн, его не давать). Текст в промпт:
+```
+The woman is the same person as in the woman reference: Kazakh woman about 32, olive-light skin, oval face, high cheekbones, brown almond eyes, dark brown almost black hair in a low neat bun with a few loose strands, small gold stud earrings, thin gold ring on the right ring finger; cream chunky rib-knit sweater with sleeves pushed up, long natural-beige linen apron with light traces of flour. Natural skin, no beauty filter, genuine calm smile.
+```
+
+## Раскадровка
+
+| № | Режим Flow | Ингредиенты / первый кадр | Кадр | В ролике |
+|---|---|---|---|---|
+| 1 | Ingredients | `01_front`, `04_side`, `07_speed_knob` | **Открытие.** Тёмная студия, комбайн на тёмной каменной подставке почти в темноте. Тонкий тёплый контурный свет медленно проходит по силуэту головы и колонны, затем мягко поднимается основной свет. Медленный наезд. | 0–5 с |
+| 2 | **Frames** | первый кадр: `24_display_on_0030.jpg` | **Панель.** Статичная камера, очень медленный наезд; полоса мягкого света проходит сверху вниз по подсказкам и дисплею; цифры `00:30` светятся синим. Ничего не меняется в цифрах и надписях. | 5–9 с |
+| 3 | **Frames** | первый кадр: `07_speed_knob.jpg` | **Ручка.** Рука с пятью пальцами входит в кадр и плавно поворачивает ручку с 0 на 3; синее кольцо разгорается. Камера неподвижна. Тихий щелчок. | 9–13 с |
+| 4 | Ingredients | `01_front`, `15_dough_hook`, `aigerim_upper_body_no_mixer` | **Человек.** Светлая настоящая кухня, свет из окна слева. Айгерим высыпает муку из стеклянной миски в чашу; облако муки в рапиде висит в луче света. Камера на уровне чаши, медленно сдвигается вбок. Лицо в мягком фокусе, руки и мука резкие. | 13–18 с |
+| 5 | Ingredients | `01_front`, `15_dough_hook`, `21_head_tilted_whisk_close` | **Тесто, макро.** Вид сверху в чашу: S-образный крюк вращается и собирает гладкий шар теста, мука оседает. Рапид, малая глубина резкости. | 18–23 с |
+| 6 | Ingredients | `03_head_tilted_whisk`, `21_head_tilted_whisk_close`, `aigerim_upper_body_no_mixer` | **Подъём головы.** Рука Айгерим нажимает хромированный рычаг, голова комбайна плавно поднимается; на венчике — пик взбитых сливок. Крупный план руки и венчика, лицо вне фокуса. | 23–28 с |
+| 7 | Ingredients | `10_blender_jar`, `11_meat_grinder`, `01_front` | **Возможности.** Быстрый, но плавный проход: стеклянная колба блендера на верхнем порту с ягодным смузи → мясорубка на боковом порту, свежий фарш в керамической миске. Тёплая кухня. | 28–32 с |
+| 8 | Ingredients | `01_front`, `02_front_angle`, `09_logo` | **Финал-герой.** Тёмная студия, комбайн целиком спереди на каменной подставке, рядом свежий хлеб и льняное полотенце, немного муки на камне. Очень медленный наезд, последние 2 с — статика, сверху пустое место под логотип ATARIA (накладывается в монтаже настоящим логотипом). | 32–38 с |
+
+Монтаж: ритм спокойный, склейки по движению (рука → рука, мука → мука). Звук: один музыкальный трек без слов
+(тёплый минимализм: фортепиано / мягкий бит), поверх — реальные звуки: щелчок ручки, гул мотора, мука, тесто.
+Подпись и логотип — только в монтаже, не генерировать в кадре.
+
+## Порядок и цена
+
+1. Сначала клипы 2 и 3 (из реальных фото) — проверяем, что панель и ручка точные. Назвать цену двух клипов, ждать «да».
+2. После «ок» — клипы 1, 4, 5, 6, 7, 8 (цену назвать заранее за все сразу).
+3. Брак по чек-листу не показывать как результат.
+4. Одобренные клипы — в `brand/flow/out/sm23/v2/clip<N>.mp4`, итоговый ролик — `brand/flow/out/sm23/v2/ATARIA_SM23_v2.mp4`.
+
+## Чек-лист каждого клипа
+- [ ] корпус матовый тёмно-серый, не чёрный и не глянцевый
+- [ ] `ATARIA` слева на голове без искажений; других надписей нет
+- [ ] три овала: `1-2`, `1-max.`, `1-max.` и верные значки (если видны)
+- [ ] дисплей `00:30` синим, кнопки `TIME` `+` `−` (если видны)
+- [ ] рычаг с замком, ручка 0–6 с синим кольцом, порядок сверху вниз верный
+- [ ] насадка в своём порту; крюк S-образный; чаша зеркальная
+- [ ] руки с пятью пальцами; героиня похожа на референс, одежда та же
+- [ ] нет текста и чужих логотипов в кадре
