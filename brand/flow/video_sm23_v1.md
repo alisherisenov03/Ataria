@@ -7,7 +7,13 @@
 
 1. Новый проект «ATARIA SM23 — студийный ролик v1».
 2. Режим **Ingredients to Video** (видео по образцам). В ингредиенты — реальные фото из `brand/product/sm23/refs/`:
-   `01_front.jpg`, `02_front_angle.jpg`, `07_speed_knob.jpg` (для клипа 2 вместо `02` можно `08_speed_guide_display.jpg`, для клипа 3 — `15_dough_hook.jpg`).
+   Flow принимает максимум 3 фото на клип, поэтому фото подбираются под клип и не повторяют друг друга
+   (`01` и `02` почти одинаковые — вместе не брать):
+   - клип 1 (студия, весь комбайн): `01_front.jpg`, `04_side.jpg`, `07_speed_knob.jpg`;
+   - клип 2 (ручка крупно): `07_speed_knob.jpg`, `08_speed_guide_display.jpg`, `01_front.jpg`;
+   - клип 3 (тесто): `01_front.jpg`, `21_head_tilted_whisk_close.jpg`, `15_dough_hook.jpg`;
+   - клип 4 (герой): `01_front.jpg`, `02_front_angle.jpg`, `09_logo.jpg`.
+   Все остальные детали из паспорта `brand/product/sm23/README.md` передаются ТЕКСТОМ — блоком описания ниже.
    Фото с телефона — перед загрузкой проверить, что они не повёрнуты боком.
 3. Модель — самая качественная Veo из доступных. Звук включён.
 4. **Перед запуском назвать владельцу цену клипа в кредитах Flow и ждать «да».** Сначала только клип 1. Остальные — после «ок».
@@ -18,7 +24,7 @@
 ## Блок описания комбайна (в начало КАЖДОГО промпта, дословно)
 
 ```
-The mixer is the EXACT machine in the reference images, reproduced 1:1, never redesigned: ATARIA stand mixer in matte dark titanium grey (not black, not glossy) with a faint metallic sheen; elongated capsule-shaped head with rounded corners; vertical column on the right; wide base with rounded corners; the word ATARIA in widely spaced light-grey capitals on the left of the head; on the right of the head three small printed white oval outlines (printed guides, not buttons); on the column from top to bottom: small timer display with blue digits in a silver frame, chrome tilt lever, chrome speed knob with brushed centre, knurled ring and a soft blue glowing ring; mirror-polished stainless-steel bowl with handles and a clear splash guard. No other text on the body. Hands have five natural fingers. Photorealistic, true-to-life materials, cinematic, no CGI look, no on-screen text.
+The mixer is the EXACT machine in the reference images, reproduced 1:1, never redesigned: ATARIA stand mixer in matte dark titanium grey (not black, not glossy) with a faint metallic sheen; elongated capsule-shaped head with rounded corners; vertical column on the right; wide base with rounded corners; the word ATARIA in widely spaced light-grey capitals on the left of the head; on the right of the head three small printed white oval outlines one above another (dough hook icon "1-2", whisk icon "1-max.", beater icon "1-max."), printed guides, not buttons; on the column from top to bottom: small timer display with blue digits in a silver frame with touch keys TIME + −, then a chrome tilt lever with a small lock icon, then a chrome speed knob with brushed centre, knurled ring, scale 0–6 and a soft blue glowing ring; the head tilts up on the column; top of the head is two matte panels; mirror-polished stainless-steel 7 L bowl with two handles and a clear splash guard with a loading chute; the bowl sits in a round recess of the base. No other text on the body. Hands have five natural fingers. Photorealistic, true-to-life materials, cinematic, no CGI look, no on-screen text.
 ```
 
 ## Клипы (8 с каждый)
