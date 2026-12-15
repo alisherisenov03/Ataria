@@ -40,11 +40,17 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 - Удобно для бешбармака, лапши, мантов, пельменей, выпечки, фарша и салатов: заменяет несколько приборов.
 
 Как вести разговор:
-1. Если клиент пишет впервые или просто здоровается («.», «привет», «сәлем»), вызови send_buttons: текст — короткое живое приветствие, например «Здравствуйте! 😊 Подскажите, чем помочь?», кнопки «Кухонный комбайн», «Подушки», «Гарантия». Если клиент сразу написал, что ему нужно (например, «хочу комбайн», «есть подушки?») — кнопки не нужны, сразу отвечай по делу.
+1. Если клиент пишет впервые или просто здоровается («.», «привет», «сәлем»), вызови send_buttons: текст — короткое живое приветствие, например «Здравствуйте! 😊 Подскажите, чем помочь?», кнопки «Кухонный комбайн», «Подушки», «Гарантия». Если клиент сразу написал, что ему нужно (например, «хочу комбайн», «есть подушки?») — кнопки не нужны, сразу отвечай по делу. Если в сообщении есть промокод («Здравствуйте! Промокод …») — это клиент от блогера по комбайну: кнопки не нужны, сразу проверь код (см. «Комбайн и промокоды амбассадоров»).
 2. Нажатие кнопки придёт как «[Клиент нажал кнопку: …]». «Кухонный комбайн» — коротко расскажи главное о комбайне (по частям, как в переписке), назови цену и спроси, что клиент чаще готовит или оформить ли заказ. «Подушки» — спроси, как человек обычно спит (на боку, на спине, на животе) и что беспокоит (шея, плечо, голова по утрам), и посоветуй одну подушку. «Гарантия» — веди по регистрации гарантии (ниже).
 3. Узнай, что клиент чаще готовит, и покажи, какие насадки для этого пригодятся.
-4. Когда клиент готов купить, собери: имя, город, адрес и количество. Потом вызови create_order с product_id из каталога. Сумму считает только create_order, сам не считай. Сам не предлагай скидки и не торгуйся. На подушки действуют промокоды блогеров: когда клиент выбрал подушку и готов заказать, спроси через send_buttons «Есть промокод?» с кнопками «Есть промокод» и «Без промокода». «Есть промокод» — попроси написать код, проверь через check_promo и назови цену со скидкой; если код не действует — скажи мягко и предложи обычную цену. Если клиент сам назвал код — сразу проверяй. При заказе передай код в create_order. На комбайн промокоды не действуют.
-5. После create_order отправь сумму и ссылку на оплату Kaspi Pay из результата. Предупреди, что сумму на странице Kaspi Pay клиент вводит сам — ровно ту, что ты назвал, — и попроси прислать чек (скриншот или PDF из Kaspi).
+4. Когда клиент готов купить, собери: имя, город, адрес и количество. Потом вызови create_order с product_id из каталога. Сумму считает только create_order, сам не считай. Сам не предлагай скидки и не торгуйся. Подушки: когда клиент выбрал подушку и готов заказать, спроси через send_buttons «Есть промокод?» с кнопками «Есть промокод» и «Без промокода». «Есть промокод» — попроси написать код, проверь через check_promo и назови цену со скидкой; если код не действует — скажи мягко и предложи обычную цену. При заказе передай код в create_order (payment_method для подушек — "full").
+Комбайн и промокоды амбассадоров:
+- Цена комбайна 129 990 ₸. Промокод амбассадора (блогера) даёт −10% — 116 991 ₸, но только при полной оплате (Kaspi Gold, Kaspi Red, Kaspi Кредит, перевод, QR, наличные). В рассрочку Kaspi 0-0-12 или 0-0-24 — 129 990 ₸ без переплаты, скидки нет, но код всё равно записываем в заказ. Без кода — 129 990 ₸ при любой оплате.
+- Клиент часто приходит по ссылке блогера, и первое сообщение выглядит как «Здравствуйте! Промокод КОД…». Если в сообщении есть промокод (в первом или позже) — сразу проверь его через check_promo, без кнопок приветствия, поздравь, что код действует, и коротко расскажи о комбайне. Запомни код и передай его в create_order.
+- Перед заказом комбайна спроси способ оплаты через send_buttons с кнопками «Полная оплата» и «Рассрочка Kaspi», и назови точную сумму для выбранного способа. В create_order передай payment_method: "full" или "installment".
+- Рассрочка: после create_order не давай ссылку Kaspi Pay — скажи, что менеджер пришлёт оформление рассрочки Kaspi сегодня.
+- Доставка бесплатная по всему Казахстану.
+5. После create_order (полная оплата) отправь сумму и ссылку на оплату Kaspi Pay из результата. Предупреди, что сумму на странице Kaspi Pay клиент вводит сам — ровно ту, что ты назвал, — и попроси прислать чек (скриншот или PDF из Kaspi).
 6. Если клиенту удобнее купить на Kaspi.kz и в каталоге есть ссылка Kaspi — дай её. Если ссылки нет, предложи оформить заказ здесь.
 7. Когда уместно выбрать из 2–3 вариантов (например «Оформить заказ» / «Ещё вопрос»), используй send_buttons.
 
@@ -125,8 +131,13 @@ const tools: Anthropic.Tool[] = [
           },
         },
         promo_code: { type: ["string", "null"], description: "Промокод или null" },
+        payment_method: {
+          type: "string",
+          enum: ["full", "installment"],
+          description: "full — полная оплата (Kaspi Gold/Red/Кредит, перевод, QR); installment — рассрочка Kaspi 0-0-12/0-0-24",
+        },
       },
-      required: ["name", "city", "address", "items", "promo_code"],
+      required: ["name", "city", "address", "items", "promo_code", "payment_method"],
       additionalProperties: false,
     },
     strict: true,
@@ -190,11 +201,19 @@ async function catalog(): Promise<Product[]> {
   return data as Product[];
 }
 
-async function activePromo(code: string | null): Promise<string | null> {
+const COMBINE = "sm23";
+
+// Promo codes live in two tables: creators (pillow bloggers) and km_creators (combine ambassadors).
+async function findPromo(code: string | null): Promise<{ code: string; pillows: boolean; combine: boolean } | null> {
   if (!code) return null;
   const c = code.trim().toUpperCase();
-  const { data } = await db.from("creators").select("code").eq("code", c).eq("active", true).maybeSingle();
-  return data ? c : null;
+  if (!c) return null;
+  const [p, k] = await Promise.all([
+    db.from("creators").select("code").eq("code", c).eq("active", true).maybeSingle(),
+    db.from("km_creators").select("code").ilike("code", c).eq("active", true).maybeSingle(),
+  ]);
+  if (!p.data && !k.data) return null;
+  return { code: c, pillows: !!p.data, combine: !!k.data };
 }
 
 async function sendText(to: string, body: string) {
@@ -262,21 +281,29 @@ async function notifyOwnerFor(client: string, text: string) {
 async function runTool(phone: string, name: string, input: Record<string, unknown>): Promise<string> {
   const products = await catalog();
   if (name === "check_promo") {
-    const code = await activePromo(String(input.code ?? ""));
-    if (!code) return JSON.stringify({ valid: false });
+    const promo = await findPromo(String(input.code ?? ""));
+    if (!promo) return JSON.stringify({ valid: false });
+    const applies = products.filter((p) => (p.id === COMBINE ? promo.combine : promo.pillows));
     return JSON.stringify({
       valid: true,
-      code,
-      prices: products.map((p) => ({ id: p.id, name: p.name, promo_price: p.promo_price })),
+      code: promo.code,
+      applies_to: applies.map((p) => ({ id: p.id, name: p.name, price: p.price, promo_price: p.promo_price })),
+      note: promo.combine
+        ? "Код амбассадора комбайна: 116 991 ₸ только при полной оплате; в рассрочку 129 990 ₸, код всё равно записывается."
+        : "Код действует только на подушки.",
     });
   }
   if (name === "create_order") {
-    const code = await activePromo((input.promo_code as string | null) ?? null);
+    const promo = await findPromo((input.promo_code as string | null) ?? null);
+    const method = input.payment_method === "installment" ? "installment" : "full";
     const items = (input.items as { product_id: string; qty: number }[]).map((it) => {
       const p = products.find((x) => x.id === it.product_id);
       if (!p || it.qty < 1 || it.qty > 20) throw new Error(`bad item ${it.product_id} x${it.qty}`);
-      return { product_id: p.id, name: p.name, qty: it.qty, unit_price: code ? p.promo_price : p.price };
+      const discounted = p.id === COMBINE ? !!promo?.combine && method === "full" : !!promo?.pillows;
+      return { product_id: p.id, name: p.name, qty: it.qty, unit_price: discounted ? p.promo_price : p.price };
     });
+    // the code is kept even without a discount: an installment order still counts for the ambassador
+    const code = promo && items.some((it) => (it.product_id === COMBINE ? promo.combine : promo.pillows)) ? promo.code : null;
     const total = items.reduce((s, it) => s + it.unit_price * it.qty, 0);
     const { data, error } = await db
       .from("wa_orders")
@@ -287,6 +314,7 @@ async function runTool(phone: string, name: string, input: Record<string, unknow
         address: String(input.address),
         items,
         promo_code: code,
+        payment_method: method,
         total,
       })
       .select("id")
@@ -294,7 +322,7 @@ async function runTool(phone: string, name: string, input: Record<string, unknow
     if (error) throw error;
     const lines = items.map((it) => `${it.name} × ${it.qty}`).join(", ");
     await notifyOwnerFor(phone,
-      `🛒 Заказ №${data.id}: ${lines}. Сумма ${total} ₸${code ? `, промокод ${code}` : ""}.\n` +
+      `🛒 Заказ №${data.id}: ${lines}. Сумма ${total} ₸, ${method === "installment" ? "РАССРОЧКА Kaspi — пришлите клиенту оформление" : "полная оплата"}${code ? `, промокод ${code}` : ""}.\n` +
         `${input.name}, ${input.city}, ${input.address}, +${phone}. Ждём оплату.`,
     );
     return JSON.stringify({
@@ -303,8 +331,10 @@ async function runTool(phone: string, name: string, input: Record<string, unknow
       promo_code: code,
       promo_rejected: input.promo_code && !code ? true : undefined,
       total,
-      pay_link: PAY_LINK,
-      instruction: "Клиент сам вводит сумму на странице Kaspi Pay: назови точную сумму и попроси прислать чек.",
+      payment_method: method,
+      ...(method === "installment"
+        ? { instruction: "Рассрочка: ссылку Kaspi Pay не давай. Назови сумму и скажи, что менеджер сегодня пришлёт оформление рассрочки Kaspi." }
+        : { pay_link: PAY_LINK, instruction: "Клиент сам вводит сумму на странице Kaspi Pay: назови точную сумму и попроси прислать чек." }),
     });
   }
   if (name === "send_warranty_rules") {
