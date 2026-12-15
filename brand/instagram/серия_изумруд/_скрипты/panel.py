@@ -14,7 +14,7 @@ cv2.fillPoly(smask,[scr],255); smask=cv2.GaussianBlur(smask.astype(np.float32)/2
 erase=np.zeros(rg.shape,np.uint8); cv2.rectangle(erase,(60,20),(380,330),255,-1)
 pos={1:(2849,2506),3:(2672,2431),4:(2620,2834),5:(2838,2690),6:(2849,2719)}
 def run(k):
-    im=cv2.imread(f'raw/{k}.png'); H,W=im.shape[:2]; x,y=pos[k]
+    im=cv2.imread(f'work/{k}.png'); H,W=im.shape[:2]; x,y=pos[k]
     TQ=bezel(im,x,y,260)
     M=cv2.getPerspectiveTransform(RQ,TQ)
     wl=cv2.warpPerspective(line,M,(W,H),flags=cv2.INTER_CUBIC)
@@ -32,8 +32,6 @@ def run(k):
     em=cv2.dilate(bright.astype(np.uint8)*255,np.ones((5,5),np.uint8),iterations=2)
     out=cv2.inpaint(im,em,9,cv2.INPAINT_TELEA).astype(np.float32)
     # screen: paste ref screen
-    a=ws[...,None]
-    out=out*(1-a)+wr*a
     # pills: light grey line art, tone matched to body brightness
     col=np.array([205,205,208],np.float32)
     al=np.clip(wl*0.85,0,1)[...,None]
