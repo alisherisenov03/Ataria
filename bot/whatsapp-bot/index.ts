@@ -203,17 +203,29 @@ async function catalog(): Promise<Product[]> {
 
 const COMBINE = "sm23";
 
+// Ambassador codes are Latin A-Z0-9; clients often type them in Cyrillic. Same table as the promo-code site.
+const TRANSLIT: Record<string, string> = {
+  а: "A", б: "B", в: "V", г: "G", ғ: "G", д: "D", е: "E", ё: "E", ж: "ZH", з: "Z", и: "I", й: "I", і: "I",
+  к: "K", қ: "K", л: "L", м: "M", н: "N", ң: "N", о: "O", ө: "O", п: "P", р: "R", с: "S", т: "T",
+  у: "U", ұ: "U", ү: "U", ф: "F", х: "KH", һ: "H", ц: "TS", ч: "CH", ш: "SH", щ: "SH", ъ: "", ь: "",
+  ы: "Y", э: "E", ю: "YU", я: "YA", ә: "A",
+};
+const latinCode = (s: string) =>
+  [...s.trim().toLowerCase()].map((ch) => TRANSLIT[ch] ?? ch).join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
 // Promo codes live in two tables: creators (pillow bloggers) and km_creators (combine ambassadors).
 async function findPromo(code: string | null): Promise<{ code: string; pillows: boolean; combine: boolean } | null> {
   if (!code) return null;
   const c = code.trim().toUpperCase();
+  const lat = latinCode(code);
   if (!c) return null;
   const [p, k] = await Promise.all([
     db.from("creators").select("code").eq("code", c).eq("active", true).maybeSingle(),
-    db.from("km_creators").select("code").ilike("code", c).eq("active", true).maybeSingle(),
+    lat ? db.from("km_creators").select("code").eq("code", lat).eq("active", true).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   if (!p.data && !k.data) return null;
-  return { code: c, pillows: !!p.data, combine: !!k.data };
+  // ambassador codes are stored in Latin form so the promo-code site can match them
+  return { code: k.data ? lat : c, pillows: !!p.data, combine: !!k.data };
 }
 
 async function sendText(to: string, body: string) {
