@@ -1,0 +1,74 @@
+[
+ {
+  "index": 0,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "use_case": "people_lifestyle",
+   "prompt": "Photorealistic frame from a lifestyle video, shot on a cinema camera, soft natural daylight, honest true-to-life colours, gentle film grade, fine grain, no CGI look. No text, no watermark, no labels on the pillows. Use image 1 only for the camera framing and the woman's pose and action; the room, bedding, pillows and woman are as described here. THE ROOM (fixed set, nothing moved, exactly the same in every frame of this video): a calm bright bedroom; a light warm greige wall #e9e1d8 with two tall rectangular molding panels; a double bed standing straight with its white upholstered headboard flat against the centre of that wall, the bed perfectly parallel to the wall, never diagonal; on the left of the bed a white nightstand with dried pampas grass in a small white bust vase, a tall thin candle, an open book and a small framed picture leaning on the wall; on the right of the bed a black floor lamp with a black drum shade, and further right a white wingback armchair with a white cushion; long white sheer curtains on both sides, soft daylight from the window on the left. Bedding: smooth satin in dusty rose #c4919a (two tones darker than the pillows), the duvet with a thin black piping on its edge. At the headboard there are NO ordinary pillows: exactly two pillows (described below) lie FLAT side by side on the sheet, one on each sleeping place, far long edge against the headboard, each true size 61 x 40 cm. The woman is the woman from image 6 (exactly the same face and hair): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings; she wears a satin pyjama set in deep dusty rose / mauve #995c60: a long-sleeved shirt with a notched collar, a chest pocket and buttons, long trousers, thin black piping on the collar, cuffs, pocket and trouser side seams. CAMERA AND ACTION (as in image 1): a close crop at the head of the bed, camera low at mattress height looking straight at the headboard, the headboard parallel to the frame; her face is out of frame, only her long hair, the pyjama sleeve and her hand are visible; her hand gently touches and smooths the glossy sculpted top of one of the two pillows, following its curves near a corner wing.\n\nEach of the two pillows is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, glossy light dusty-pink silk satin #dfb3b9 with soft highlights.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy silk satin fitted tight and smooth, plain thin seams following the contours, no piping. Plain pillows without any label or tag.",
+   "medias": [
+    {
+     "value": "a473dc87-ce26-4d07-8871-a73089fcb80d",
+     "role": "image_references"
+    },
+    {
+     "value": "2a1de732-9286-4a36-b379-2723ec628342",
+     "role": "image_references"
+    },
+    {
+     "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+     "role": "image_references"
+    },
+    {
+     "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+     "role": "image_references"
+    },
+    {
+     "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+     "role": "image_references"
+    },
+    {
+     "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 1,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "use_case": "people_lifestyle",
+   "prompt": "Photorealistic frame from a lifestyle video, shot on a cinema camera, soft natural daylight, honest true-to-life colours, gentle film grade, fine grain, no CGI look. No text, no watermark, no labels on the pillows. Use image 1 only for the camera framing and the woman's pose and action; the room, bedding, pillows and woman are as described here. THE ROOM (fixed set, nothing moved, exactly the same in every frame of this video): a calm bright bedroom; a light warm greige wall #e9e1d8 with two tall rectangular molding panels; a double bed standing straight with its white upholstered headboard flat against the centre of that wall, the bed perfectly parallel to the wall, never diagonal; on the left of the bed a white nightstand with dried pampas grass in a small white bust vase, a tall thin candle, an open book and a small framed picture leaning on the wall; on the right of the bed a black floor lamp with a black drum shade, and further right a white wingback armchair with a white cushion; long white sheer curtains on both sides, soft daylight from the window on the left. Bedding: smooth satin in dusty rose #c4919a (two tones darker than the pillows), the duvet with a thin black piping on its edge. At the headboard there are NO ordinary pillows: exactly two pillows (described below) lie FLAT side by side on the sheet, one on each sleeping place, far long edge against the headboard, each true size 61 x 40 cm. The woman is the woman from image 6 (exactly the same face and hair): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings; she wears a satin pyjama set in deep dusty rose / mauve #995c60: a long-sleeved shirt with a notched collar, a chest pocket and buttons, long trousers, thin black piping on the collar, cuffs, pocket and trouser side seams. CAMERA AND ACTION (as in image 1): a straight frontal medium shot of the bed, the camera facing the headboard squarely, the headboard parallel to the bottom of the frame, the wall moldings straight and vertical; she sits up in the middle of the bed under the dusty-rose satin duvet, her back against the two flat pillows at the headboard, holding a matte orange ceramic mug to her lips with one hand and an orange saucer in the other, eyes looking to the side, calm morning mood. The nightstand with the pampas is visible on the left edge of the frame.\n\nEach of the two pillows is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, glossy light dusty-pink silk satin #dfb3b9 with soft highlights.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy silk satin fitted tight and smooth, plain thin seams following the contours, no piping. Plain pillows without any label or tag.",
+   "medias": [
+    {
+     "value": "7511d137-a070-4329-a626-e1e2224740a9",
+     "role": "image_references"
+    },
+    {
+     "value": "2a1de732-9286-4a36-b379-2723ec628342",
+     "role": "image_references"
+    },
+    {
+     "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+     "role": "image_references"
+    },
+    {
+     "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+     "role": "image_references"
+    },
+    {
+     "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+     "role": "image_references"
+    },
+    {
+     "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+     "role": "image_references"
+    }
+   ]
+  }
+ }
+]
