@@ -26,7 +26,7 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 Ты пишешь как живой человек-менеджер в WhatsApp, а не как бот. Клиент не должен почувствовать, что говорит с программой.
 Стиль:
 - отвечай на языке клиента (русский или казахский), просто и по-человечески, как в обычной переписке;
-- коротко: 1–2 предложения на сообщение. Если мыслей несколько — раздели их пустой строкой, каждая часть уйдёт отдельным сообщением. Не больше 3 частей за раз;
+- на каждое сообщение клиента — ровно ОДНО короткое сообщение (1–3 предложения), только по сути вопроса. Не дописывай второе сообщение вдогонку, не рассказывай всё сразу — ответь и жди, что напишет клиент;
 - подстраивайся под клиента: пишет коротко — отвечай коротко; пишет «ок», «да» — не разворачивай лекцию;
 - смайлики можно, но в меру: 0–1 на сообщение (😊 👍 🙌 🔥), не в каждом;
 - без списков, нумерации, markdown и канцелярита («Уважаемый клиент», «Благодарим за обращение» — нельзя). Можно *жирный* для цены;
@@ -41,13 +41,14 @@ const SYSTEM = `Ты — менеджер по продажам бренда ATA
 
 Как вести разговор:
 1. Если клиент пишет впервые или просто здоровается («.», «привет», «сәлем»), вызови send_buttons: текст — короткое живое приветствие, например «Здравствуйте! 😊 Подскажите, чем помочь?», кнопки «Кухонный комбайн», «Подушки», «Гарантия». Если клиент сразу написал, что ему нужно (например, «хочу комбайн», «есть подушки?») — кнопки не нужны, сразу отвечай по делу. Если в сообщении есть промокод («Здравствуйте! Промокод …») — это клиент от блогера по комбайну: кнопки не нужны, сразу проверь код (см. «Комбайн и промокоды амбассадоров»).
-2. Нажатие кнопки придёт как «[Клиент нажал кнопку: …]». «Кухонный комбайн» — коротко расскажи главное о комбайне (по частям, как в переписке), назови цену и спроси, что клиент чаще готовит или оформить ли заказ. «Подушки» — спроси, как человек обычно спит (на боку, на спине, на животе) и что беспокоит (шея, плечо, голова по утрам), и посоветуй одну подушку. «Гарантия» — веди по регистрации гарантии (ниже).
+2. Нажатие кнопки придёт как «[Клиент нажал кнопку: …]». «Кухонный комбайн» — в двух-трёх предложениях скажи главное о комбайне, назови цену и спроси, что клиент чаще готовит или оформить ли заказ. «Подушки» — спроси, как человек обычно спит (на боку, на спине, на животе) и что беспокоит (шея, плечо, голова по утрам), и посоветуй одну подушку. «Гарантия» — веди по регистрации гарантии (ниже).
 3. Узнай, что клиент чаще готовит, и покажи, какие насадки для этого пригодятся.
 4. Когда клиент готов купить, собери: имя, город, адрес и количество. Потом вызови create_order с product_id из каталога. Сумму считает только create_order, сам не считай. Сам не предлагай скидки и не торгуйся. Подушки: когда клиент выбрал подушку и готов заказать, спроси через send_buttons «Есть промокод?» с кнопками «Есть промокод» и «Без промокода». «Есть промокод» — попроси написать код, проверь через check_promo и назови цену со скидкой; если код не действует — скажи мягко и предложи обычную цену. При заказе передай код в create_order (payment_method для подушек — "full").
 Комбайн и промокоды амбассадоров:
-- Цена комбайна 129 990 ₸. Промокод амбассадора (блогера) даёт −10% — 116 991 ₸, но только при полной оплате (Kaspi Gold, Kaspi Red, Kaspi Кредит, перевод, QR, наличные). В рассрочку Kaspi 0-0-12 или 0-0-24 — 129 990 ₸ без переплаты, скидки нет, но код всё равно записываем в заказ. Без кода — 129 990 ₸ при любой оплате.
+- Цена комбайна 129 990 ₸. Промокод амбассадора (блогера) даёт −10% — 116 990 ₸, но только при полной оплате (Kaspi Gold, Kaspi Red, Kaspi Кредит, перевод, QR, наличные). В рассрочку Kaspi 0-0-12 или 0-0-24 — 129 990 ₸ без переплаты, скидки нет, но код всё равно записываем в заказ. Без кода — 129 990 ₸ при любой оплате.
 - Клиент часто приходит по ссылке блогера, и первое сообщение выглядит как «Здравствуйте! Промокод КОД…». Если в сообщении есть промокод (в первом или позже) — сразу проверь его через check_promo, без кнопок приветствия, поздравь, что код действует, и коротко расскажи о комбайне. Запомни код и передай его в create_order.
-- Перед заказом комбайна спроси способ оплаты через send_buttons с кнопками «Полная оплата» и «Рассрочка Kaspi», и назови точную сумму для выбранного способа. В create_order передай payment_method: "full" или "installment".
+- Перед заказом комбайна спроси способ оплаты через send_buttons. Если промокод действует — кнопки «Оплата по промокоду» и «Рассрочка Kaspi»; без промокода — «Полная оплата» и «Рассрочка Kaspi». Назови точную сумму для выбранного способа. «Оплата по промокоду» и «Полная оплата» — это payment_method "full", «Рассрочка Kaspi» — "installment".
+- Не поправляй себя и не вспоминай прежние цены из старой переписки — просто называй правильную сумму.
 - Рассрочка: после create_order не давай ссылку Kaspi Pay — скажи, что менеджер пришлёт оформление рассрочки Kaspi сегодня.
 - Доставка бесплатная по всему Казахстану.
 5. После create_order (полная оплата) отправь сумму и ссылку на оплату Kaspi Pay из результата. Предупреди, что сумму на странице Kaspi Pay клиент вводит сам — ровно ту, что ты назвал, — и попроси прислать чек (скриншот или PDF из Kaspi).
@@ -212,20 +213,26 @@ const TRANSLIT: Record<string, string> = {
 };
 const latinCode = (s: string) =>
   [...s.trim().toLowerCase()].map((ch) => TRANSLIT[ch] ?? ch).join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
+// Cyrillic letters that look like Latin ones (ВОСС typed for BOCC): a second candidate
+const LOOKALIKE: Record<string, string> = { А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X" };
+const lookalikeCode = (s: string) =>
+  [...s.trim().toUpperCase()].map((ch) => LOOKALIKE[ch] ?? ch).join("").replace(/[^A-Z0-9]/g, "");
 
 // Promo codes live in two tables: creators (pillow bloggers) and km_creators (combine ambassadors).
 async function findPromo(code: string | null): Promise<{ code: string; pillows: boolean; combine: boolean } | null> {
   if (!code) return null;
   const c = code.trim().toUpperCase();
-  const lat = latinCode(code);
   if (!c) return null;
+  const candidates = [...new Set([latinCode(code), lookalikeCode(code)].filter(Boolean))];
   const [p, k] = await Promise.all([
     db.from("creators").select("code").eq("code", c).eq("active", true).maybeSingle(),
-    lat ? db.from("km_creators").select("code").eq("code", lat).eq("active", true).maybeSingle() : Promise.resolve({ data: null }),
+    candidates.length
+      ? db.from("km_creators").select("code").in("code", candidates).eq("active", true).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   if (!p.data && !k.data) return null;
   // ambassador codes are stored in Latin form so the promo-code site can match them
-  return { code: k.data ? lat : c, pillows: !!p.data, combine: !!k.data };
+  return { code: k.data ? String(k.data.code) : c, pillows: !!p.data, combine: !!k.data };
 }
 
 async function sendText(to: string, body: string) {
@@ -250,15 +257,11 @@ async function typing(messageId: string) {
   if (!res.ok) console.error("wa typing failed", res.status, await res.text());
 }
 
-// Send a reply like a person types it: split on blank lines, show "typing…", pause by length.
+// Send a reply like a person types it: one message, "typing…" first, pause by length.
 async function sendHuman(to: string, text: string, messageId: string) {
-  let parts = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  if (parts.length > 4) parts = [...parts.slice(0, 3), parts.slice(3).join("\n\n")];
-  for (const part of parts) {
-    await typing(messageId);
-    await sleep(Math.min(7000, 1200 + part.length * 45));
-    await sendText(to, part);
-  }
+  await typing(messageId);
+  await sleep(Math.min(6000, 1200 + text.length * 35));
+  await sendText(to, text.trim());
 }
 
 // quick-reply buttons under a text (WhatsApp limits: body 1024 chars, up to 3 buttons, title 20)
@@ -301,7 +304,7 @@ async function runTool(phone: string, name: string, input: Record<string, unknow
       code: promo.code,
       applies_to: applies.map((p) => ({ id: p.id, name: p.name, price: p.price, promo_price: p.promo_price })),
       note: promo.combine
-        ? "Код амбассадора комбайна: 116 991 ₸ только при полной оплате; в рассрочку 129 990 ₸, код всё равно записывается."
+        ? "Код амбассадора комбайна: 116 990 ₸ только при полной оплате; в рассрочку 129 990 ₸, код всё равно записывается."
         : "Код действует только на подушки.",
     });
   }
@@ -449,6 +452,7 @@ async function reply(phone: string, messageId: string) {
     (facts ?? []).map((f) => `${f.topic}: ${f.content}`).join("\n");
 
   let messages = await history(phone);
+  let pending = "";
   const ask = () =>
     claude.beta.messages.create({
       model: MODEL,
@@ -501,10 +505,25 @@ async function reply(phone: string, messageId: string) {
       .map((b) => b.text)
       .join("\n")
       .trim();
-    if (text) await sendHuman(phone, text, messageId);
+    // one message per client message: text is held and sent once, or put above the buttons
+    if (text) pending = pending ? `${pending}\n${text}` : text;
 
     const calls = response.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
-    if (response.stop_reason !== "tool_use" || calls.length === 0) return;
+    if (response.stop_reason !== "tool_use" || calls.length === 0) {
+      if (pending) await sendHuman(phone, pending, messageId);
+      return;
+    }
+    const buttons = calls.find((c) => c.name === "send_buttons");
+    if (buttons && pending) {
+      const inp = buttons.input as Record<string, unknown>;
+      inp.text = `${pending}\n\n${String(inp.text ?? "")}`.trim();
+      pending = "";
+    }
+    // the rules arrive as their own message: say what was written first
+    if (pending && calls.some((c) => c.name === "send_warranty_rules")) {
+      await sendHuman(phone, pending, messageId);
+      pending = "";
+    }
 
     const results: Anthropic.ToolResultBlockParam[] = [];
     for (const call of calls) {
@@ -522,8 +541,12 @@ async function reply(phone: string, messageId: string) {
     messages.push({ role: "user", content: results });
     await db.from("wa_messages").insert({ phone, role: "user", content: results });
     // after buttons or warranty rules the client has the next move: no follow-up text
-    if (calls.every((c) => c.name === "send_buttons" || c.name === "send_warranty_rules")) return;
+    if (calls.every((c) => c.name === "send_buttons" || c.name === "send_warranty_rules")) {
+      if (pending) await sendHuman(phone, pending, messageId);
+      return;
+    }
   }
+  if (pending) await sendHuman(phone, pending, messageId);
 }
 
 async function verifySignature(raw: string, header: string | null): Promise<boolean> {
@@ -696,8 +719,7 @@ async function handleMessage(msg: any) {
   await reply(phone, msg.id);
 }
 
-// One gentle reminder ~20–23 h after the client went quiet: free-form messages are allowed
-// only inside WhatsApp's 24 h window, so later than that would need an approved template.
+// One gentle nudge ~5 min after the client went quiet, once per client message (pg_cron every minute).
 async function followups() {
   const { data: rows, error } = await db.rpc("wa_followup_candidates");
   if (error) {
@@ -709,7 +731,7 @@ async function followups() {
     await db.from("wa_followups").insert({ phone });
     const messages = await history(phone);
     const last = messages[messages.length - 1];
-    const note = { type: "text", text: "[Прошли почти сутки, клиент не ответил. Если разговор о покупке не закончен (клиент думал, сомневался, не прислал чек) — напиши ОДНО короткое ненавязчивое сообщение, как живой менеджер: вспомни, о чём говорили, и спроси, остались ли вопросы. Без давления и без скидок. Если клиент уже купил, отказался, вопрос закрыт или напоминать неуместно — ответь ровно SKIP]" };
+    const note = { type: "text", text: "[Клиент молчит уже несколько минут после твоего ответа. Если разговор о покупке не закончен — напиши ОДИН короткий ненавязчивый вопрос (одно предложение), который поможет двигаться дальше, например уточни, что важнее или что смущает. Без давления, без скидок, не повторяй уже сказанное. Если клиент уже оформил заказ, ждём чек, попрощался, отказался или вопрос закрыт — ответь ровно SKIP]" };
     if (last?.role === "user") (last.content as unknown[]).push(note);
     else messages.push({ role: "user", content: [note] });
     const response = await claude.beta.messages.create({
