@@ -19,7 +19,8 @@ def run(k):
     if k==3: TQ=np.float32([[2893,2237],[3146,2300],[3046,2520],[2813,2453]])
     M=cv2.getPerspectiveTransform(RQ,TQ)
     if k==3:
-        A,_=cv2.estimateAffinePartial2D(RQ,TQ); M=np.vstack([A,[0,0,1]])
+        # pills follow the tilted head plane: map ref pill ends to the AI pill ends
+        A=cv2.getAffineTransform(np.float32([[130,100],[290,100],[130,260]]),np.float32([[3127,1953],[3284,1987],[3020,2137]])); M=np.vstack([A,[0,0,1]])
     wl=cv2.warpPerspective(line,M,(W,H),flags=cv2.INTER_CUBIC)
     ws=cv2.warpPerspective(smask,M,(W,H))
     wr=cv2.warpPerspective(ref,M,(W,H),flags=cv2.INTER_CUBIC).astype(np.float32)
