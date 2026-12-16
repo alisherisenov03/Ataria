@@ -1,3 +1,5 @@
+> ⚠️ Подушка рядом с героиней — по главному эталону `brand/ETALON/README.md` (media 2a1de732-9286-4a36-b379-2723ec628342). Бирки — только `photos/pillow1_silk/_src/tagprint.py`.
+
 # Героиня ATARIA (шёлковая подушка) — карта персонажа
 
 Утверждена владельцем 06.12.2026 по кадру `brand/photos/pillow1_silk/gen/silk_04_pillow_pile_campaign_labels.png`.
