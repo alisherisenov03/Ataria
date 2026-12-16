@@ -1,0 +1,112 @@
+{
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "model": "nano_banana_pro",
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "use_case": "people_lifestyle",
+    "prompt": "Photorealistic frame from a lifestyle video, shot on a cinema camera, soft natural daylight from a window on the left, honest true-to-life colours, gentle film grade, fine grain, no CGI look. Recreate image 1 exactly: the same camera angle, framing, crop, lens and composition, the same bedroom layout (moldings on the wall, white upholstered headboard, white sheer curtains, dried pampas in a vase, cream armchair, black lamps) and the same pose and action of the woman. Change ONLY these things: (1) the wall is painted a light warm greige #e9e1d8 with the same moldings, not dark grey; (2) all bedding (duvet, sheet) is smooth satin in dusty rose #c4919a, two tones darker than the pillows, the duvet edge with a thin black piping; (3) at the headboard there are NO ordinary pillows at all: exactly two pillows (described below) lie flat side by side on the sheet, one on each sleeping place, far long edge against the headboard, each true size 61 x 40 cm; (4) the woman is replaced by the woman from image 6 (exactly the same face and hair): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings; she wears a satin pyjama set in deep dusty rose / mauve #995c60: a long-sleeved shirt with a notched collar, a chest pocket and buttons, and long trousers, thin black piping on the collar, cuffs, pocket and trouser side seams. No text, no watermark. ACTION (as in image 1): a close crop at the head of the bed, her face out of frame, only her long hair, the sleeve of the pyjama shirt and her hand are visible; her hand gently touches and smooths the sculpted top of one of the two pillows, following its curves near a corner wing.\n\nEach pillow is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, light dusty-pink satin #dfb3b9.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy satin fitted tight and smooth, plain thin seams following the contours, no piping.\n- One small black woven label with a white logo sewn on the bottom part of the side wall at a corner of the near long side.",
+    "medias": [
+     {
+      "value": "a473dc87-ce26-4d07-8871-a73089fcb80d",
+      "role": "image_references"
+     },
+     {
+      "value": "2a1de732-9286-4a36-b379-2723ec628342",
+      "role": "image_references"
+     },
+     {
+      "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+      "role": "image_references"
+     },
+     {
+      "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+      "role": "image_references"
+     },
+     {
+      "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+      "role": "image_references"
+     },
+     {
+      "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+      "role": "image_references"
+     }
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "model": "nano_banana_pro",
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "use_case": "people_lifestyle",
+    "prompt": "Photorealistic frame from a lifestyle video, shot on a cinema camera, soft natural daylight from a window on the left, honest true-to-life colours, gentle film grade, fine grain, no CGI look. Recreate image 1 exactly: the same camera angle, framing, crop, lens and composition, the same bedroom layout (moldings on the wall, white upholstered headboard, white sheer curtains, dried pampas in a vase, cream armchair, black lamps) and the same pose and action of the woman. Change ONLY these things: (1) the wall is painted a light warm greige #e9e1d8 with the same moldings, not dark grey; (2) all bedding (duvet, sheet) is smooth satin in dusty rose #c4919a, two tones darker than the pillows, the duvet edge with a thin black piping; (3) at the headboard there are NO ordinary pillows at all: exactly two pillows (described below) lie flat side by side on the sheet, one on each sleeping place, far long edge against the headboard, each true size 61 x 40 cm; (4) the woman is replaced by the woman from image 6 (exactly the same face and hair): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings; she wears a satin pyjama set in deep dusty rose / mauve #995c60: a long-sleeved shirt with a notched collar, a chest pocket and buttons, and long trousers, thin black piping on the collar, cuffs, pocket and trouser side seams. No text, no watermark. ACTION (as in image 1): she sits up in bed under the dusty-rose satin duvet, leaning on the two pillows behind her back at the headboard, holding a matte orange ceramic mug to her lips with one hand and an orange saucer in the other, eyes looking to the side, calm morning mood.\n\nEach pillow is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, light dusty-pink satin #dfb3b9.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy satin fitted tight and smooth, plain thin seams following the contours, no piping.\n- One small black woven label with a white logo sewn on the bottom part of the side wall at a corner of the near long side.",
+    "medias": [
+     {
+      "value": "7511d137-a070-4329-a626-e1e2224740a9",
+      "role": "image_references"
+     },
+     {
+      "value": "2a1de732-9286-4a36-b379-2723ec628342",
+      "role": "image_references"
+     },
+     {
+      "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+      "role": "image_references"
+     },
+     {
+      "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+      "role": "image_references"
+     },
+     {
+      "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+      "role": "image_references"
+     },
+     {
+      "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+      "role": "image_references"
+     }
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "model": "nano_banana_pro",
+    "aspect_ratio": "16:9",
+    "resolution": "2k",
+    "use_case": "people_lifestyle",
+    "prompt": "Photorealistic frame from a lifestyle video, shot on a cinema camera, soft natural daylight from a window on the left, honest true-to-life colours, gentle film grade, fine grain, no CGI look. Recreate image 1 exactly: the same camera angle, framing, crop, lens and composition, the same bedroom layout (moldings on the wall, white upholstered headboard, white sheer curtains, dried pampas in a vase, cream armchair, black lamps) and the same pose and action of the woman. Change ONLY these things: (1) the wall is painted a light warm greige #e9e1d8 with the same moldings, not dark grey; (2) all bedding (duvet, sheet) is smooth satin in dusty rose #c4919a, two tones darker than the pillows, the duvet edge with a thin black piping; (3) at the headboard there are NO ordinary pillows at all: exactly two pillows (described below) lie flat side by side on the sheet, one on each sleeping place, far long edge against the headboard, each true size 61 x 40 cm; (4) the woman is replaced by the woman from image 6 (exactly the same face and hair): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings; she wears a satin pyjama set in deep dusty rose / mauve #995c60: a long-sleeved shirt with a notched collar, a chest pocket and buttons, and long trousers, thin black piping on the collar, cuffs, pocket and trouser side seams. No text, no watermark. ACTION (as in image 1): wide shot of the whole bedroom; she stands barefoot on the bed in the pyjama, one arm raised high holding a phone as if taking a selfie, the other hand relaxed, a playful light dance pose; the two pillows lie flat at the headboard behind her feet.\n\nEach pillow is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, light dusty-pink satin #dfb3b9.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy satin fitted tight and smooth, plain thin seams following the contours, no piping.\n- One small black woven label with a white logo sewn on the bottom part of the side wall at a corner of the near long side.",
+    "medias": [
+     {
+      "value": "f54d1a89-fd3d-4651-b6d6-9fb1f4d4d9b4",
+      "role": "image_references"
+     },
+     {
+      "value": "2a1de732-9286-4a36-b379-2723ec628342",
+      "role": "image_references"
+     },
+     {
+      "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+      "role": "image_references"
+     },
+     {
+      "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+      "role": "image_references"
+     },
+     {
+      "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+      "role": "image_references"
+     },
+     {
+      "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+      "role": "image_references"
+     }
+    ]
+   }
+  }
+ ]
+}
