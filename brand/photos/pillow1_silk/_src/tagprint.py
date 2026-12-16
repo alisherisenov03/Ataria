@@ -17,7 +17,9 @@ for spec in sys.argv[3:]:
     cx, cy = [int(float(v)) for v in spec.split(',')[:2]]
     r = 90; x0, y0 = max(cx - r, 0), max(cy - r, 0); x1, y1 = min(cx + r, W), min(cy + r, H)
     crop = im[y0:y1, x0:x1].copy(); g = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    dark = (g < 50).astype(np.uint8)
+    t_otsu, _ = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    dark = (g < min(t_otsu, 110)).astype(np.uint8)
+    dark = cv2.morphologyEx(dark, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     n, lab, st, cen = cv2.connectedComponentsWithStats(dark)
     k = 1 + int(np.argmin([np.hypot(*(cen[i] - [cx - x0, cy - y0])) - st[i, 4] * 0.01 for i in range(1, n)]))
     cnts, _ = cv2.findContours((lab == k).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -25,7 +27,8 @@ for spec in sys.argv[3:]:
     tag = np.zeros_like(g); cv2.drawContours(tag, [cnt], -1, 1, -1)          # бирка целиком, с надписью внутри
     inner = cv2.erode(tag, np.ones((3, 3), np.uint8))
     # 1) стереть старую надпись: светлые пиксели внутри бирки -> цвет ткани бирки
-    ink = ((g > np.median(g[tag > 0]) + 18) & (inner > 0)).astype(np.uint8)
+    tm = np.percentile(g[tag > 0], 30)
+    ink = ((g > tm + 14) & (inner > 0)).astype(np.uint8)
     ink = cv2.dilate(ink, np.ones((3, 3), np.uint8)) & inner
     crop = cv2.inpaint(crop, ink * 255, 3, cv2.INPAINT_TELEA)
     base = np.median(crop[inner > 0].reshape(-1, 3), axis=0).astype(np.float32)
@@ -36,6 +39,8 @@ for spec in sys.argv[3:]:
     # логотип целиком (крылья сверху, ATARIA снизу), повернут вдоль бирки, по центру лицевой стороны
     src_logo = logo; la = src_logo.shape[1] / src_logo.shape[0]
     side, sidel, up, upl = (e1, rw, e2, rh) if rw >= rh else (e2, rh, e1, rw)
+    if abs(side[1]) > abs(up[1]) + 0.15:              # бирка стоит почти вертикально: логотип стоит вдоль неё
+        side, sidel, up, upl = up, upl, side, sidel
     if side[0] < 0: side = -side
     if up[1] > 0: up = -up
     fh = upl * 0.74; fw = fh * la
