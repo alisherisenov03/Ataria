@@ -33,24 +33,22 @@ for spec in sys.argv[3:]:
     (rx, ry), (rw, rh), ang = cv2.minAreaRect(cnt)
     a = np.deg2rad(ang); e1 = np.array([np.cos(a), np.sin(a)]); e2 = np.array([-np.sin(a), np.cos(a)])
     # «верх» логотипа — ось, ближайшая к направлению вверх по кадру
-    # надпись идёт вдоль длинной стороны бирки (как у исходной надписи ИИ)
+    # логотип целиком (крылья сверху, ATARIA снизу), повернут вдоль бирки, по центру лицевой стороны
+    src_logo = logo; la = src_logo.shape[1] / src_logo.shape[0]
     side, sidel, up, upl = (e1, rw, e2, rh) if rw >= rh else (e2, rh, e1, rw)
     if side[0] < 0: side = -side
     if up[1] > 0: up = -up
-    src_logo = lock if sidel / max(upl, 1) > 1.8 else logo
-    fw, fh = sidel * 0.62, upl * 0.60                 # поле под логотип внутри бирки
-    la = src_logo.shape[1] / src_logo.shape[0]
-    if fw / fh > la: fw = fh * la
-    else: fh = fw / la
+    fh = upl * 0.74; fw = fh * la
+    if fw > sidel * 0.8: fw = sidel * 0.8; fh = fw / la
     iy, ix = np.where(ink > 0)
-    c = np.array([ix.mean(), iy.mean()]) if len(ix) > 20 else np.array([rx, ry])   # центр старой надписи
+    c = np.array([ix.mean(), iy.mean()]) if len(ix) > 20 else np.array([rx, ry])
     quad = np.float32([c - side * fw / 2 + up * fh / 2, c + side * fw / 2 + up * fh / 2,
                        c + side * fw / 2 - up * fh / 2, c - side * fw / 2 - up * fh / 2])
     TW = 600; TH = int(TW / la)
     L = cv2.resize(src_logo, (TW, TH), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     M = cv2.getPerspectiveTransform(np.float32([[0, 0], [TW, 0], [TW, TH], [0, TH]]), quad)
     Lw = cv2.warpPerspective(L, M, (crop.shape[1], crop.shape[0]), flags=cv2.INTER_AREA)
-    Lw = cv2.GaussianBlur(Lw, (0, 0), 0.45) * inner
+    Lw = cv2.GaussianBlur(Lw, (0, 0), 0.35) * inner
     # 3) цвет нити: светло-серый, яркость по свету на бирке
     shade = float(np.clip(base.mean() / 30.0, 0.75, 1.25))
     thread = np.clip(np.array([175, 177, 182], np.float32) * shade, 0, 235)
