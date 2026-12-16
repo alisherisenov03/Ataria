@@ -12,11 +12,14 @@ smask=np.zeros(rg.shape,np.uint8)
 scr=np.int32([[RQ[0][0]+12,RQ[0][1]+12],[RQ[1][0]-12,RQ[1][1]+12],[RQ[2][0]-14,RQ[2][1]-12],[RQ[3][0]+12,RQ[3][1]-12]])
 cv2.fillPoly(smask,[scr],255); smask=cv2.GaussianBlur(smask.astype(np.float32)/255,(0,0),2)
 erase=np.zeros(rg.shape,np.uint8); cv2.rectangle(erase,(60,20),(380,330),255,-1)
-pos={1:(2849,2506),3:(2672,2431),4:(2620,2834),5:(2838,2690),6:(2849,2719)}
+pos={1:(2849,2506),3:(2985,2360),4:(2620,2834),5:(2838,2690),6:(2849,2719)}
 def run(k):
     im=cv2.imread(f'work/{k}.png'); H,W=im.shape[:2]; x,y=pos[k]
     TQ=bezel(im,x,y,260)
+    if k==3: TQ=np.float32([[2893,2237],[3146,2300],[3046,2520],[2813,2453]])
     M=cv2.getPerspectiveTransform(RQ,TQ)
+    if k==3:
+        A,_=cv2.estimateAffinePartial2D(RQ,TQ); M=np.vstack([A,[0,0,1]])
     wl=cv2.warpPerspective(line,M,(W,H),flags=cv2.INTER_CUBIC)
     ws=cv2.warpPerspective(smask,M,(W,H))
     wr=cv2.warpPerspective(ref,M,(W,H),flags=cv2.INTER_CUBIC).astype(np.float32)

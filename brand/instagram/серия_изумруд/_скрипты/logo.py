@@ -2,7 +2,7 @@ import cv2,numpy as np,sys
 S='/tmp/claude-0/-home-user-Ataria/35acc8e7-3670-50d9-bc8d-f2f812161a25/scratchpad/'
 lg=cv2.imread(S+'logo_white.png',cv2.IMREAD_UNCHANGED)
 ys_,xs_=np.nonzero(lg[...,3]>128); lg=lg[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]
-pos={1:(2645,1767,260),3:(2030,2028,260),4:(2094,2500,260),5:(2386,2376,240),6:(2423,2375,240)}
+pos={1:(2645,1767,260),3:(2750,1825,260),4:(2094,2500,260),5:(2386,2376,240),6:(2423,2375,240)}
 def run(k):
     im=cv2.imread(f'fix/{k}.png'); cx,cy,r=pos[k]
     x0,y0=cx-r,cy-r; c=im[y0:cy+r,x0:cx+r]
