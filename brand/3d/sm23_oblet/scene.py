@@ -275,7 +275,7 @@ def bake():
 # ---------- 8. рендер ----------
 QUAL = "preview"
 for a in argv[2:]:
-    if a in ("preview", "final"): QUAL = a
+    if a in ("preview", "mid", "final"): QUAL = a
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, FRAMES
@@ -284,6 +284,11 @@ if QUAL == "preview":
     sc.render.resolution_x, sc.render.resolution_y = 540, 960
     sc.cycles.samples = 14; sc.cycles.max_bounces = 4; sc.cycles.glossy_bounces = 3; sc.cycles.diffuse_bounces = 2
     sc.cycles.transmission_bounces = 2; sc.cycles.adaptive_threshold = 0.06
+elif QUAL == "mid":
+    # 1080×1920 для публикации, сэмплов меньше: быстрее финала в ~4 раза
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+    sc.cycles.samples = 24; sc.cycles.max_bounces = 5; sc.cycles.glossy_bounces = 3; sc.cycles.diffuse_bounces = 2
+    sc.cycles.transmission_bounces = 2; sc.cycles.adaptive_threshold = 0.05
 else:
     sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
     sc.cycles.samples = 96; sc.cycles.max_bounces = 8; sc.cycles.glossy_bounces = 5; sc.cycles.adaptive_threshold = 0.02
