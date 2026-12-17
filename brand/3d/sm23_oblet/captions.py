@@ -49,7 +49,7 @@ def main(src, dst):
             al = alpha_at(f, a, b)
             if al <= 0: continue
             rise = (1 - al) * H * 0.006
-            cy = H * (0.165 if final else 0.115)
+            cy = H * (0.165 if final else (0.90 if text.startswith("Крюк") else 0.115))
             draw_text(layer, text.upper(), cy, int(W * 0.034), 0.22, al, rise)
         al = alpha_at(f, LOGO[0], LOGO[1] + FADE)
         if al > 0:
