@@ -45,6 +45,8 @@ for n,i in enumerate(idx):
     f=F[i]
     mb=np.zeros((Hh,Ww),np.uint8); cv2.fillPoly(mb,[band],255); mb=cv2.warpPerspective(mb,Hi,(Ww,Hh))
     if i>=72: cv2.rectangle(mb,(150,330),(715,428),255,-1)
+    pz=np.zeros((Hh,Ww),np.uint8); cv2.rectangle(pz,(566,422),(672,530),255,-1); pz=cv2.warpPerspective(pz,Hi,(Ww,Hh))
+    pz=cv2.dilate(pz,np.ones((15,15),np.uint8)); mb[pz>0]=0
     mc=np.zeros((Hh,Ww),np.uint8); cv2.fillPoly(mc,[corner],255); mc=cv2.warpPerspective(mc,Hi,(Ww,Hh))
     op1=cv2.morphologyEx(f,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)))
     op2=cv2.morphologyEx(f,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))
