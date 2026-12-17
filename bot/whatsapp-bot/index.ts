@@ -683,9 +683,47 @@ async function checkReceipt(phone: string, order: { id: number; total: number; c
     `[Чек проверен: всё сходится, ${summary}]`);
 }
 
+// "7780050509", "8 778 005 05 09", "+7 778…" -> "77780050509"
+function normPhone(s: string): string {
+  let d = s.replace(/\D/g, "");
+  if (d.length === 10) d = "7" + d;
+  if (d.length === 11 && d.startsWith("8")) d = "7" + d.slice(1);
+  return d;
+}
+
+// Clients the owner talks to himself: the bot stores their messages but does not answer.
+async function isMuted(phone: string): Promise<boolean> {
+  const { data } = await db.from("wa_muted").select("phone").eq("phone", phone).maybeSingle();
+  return !!data;
+}
+
+async function mute(phone: string, reason: string) {
+  const { error } = await db.from("wa_muted").upsert({ phone, reason }, { onConflict: "phone", ignoreDuplicates: true });
+  if (error) console.error("mute failed", phone, error);
+}
+
+// Owner commands from his own phone: "стоп 7780050509" — bot stops answering that client,
+// "бот 7780050509" — bot answers again. Returns true when the message was a command.
+async function ownerCommand(phone: string, text: string): Promise<boolean> {
+  if (phone !== env("OWNER_PHONE").replace(/\D/g, "")) return false;
+  const m = text.trim().match(/^(стоп|stop|бот|bot)\s+([+\d][\d\s()-]{8,})$/i);
+  if (!m) return false;
+  const target = normPhone(m[2]);
+  if (target.length !== 11) return false;
+  if (/^(стоп|stop)$/i.test(m[1])) {
+    await mute(target, "владелец: стоп");
+    await sendText(phone, `Ок, клиенту +${target} бот не отвечает. Вернуть: «бот ${target}»`);
+  } else {
+    await db.from("wa_muted").delete().eq("phone", target);
+    await sendText(phone, `Ок, клиенту +${target} бот снова отвечает.`);
+  }
+  return true;
+}
+
 // deno-lint-ignore no-explicit-any
 async function handleMessage(msg: any) {
   const phone: string = msg.from;
+  if (msg.type === "text" && (await ownerCommand(phone, msg.text.body))) return;
   let content: string;
   if (msg.type === "text") {
     content = msg.text.body;
@@ -715,6 +753,7 @@ async function handleMessage(msg: any) {
     if (error.code !== "23505") console.error("store failed", error);
     return;
   }
+  if (await isMuted(phone)) return; // the owner answers this client himself
   await typing(msg.id);
   await reply(phone, msg.id);
 }
@@ -777,6 +816,10 @@ Deno.serve(async (req) => {
   const body = JSON.parse(raw);
   // deno-lint-ignore no-explicit-any
   const msgs: any[] = (body.entry ?? []).flatMap((e: any) => (e.changes ?? []).flatMap((c: any) => c.value?.messages ?? []));
+  // messages the owner sent himself from the WhatsApp Business app: from then on he leads that client
+  // deno-lint-ignore no-explicit-any
+  const echoes: any[] = (body.entry ?? []).flatMap((e: any) => (e.changes ?? []).flatMap((c: any) => c.value?.message_echoes ?? []));
+  for (const e of echoes) if (e?.to) await mute(normPhone(String(e.to)), "владелец написал сам");
   // answer Meta at once; the replies run in the background
   EdgeRuntime.waitUntil(Promise.all(msgs.map((m) => handleMessage(m).catch((e) => console.error("handle failed", e)))));
   return new Response("ok");
