@@ -1,0 +1,74 @@
+[
+ {
+  "index": 0,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "use_case": "people_lifestyle",
+   "prompt": "Photorealistic still frame from a lifestyle video, shot on a cinema camera, soft natural daylight from the left, honest true-to-life colours, gentle film grade, fine grain, no CGI look. No text, no watermark, no labels. Use image 1 only for the woman's pose and action: she lies on her stomach across the bed, propped on her forearms, flipping through an open glossy fashion magazine, her bare feet raised and crossed behind her, relaxed morning mood. THE ROOM (fixed set, the same as the rest of this video): a dark charcoal-grey wall #4a4a4f with tall rectangular molding panels, a white upholstered headboard standing straight against the wall, on the left of the bed a small white nightstand with tall dried pampas grass in a white classical bust-head vase and a small black candle jar, grey curtains at the far left. BEDDING: the sheet and the softly rumpled duvet are smooth satin in dusty rose #c4919a with a thin black piping on the duvet edge. PILLOWS: at the headboard there are NO ordinary pillows: exactly TWO identical pillows (described below) lie FLAT side by side on the sheet against the headboard, behind her, both clearly visible. THE WOMAN is the woman from image 6 (exactly the same face): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings, neat short nude-pink manicure. She wears a satin pyjama set in deep dusty rose / mauve #995c60: a shirt with a notched collar, chest pocket and buttons, regular straight long sleeves with plain cuffs trimmed with thin black piping (no ruffles, no frills), long trousers. CAMERA: low at the foot of the bed at mattress height, exactly like the framing of image 1, the dusty-rose duvet soft in the foreground, the woman and the pillows behind her in focus.\n\nEach of the two pillows is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, glossy light dusty-pink silk satin #dfb3b9 with soft highlights.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy silk satin fitted tight and smooth, plain thin seams following the contours, no piping. Plain pillows without any label or tag.",
+   "medias": [
+    {
+     "value": "39865f50-6564-4073-9084-5cce8cda60e6",
+     "role": "image_references"
+    },
+    {
+     "value": "2a1de732-9286-4a36-b379-2723ec628342",
+     "role": "image_references"
+    },
+    {
+     "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+     "role": "image_references"
+    },
+    {
+     "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+     "role": "image_references"
+    },
+    {
+     "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+     "role": "image_references"
+    },
+    {
+     "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+     "role": "image_references"
+    }
+   ]
+  }
+ },
+ {
+  "index": 1,
+  "params": {
+   "model": "nano_banana_pro",
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "use_case": "people_lifestyle",
+   "prompt": "Photorealistic still frame from a lifestyle video, shot on a cinema camera, soft natural daylight from the left, honest true-to-life colours, gentle film grade, fine grain, no CGI look. No text, no watermark, no labels. Use image 1 only for the woman's pose and action: she lies on her stomach across the bed, propped on her forearms, flipping through an open glossy fashion magazine, her bare feet raised and crossed behind her, relaxed morning mood. THE ROOM (fixed set, the same as the rest of this video): a dark charcoal-grey wall #4a4a4f with tall rectangular molding panels, a white upholstered headboard standing straight against the wall, on the left of the bed a small white nightstand with tall dried pampas grass in a white classical bust-head vase and a small black candle jar, grey curtains at the far left. BEDDING: the sheet and the softly rumpled duvet are smooth satin in dusty rose #c4919a with a thin black piping on the duvet edge. PILLOWS: at the headboard there are NO ordinary pillows: exactly TWO identical pillows (described below) lie FLAT side by side on the sheet against the headboard, behind her, both clearly visible. THE WOMAN is the woman from image 6 (exactly the same face): Kazakh, about 28-30, slim, long dark brown almost black hair in soft big waves with a centre parting, light natural makeup, tiny gold stud earrings, neat short nude-pink manicure. She wears a satin pyjama set in deep dusty rose / mauve #995c60: a shirt with a notched collar, chest pocket and buttons, regular straight long sleeves with plain cuffs trimmed with thin black piping (no ruffles, no frills), long trousers. CAMERA: from the foot of the bed slightly above at a 3/4 angle, looking down a little, so the tops of the two pillows are clearly seen from above like in image 2; the whole woman, the pillows, the headboard and the nightstand in frame.\n\nEach of the two pillows is an exact copy of image 2 and of the real product in images 3, 4 and 5: the same silhouette, the same smooth sculpted top, the same smooth wavy side walls, the same seams, glossy light dusty-pink silk satin #dfb3b9 with soft highlights.\nDetails to copy:\n- A single solid moulded memory-foam pillow, 61 x 40 cm, firm, everything one continuous smooth form. The side walls curve inward in a smooth S-shaped wave from the top edge down to the bottom edge, smooth surface all the way, nothing open.\n- Outline from above: rounded wing at each of the four corners, concave curves between them; far long edge roller higher (13 cm), near long edge roller lower (11 cm).\n- Top surface: FOUR round soft dimples, one near each corner wing, clearly visible exactly as in image 2; a wide shallow centre; a tiny white plastic button sunk in the exact centre with the satin dipping softly into it, no pulled radiating lines.\n- Glossy silk satin fitted tight and smooth, plain thin seams following the contours, no piping. Plain pillows without any label or tag.",
+   "medias": [
+    {
+     "value": "39865f50-6564-4073-9084-5cce8cda60e6",
+     "role": "image_references"
+    },
+    {
+     "value": "2a1de732-9286-4a36-b379-2723ec628342",
+     "role": "image_references"
+    },
+    {
+     "value": "fe6249be-2bdf-41f6-8bdd-2af8125a418e",
+     "role": "image_references"
+    },
+    {
+     "value": "5e10667c-a243-41e1-b9b6-b2377283ca9c",
+     "role": "image_references"
+    },
+    {
+     "value": "0cc31eea-ef26-4899-8e4f-1d74a860d8a9",
+     "role": "image_references"
+    },
+    {
+     "value": "f1d55d61-5474-4131-ad7b-798a14d94677",
+     "role": "image_references"
+    }
+   ]
+  }
+ }
+]
