@@ -18,7 +18,7 @@ B=[cv2.inpaint(f,bm,7,cv2.INPAINT_TELEA) for f in B]
 # title text
 F='/home/user/Ataria/brand/product/sm23/kaspi_cards/v4_новый_год/_src/fonts/Manrope-Medium.ttf'
 font=ImageFont.truetype(F,22); txt=Image.new('RGBA',(720,1280),(0,0,0,0)); d=ImageDraw.Draw(txt)
-for line,y in [('тирамису',618),('с biscoff и шоколадом',645)]:
+for line,y in [('тирамису',618),('с печеньем и сгущёнкой',645)]:
     w=d.textlength(line,font=font); d.text((360-w/2,y),line,font=font,fill=(255,255,255,235))
 sh=np.array(txt.split()[3].filter(ImageFilter.GaussianBlur(2))).astype(np.float32)[...,None]/255*0.35
 T=np.array(txt).astype(np.float32); TA=T[...,3:4]/255; TC=T[...,:3][...,::-1]
