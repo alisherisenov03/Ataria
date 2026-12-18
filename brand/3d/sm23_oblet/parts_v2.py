@@ -123,18 +123,28 @@ def make_beater2(x, y, z):
 def make_whisk2(x, y, z):
     s, pys = 0.027, 690   # весь венчик крупнее (было 0.022), втулка пропорционально фото 17
     o = []
-    o.append(cyl("whisk_socket", 42 * s, 115 * s, (x, y, z - 57.5 * s), material=ALU, verts=64, bev=0.08))
-    o.append(box("whisk_slot", (0.26, 0.14, 0.9), (x + 0.25, y - 42 * s, z - 0.65), material=DARK))
-    o.append(lathe("whisk_cap", [(1.1, -3.07), (1.53, -3.13), (1.63, -3.34), (1.63, -3.83), (1.47, -4.05), (0.01, -4.09)],
-                   (x, y, z), material=ALU, thick=0, sub=1))
-    o.append(cyl("whisk_rivet", 0.38, 0.12, (x, y, z - 4.12), material=STEEL, verts=32, bev=0.04))
+    # втулка как на фото 17/21: матовый серый алюминий, открытый торец с отверстием под вал, байонетный паз сбоку
+    WALU = mat("whisk_alu", (0.62, 0.63, 0.65), metal=1.0, rough=0.48)
+    o.append(lathe("whisk_socket", [(0.62, -0.25), (0.62, 0.0), (1.02, 0.0), (1.13, -0.12), (1.13, -2.95), (1.2, -3.02)],
+                   (x, y, z), material=WALU, thick=0, sub=1))
+    o.append(cyl("whisk_bore", 0.62, 0.5, (x, y, z - 0.2), material=DARK, verts=48))
+    o.append(box("whisk_slot", (0.2, 0.3, 0.55), (x + 1.08, y, z - 0.3), material=DARK))
+    o.append(box("whisk_slot2", (0.2, 0.45, 0.2), (x + 1.08, y + 0.2, z - 0.55), material=DARK))
+    # широкий фланец-колпачок, под которым обжаты прутья (на фото — «звёздочка» у основания)
+    o.append(lathe("whisk_cap", [(1.13, -2.98), (1.48, -3.04), (1.6, -3.18), (1.6, -3.46), (1.48, -3.58), (0.01, -3.6)],
+                   (x, y, z), material=WALU, thick=0, sub=1))
+    o.append(cyl("whisk_rivet", 0.38, 0.14, (x, y, z - 3.64), material=STEEL, verts=6, bev=0.04))
+    for k in range(12):   # короткие загибы концов прутьев под фланцем
+        a = math.radians(30 * k + 15)
+        o.append(tube2(f"whisk_crimp{k}", [(x + 0.55 * math.cos(a), y + 0.55 * math.sin(a), z - 3.66), (x + 1.05 * math.cos(a), y + 1.05 * math.sin(a), z - 3.66),
+                                           (x + 1.4 * math.cos(a), y + 1.4 * math.sin(a), z - 3.55)], 0.09, POLISH, res=2))
     zw = z - (pys - 555) * s
     # два яруса петель (фото 17): высокие наружные и короче внутренние, всего 12 прутьев
     # профиль снят заново с фото 17 (перевёрнуто): прутья сразу уходят в стороны «плечами», максимум ширины на 40 %,
     # низ широкий и скруглённый, а не капля. Венчик крупнее (s_w) — по замечанию владельца.
     s_w = 0.027
     outer = [(0, 55), (2, 120), (5, 190), (14, 210), (33, 224), (89, 260), (144, 283), (222, 298), (289, 291), (367, 261),
-             (433, 211), (489, 144), (522, 92), (545, 45), (556, 15), (558, 0)]
+             (410, 232), (445, 195), (475, 160), (500, 125), (523, 90), (540, 57), (552, 28), (558, 0)]
     inner = [(h * 0.92, 55 + (r - 55) * 0.84 if r > 55 else r) for h, r in outer]
     inner[-1] = (inner[-1][0], 0)
     for tag, prof, a0 in (("o", outer, 0), ("i", inner, 30)):
@@ -144,6 +154,9 @@ def make_whisk2(x, y, z):
             a = math.radians(a0 + 60 * k)
             pts = [(x + r * s_w * math.cos(a), y + r * s_w * math.sin(a), zw - h * s_w) for r, h in full]
             o.append(tube2(f"whisk_wire_{tag}{k}", cr(pts, 5), 0.1, POLISH, res=3))
+    # скругленный низ: петли перекрещиваются, в центре — маленькое кольцо-фиксатор (фото 17)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.32, minor_radius=0.1, location=(x, y, zw - 558 * s_w + 0.05), major_segments=32, minor_segments=8)
+    t = bpy.context.object; t.name = "whisk_knot"; t.data.materials.append(POLISH); o.append(_prod(t))
     return o
 
 # =====================================================================================
