@@ -121,26 +121,29 @@ def make_beater2(x, y, z):
     return o + [frame, spine, rib1, rib2] + fork
 
 def make_whisk2(x, y, z):
-    s, pys = 0.022, 690
+    s, pys = 0.027, 690   # весь венчик крупнее (было 0.022), втулка пропорционально фото 17
     o = []
     o.append(cyl("whisk_socket", 42 * s, 115 * s, (x, y, z - 57.5 * s), material=ALU, verts=64, bev=0.08))
-    o.append(box("whisk_slot", (0.22, 0.14, 0.75), (x + 0.2, y - 42 * s, z - 0.55), material=DARK))
-    o.append(lathe("whisk_cap", [(0.9, -2.5), (1.25, -2.55), (1.33, -2.72), (1.33, -3.12), (1.2, -3.3), (0.01, -3.33)],
+    o.append(box("whisk_slot", (0.26, 0.14, 0.9), (x + 0.25, y - 42 * s, z - 0.65), material=DARK))
+    o.append(lathe("whisk_cap", [(1.1, -3.07), (1.53, -3.13), (1.63, -3.34), (1.63, -3.83), (1.47, -4.05), (0.01, -4.09)],
                    (x, y, z), material=ALU, thick=0, sub=1))
-    o.append(cyl("whisk_rivet", 0.32, 0.12, (x, y, z - 3.36), material=STEEL, verts=32, bev=0.04))
+    o.append(cyl("whisk_rivet", 0.38, 0.12, (x, y, z - 4.12), material=STEEL, verts=32, bev=0.04))
     zw = z - (pys - 555) * s
     # два яруса петель (фото 17): высокие наружные и короче внутренние, всего 12 прутьев
-    outer = [(0, 58), (3, 110), (8, 160), (20, 195), (55, 225), (105, 262), (155, 285), (205, 292), (255, 285), (305, 268),
-             (355, 240), (405, 205), (455, 150), (505, 80), (545, 0)]
-    inner = [(0, 58), (3, 100), (8, 140), (20, 170), (55, 195), (105, 222), (155, 236), (205, 238), (255, 228), (305, 210),
-             (355, 180), (400, 140), (440, 80), (470, 0)]
+    # профиль снят заново с фото 17 (перевёрнуто): прутья сразу уходят в стороны «плечами», максимум ширины на 40 %,
+    # низ широкий и скруглённый, а не капля. Венчик крупнее (s_w) — по замечанию владельца.
+    s_w = 0.027
+    outer = [(0, 55), (2, 120), (5, 190), (14, 210), (33, 224), (89, 260), (144, 283), (222, 298), (289, 291), (367, 261),
+             (433, 211), (489, 144), (522, 92), (545, 45), (556, 15), (558, 0)]
+    inner = [(h * 0.92, 55 + (r - 55) * 0.84 if r > 55 else r) for h, r in outer]
+    inner[-1] = (inner[-1][0], 0)
     for tag, prof, a0 in (("o", outer, 0), ("i", inner, 30)):
         half = [(r, h) for h, r in prof]
         full = half + [(-r, h) for r, h in reversed(half[:-1])]
         for k in range(3):
             a = math.radians(a0 + 60 * k)
-            pts = [(x + r * s * math.cos(a), y + r * s * math.sin(a), zw - h * s) for r, h in full]
-            o.append(tube2(f"whisk_wire_{tag}{k}", cr(pts, 5), 0.085, POLISH, res=3))
+            pts = [(x + r * s_w * math.cos(a), y + r * s_w * math.sin(a), zw - h * s_w) for r, h in full]
+            o.append(tube2(f"whisk_wire_{tag}{k}", cr(pts, 5), 0.1, POLISH, res=3))
     return o
 
 # =====================================================================================
