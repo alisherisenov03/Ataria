@@ -136,12 +136,18 @@ core.append(gear("low", 4.2, 34, 1.0, (BX, 0, 34.6), tooth=0.45, spokes=4))
 core.append(cyl("crown_hub", 1.3, 4.6, (BX, 0, 35.6), material=GEAR, verts=48, bev=0.15))
 core.append(cyl("mid_axle", 0.5, 3.6, (BX + 6.6, 3.2, 35.6), material=GEAR, verts=24))
 core.append(cyl("drive_shaft", 0.6, 5.0, (BX, 0, 32.6), material=GEAR, verts=32))
+# v2 (по умолчанию): детализация разбора по ТЗ — насадки, узел крепления, мотор, колонна, чаша. V1=1 — старая версия.
+V2 = not os.environ.get("V1")
+if V2:
+    rounded_poly, CX0, CX1 = G["rounded_poly"], G["CX0"], G["CX1"]
+    exec(compile(open(os.path.join(HERE, "parts_v2.py")).read(), "parts_v2.py", "exec"))
 for o in core: o.hide_render = False
 
 # ---------- 4. насадки: крюк в чаше (рабочее положение), венчик и лопатка ждут за кадром ----------
-hook = G["make_hook"](BX + 1.6, 0, 29.6)
-whisk = G["make_whisk"](0, 0, 0)
-beater = G["make_beater"](0, 0, 0)
+mk_hook, mk_whisk, mk_beater = (make_hook2, make_whisk2, make_beater2) if V2 else (G["make_hook"], G["make_whisk"], G["make_beater"])
+hook = mk_hook(BX + 1.6, 0, 29.6)
+whisk = mk_whisk(0, 0, 0)
+beater = mk_beater(0, 0, 0)
 
 # ---------- 5. группы для разбора ----------
 def group(name, objs, pivot):
@@ -245,6 +251,10 @@ def strip(name, loc, size, power, tgt=(22, 0, 25), col=(1, 0.97, 0.92)):
 strip("soft_L", (-85, -60, 50), (20, 110, 1), 9.0)
 strip("soft_R", (115, -70, 55), (16, 110, 1), 5.0, col=(0.92, 1.0, 0.95))
 strip("soft_T", (22, -20, 140), (90, 30, 1), 3.0)
+if V2:
+    # только в отражениях: вертикальные софтбоксы перед чашей — чёткие блики зеркальной стали
+    strip("soft_bowl_L", (-70, -120, 30), (14, 90, 1), 7.0, tgt=(6.8, -30, 17))
+    strip("soft_bowl_R", (70, -140, 35), (10, 90, 1), 4.0, tgt=(6.8, -30, 17), col=(0.92, 1.0, 0.95))
 
 world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.004, 0.022, 0.016, 1)
@@ -300,6 +310,9 @@ nums = [int(a) for a in argv[2:] if a.lstrip("-").isdigit()]
 if MODE == "still":
     for fr in (nums or [1]):
         sc.frame_set(fr); pose(fr); cam_set(fr)
+        if os.environ.get("CAM"):   # ракурс для проверочного кадра: "x,y,z,tx,ty,tz,lens"
+            v = [float(t) for t in os.environ["CAM"].split(",")]
+            cam.location = v[:3]; aim(cam, v[3:6]); cam.data.lens = v[6]
         p = OUT if len(nums) <= 1 else os.path.join(OUT, f"f{fr:04d}.png")
         sc.render.filepath = p; bpy.ops.render.render(write_still=True); print("rendered", p, fr)
 elif MODE == "anim":
