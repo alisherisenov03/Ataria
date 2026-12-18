@@ -121,63 +121,87 @@ def make_beater2(x, y, z):
     return o + [frame, spine, rib1, rib2] + fork
 
 def make_whisk2(x, y, z):
-    s, pys = 0.027, 690   # весь венчик крупнее (было 0.022), втулка пропорционально фото 17
+    # v3 по фото 17 (силуэт снят по пикселям, ось x=97, низ втулки y=225): 12 прутьев (6 петель) равной толщины,
+    # прутья выходят из-под фланца почти горизонтально «звездой», максимум ширины на трети высоты, капля к низу.
+    k = 8.0 / 96.5                      # см на пиксель фото: макс. радиус венчика 8 см (как в v2)
     o = []
-    # втулка как на фото 17/21: матовый серый алюминий, открытый торец с отверстием под вал, байонетный паз сбоку
-    WALU = mat("whisk_alu", (0.62, 0.63, 0.65), metal=1.0, rough=0.48)
-    o.append(lathe("whisk_socket", [(0.62, -0.25), (0.62, 0.0), (1.02, 0.0), (1.13, -0.12), (1.13, -2.95), (1.2, -3.02)],
-                   (x, y, z), material=WALU, thick=0, sub=1))
-    o.append(cyl("whisk_bore", 0.62, 0.5, (x, y, z - 0.2), material=DARK, verts=48))
-    o.append(box("whisk_slot", (0.2, 0.3, 0.55), (x + 1.08, y, z - 0.3), material=DARK))
-    o.append(box("whisk_slot2", (0.2, 0.45, 0.2), (x + 1.08, y + 0.2, z - 0.55), material=DARK))
-    # широкий фланец-колпачок, под которым обжаты прутья (на фото — «звёздочка» у основания)
-    o.append(lathe("whisk_cap", [(1.13, -2.98), (1.48, -3.04), (1.6, -3.18), (1.6, -3.46), (1.48, -3.58), (0.01, -3.6)],
-                   (x, y, z), material=WALU, thick=0, sub=1))
-    o.append(cyl("whisk_rivet", 0.38, 0.14, (x, y, z - 3.64), material=STEEL, verts=6, bev=0.04))
-    for k in range(12):   # короткие загибы концов прутьев под фланцем
-        a = math.radians(30 * k + 15)
-        o.append(tube2(f"whisk_crimp{k}", [(x + 0.55 * math.cos(a), y + 0.55 * math.sin(a), z - 3.66), (x + 1.05 * math.cos(a), y + 1.05 * math.sin(a), z - 3.66),
-                                           (x + 1.4 * math.cos(a), y + 1.4 * math.sin(a), z - 3.55)], 0.09, POLISH, res=2))
-    zw = z - (pys - 555) * s
-    # два яруса петель (фото 17): высокие наружные и короче внутренние, всего 12 прутьев
-    # профиль снят заново с фото 17 (перевёрнуто): прутья сразу уходят в стороны «плечами», максимум ширины на 40 %,
-    # низ широкий и скруглённый, а не капля. Венчик крупнее (s_w) — по замечанию владельца.
-    s_w = 0.027
-    outer = [(0, 55), (2, 120), (5, 190), (14, 210), (33, 224), (89, 260), (144, 283), (222, 298), (289, 291), (367, 261),
-             (410, 232), (445, 195), (475, 160), (500, 125), (523, 90), (540, 57), (552, 28), (558, 0)]
-    inner = [(h * 0.92, 55 + (r - 55) * 0.84 if r > 55 else r) for h, r in outer]
-    inner[-1] = (inner[-1][0], 0)
-    for tag, prof, a0 in (("o", outer, 0), ("i", inner, 30)):
-        half = [(r, h) for h, r in prof]
-        full = half + [(-r, h) for r, h in reversed(half[:-1])]
-        for k in range(3):
-            a = math.radians(a0 + 60 * k)
-            pts = [(x + r * s_w * math.cos(a), y + r * s_w * math.sin(a), zw - h * s_w) for r, h in full]
-            o.append(tube2(f"whisk_wire_{tag}{k}", cr(pts, 5), 0.1, POLISH, res=3))
-    # скругленный низ: петли перекрещиваются, в центре — маленькое кольцо-фиксатор (фото 17)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.32, minor_radius=0.1, location=(x, y, zw - 558 * s_w + 0.05), major_segments=32, minor_segments=8)
-    t = bpy.context.object; t.name = "whisk_knot"; t.data.materials.append(POLISH); o.append(_prod(t))
+    SOCK = mat("whisk_sleeve", (0.86, 0.87, 0.89), metal=1.0, rough=0.16)   # литая втулка под хром-сатин
+    sock = cyl("whisk_socket", 1.13, 2.95, (x, y, z - 1.475), material=SOCK, verts=96, bev=0.07)
+    cut = [cyl("whisk_cut_bore", 0.64, 1.8, (x, y, z - 0.3), material=DARK, verts=64),
+           box("whisk_cut_v", (1.0, 0.44, 1.25), (x + 1.0, y, z - 0.45), material=DARK),      # вертикальная прорезь под штифт
+           box("whisk_cut_h", (1.0, 0.85, 0.44), (x + 1.0, y + 0.22, z - 0.86), material=DARK)]  # байонетный загиб
+    for c in cut:
+        md = sock.modifiers.new(c.name, "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = c; md.solver = "EXACT"
+        c.hide_render = True; c.hide_viewport = True
+    sock.modifiers.new("wn", "WEIGHTED_NORMAL")
+    o.append(sock)
+    o += cut
+    o.append(lathe("whisk_cap", [(1.13, -2.95), (1.52, -3.04), (1.64, -3.2), (1.64, -3.42), (1.52, -3.56), (0.01, -3.6)],
+                   (x, y, z), material=SOCK, thick=0, sub=1))
+    zw = z - 3.5
+    # (h, r) в пикселях фото от фланца вниз
+    prof = [(0, 43.5), (6, 50.5), (12, 56.5), (18, 62.5), (24, 68.5), (30, 74.5), (36, 80), (42, 86), (48, 91), (54, 95),
+            (60, 96.5), (72, 96), (84, 91), (96, 87), (108, 81.5), (120, 76), (132, 68.5), (144, 60), (156, 49.5),
+            (168, 37.5), (175, 27), (180, 17), (183.5, 8)]
+    WIRE = mat("whisk_wire", (0.88, 0.88, 0.9), metal=1.0, rough=0.08)
+    for j in range(6):
+        outer = j % 2 == 0
+        sr, sh = (1.0, 1.0) if outer else (0.86, 0.95)
+        dip = 0.07 * j                                    # петли проходят низ на чуть разной глубине — без пересечений
+        half = [(1.25, -0.08), (2.2, 0.05)] + [(r * k * sr, h * k * sh + 0.12) for h, r in prof]
+        tip = 185.5 * k * sh + 0.12 + dip
+        full = half + [(0.0, tip)] + [(-r, h) for r, h in reversed(half)]
+        a = math.radians(30 * j)
+        pts = [(x + r * math.cos(a), y + r * math.sin(a), zw - h) for r, h in full]
+        o.append(tube2(f"whisk_wire_{j}", cr(pts, 5), 0.1, WIRE, res=4))
     return o
 
 # =====================================================================================
-# 2. УЗЕЛ КРЕПЛЕНИЯ под головой (фото 03/21): чёрный планетарный диск, овальный бобышка-водило,
-#    выходной вал со стопорным (байонетным) штифтом, шайба, сатиновая втулка.
+# 2. ПЛАНЕТАРНЫЙ УЗЕЛ под головой (фото 03/21/22), v3: не «шайба», а механизм.
+#    Литой корпус-стакан (матовый графит) с фаской и кольцом; внутри — неподвижный венец с внутренними зубьями,
+#    сателлит на выходном валу (смещён на 1,6 см от оси), водило с центральной ступицей под приводной вал.
+#    Снизу — матовая чёрная крышка с зазором-стыком, овальная бобышка с винтом, шайба, вал со стопорным штифтом.
 # =====================================================================================
 kill("hub", "hub_ring", "shaft", "shaft_pin")
 PX = BX + 1.6
-for o_ in [
-    lathe("hub_body", [(0.01, 30.75), (5.7, 30.75), (5.95, 30.55), (6.9, 30.5), (7.3, 30.7), (7.45, 31.3), (7.4, 32.5), (0.01, 32.5)],
-          (BX, 0, 0), material=HUBMAT, thick=0, sub=0),
-    lathe("hub_plate", [(0.01, 30.7), (5.25, 30.7), (5.5, 30.74)], (BX, 0, 0), material=GLOSSBLK, thick=0, sub=0),
+HOUSE = mat("hub_housing", (0.2, 0.2, 0.21), metal=0.85, rough=0.32)    # литьё под графит
+HUBMATTE = mat("hub_matte", (0.05, 0.05, 0.055), rough=0.5)               # крышка/бобышка: матовый пластик
+SEAMD = mat("hub_seam", (0.003, 0.003, 0.003), rough=0.9)
+hub_parts = [
+    # корпус-стакан: внутренняя стенка, верхний бортик с фаской, наружная стенка, нижняя фаска
+    lathe("hub_housing", [(5.95, 31.45), (5.95, 32.5), (6.12, 32.72), (7.02, 32.72), (7.3, 32.45), (7.36, 31.05),
+                          (7.2, 30.66), (6.9, 30.48), (5.8, 30.48), (5.8, 31.45), (5.95, 31.45)], (BX, 0, 0), material=HOUSE, thick=0, sub=1),
+    lathe("hub_band", [(7.37, 31.55), (7.42, 31.6), (7.42, 31.9), (7.37, 31.95)], (BX, 0, 0), material=SATIN, thick=0, sub=0),
+    lathe("hub_floor", [(0.01, 31.46), (5.82, 31.46)], (BX, 0, 0), material=SEAMD, thick=0, sub=0),
+    # водило: овальная планка над сателлитом, центральная шлицевая ступица под приводной вал
+    slab("hub_carrier", rounded_poly([(BX - 1.9, -1.55), (PX + 1.9, -1.55), (PX + 1.9, 1.55), (BX - 1.9, 1.55)], [1.5] * 4, seg=10),
+         32.38, 32.78, 0.12, material=GEAR),
+    cyl("hub_carrier_boss", 1.05, 0.7, (BX, 0, 32.95), material=GEAR, verts=64, bev=0.08),
+    cyl("hub_spline", 0.62, 0.05, (BX, 0, 33.31), material=SEAMD, verts=12),
+    cyl("hub_planet_nut", 0.55, 0.35, (PX, 0, 32.95), material=STEEL, verts=6, bev=0.04),
+    # крышка снизу: матовый диск, вдавлен в стакан, тёмный зазор по кругу
+    lathe("hub_cover", [(0.01, 30.38), (5.35, 30.38), (5.6, 30.46), (5.7, 30.62)], (BX, 0, 0), material=HUBMATTE, thick=0, sub=0),
+    lathe("hub_gap", [(5.7, 30.6), (5.8, 30.5)], (BX, 0, 0), material=SEAMD, thick=0, sub=0),
     slab("hub_boss", rounded_poly([(BX - 1.5, -1.35), (PX + 1.3, -1.35), (PX + 1.3, 1.35), (BX - 1.5, 1.35)], [1.3] * 4, seg=10),
-         29.95, 30.7, 0.2, material=HUBMAT),
-    cyl("hub_hole", 0.42, 0.06, (BX - 0.4, 0, 29.93), material=DARK, verts=32),
+         29.95, 30.4, 0.18, material=HUBMATTE),
+    cyl("hub_screw", 0.44, 0.1, (BX - 0.4, 0, 29.92), material=STEEL, verts=48, bev=0.03),
+    box("hub_screw_x", (0.62, 0.09, 0.05), (BX - 0.4, 0, 29.87), material=SEAMD),
+    box("hub_screw_y", (0.09, 0.62, 0.05), (BX - 0.4, 0, 29.87), material=SEAMD),
+    # выходной вал: шайба, втулка, вал с проточкой и поперечным байонетным штифтом
     cyl("shaft_washer", 1.05, 0.22, (PX, 0, 29.85), material=STEEL, verts=64, bev=0.05),
     cyl("shaft_sleeve", 0.8, 0.9, (PX, 0, 29.3), material=ALU, verts=64, bev=0.08),
-    lathe("shaft_main", [(0.01, 26.5), (0.48, 26.5), (0.62, 26.64), (0.62, 29.9)], (PX, 0, 0), material=STEEL, thick=0, sub=0),
+    lathe("shaft_main", [(0.01, 26.5), (0.48, 26.5), (0.62, 26.64), (0.62, 29.9)], (PX, 0, 0), material=CHROME, thick=0, sub=0),
     cyl("shaft_groove", 0.635, 0.08, (PX, 0, 28.25), material=DARK, verts=48),
     cyl("shaft_pin", 0.21, 2.1, (PX, 0, 27.25), rot=(R90, 0, 0), material=CHROME, verts=24, bev=0.05),
-]:
+]
+# сателлит (зацеплён с венцом) и венец с внутренними зубьями
+hub_parts.append(gear("hub_planet", 3.95, 32, 0.8, (PX, 0, 31.95), tooth=0.42))
+for i in range(56):
+    a = math.tau * i / 56
+    t = box(f"hub_ring_t{i}", (0.46, 0.3, 0.9), (BX + 5.78 * math.cos(a), 5.78 * math.sin(a), 31.95), material=GEAR, bev=0.04, segs=2)
+    t.rotation_euler = (0, 0, a); hub_parts.append(t)
+for o_ in hub_parts:
+    if o_ in core: core.remove(o_)
     _prod(o_)
 
 # =====================================================================================
@@ -389,3 +413,33 @@ for nd in lg.active_material.node_tree.nodes:
         img = bpy.data.images.load(os.path.join(HERE, "tex/logo_white.png"))
         nd.image = img
 lg.scale = (1.0, (2367 / 297) / (2234 / 291), 1.0)
+
+# =====================================================================================
+# 7. КОРПУС НА ДЕТАЛИ (v3, правка владельца): голова отдельно от колонны.
+#    Верх корпуса режется на высоте низа головы (z 31.8): выше — голова с логотипом и наклейками,
+#    ниже — верх колонны (на нём панель с дисплеем 00:30). Колонна = нижняя часть + верх, отдельно от основания.
+# =====================================================================================
+CUTZ = 31.8
+up_ = bpy.data.objects["body_up"]
+cu_ = up_.copy(); cu_.data = up_.data.copy(); cu_.name = "colup"; prod.objects.link(cu_)
+for o_, keep_up in ((up_, True), (cu_, False)):
+    bm = bmesh.new(); bm.from_mesh(o_.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, CUTZ), plane_no=(0, 0, 1),
+                           clear_inner=keep_up, clear_outer=not keep_up)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary])
+    bm.to_mesh(o_.data); bm.free()
+bv_ = cu_.modifiers.new("bev_top", "BEVEL"); bv_.width = 0.35; bv_.segments = 5; bv_.limit_method = "ANGLE"; bv_.angle_limit = math.radians(55)
+# шарнир наклона и гнездо фиксатора — на верхнем торце колонны
+for n_ in ("col_hinge_slot", "col_hinge_pin", "col_lock_hole", "col_lock_ring"):
+    o_ = bpy.data.objects[n_]; o_.location.z += CUTZ - 21.6
+# верхний торец колонны: матовая посадочная плита (не «чёрный кубик»), детали шарнира — поверх неё
+PLATE = mat("col_plate", (0.05, 0.05, 0.053), rough=0.55)
+top_ = [p for p in cu_.data.polygons if p.normal.z > 0.9 and abs(p.center.z - CUTZ) < 0.05]
+tp_ = max(top_, key=lambda p: p.area)
+vs_ = [cu_.data.vertices[i].co for i in tp_.vertices]
+cx_ = sum(v.x for v in vs_) / len(vs_); cy_ = sum(v.y for v in vs_) / len(vs_)
+wx_ = max(v.x for v in vs_) - min(v.x for v in vs_); wy_ = max(v.y for v in vs_) - min(v.y for v in vs_)
+sx_, sy_ = (wx_ - 1.4) / wx_, (wy_ - 1.4) / wy_
+_prod(slab("col_plate", [(cx_ + (v.x - cx_) * sx_, cy_ + (v.y - cy_) * sy_) for v in vs_], CUTZ - 0.02, CUTZ + 0.07, 0.03, material=PLATE))
+for n_ in ("col_hinge_slot", "col_lock_hole", "col_lock_ring"):
+    bpy.data.objects[n_].location.z += 0.07

@@ -158,7 +158,12 @@ def group(name, objs, pivot):
 names = {o.name for o in prod.objects}
 def pick(*prefixes):
     return [bpy.data.objects[n] for n in names if n.startswith(prefixes) and bpy.data.objects[n].parent is None]
-UPPER = group("g_upper", pick("body_up", "seam_cap", "seam_rear", "seam_port", "port", "logo", "icons", "display"), (22, 0, 30))
+if V2:   # v3: голова, панель с дисплеем и колонна — отдельные детали; основание стоит на месте
+    UPPER = group("g_upper", pick("body_up", "seam_cap", "seam_rear", "seam_port", "port", "logo", "icons"), (22, 0, 30))
+    PANEL = group("g_panel", pick("display"), (36, -10, 28.8))
+    COL = group("g_col", pick("body_col", "colup", "col_", "lever", "lock", "dial"), (32, 0, 12))
+else:
+    UPPER = group("g_upper", pick("body_up", "seam_cap", "seam_rear", "seam_port", "port", "logo", "icons", "display"), (22, 0, 30))
 HUB = group("g_hub", pick("hub", "shaft"), (BX, 0, 30))
 CORE = group("g_core", [o for o in core if o.parent is None], (22, 0, 38))
 BOWL = group("g_bowl", pick("bowl", "handle", "rivet", "rv"), (BX, 0, 16))
@@ -167,25 +172,28 @@ WHISK = group("g_whisk", [o for o in whisk if o.parent is None], (0, 0, -10))
 BEATER = group("g_beater", [o for o in beater if o.parent is None], (0, 0, -10))
 
 # разобранное положение: всё раскрывается вверх (кадр 9:16 высокий)
-REST = {e.name: e.location.copy() for e in (UPPER, HUB, CORE, BOWL, HOOK, WHISK, BEATER)}
+GROUPS = [UPPER, HUB, CORE, BOWL, HOOK, WHISK, BEATER] + ([PANEL, COL] if V2 else [])
+REST = {e.name: e.location.copy() for e in GROUPS}
 OFFS = {
     "g_upper": Vector((0, 0, 40)),
     "g_core": Vector((0, 0, 15)),
     "g_hub": Vector((0, 0, 5)),
-    "g_bowl": Vector((-4, -30, -1)),
+    "g_bowl": Vector((-4, -30, 8)),
+    "g_col": Vector((6, 14, 8)),          # колонна чуть вверх и назад: виден зазор над основанием
+    "g_panel": Vector((6, 1, 8)),       # панель с дисплеем вперёд от колонны
 }
 # насадки: в собранном виде венчик и лопатка спрятаны далеко слева/справа; в разобранном — висят рядом
 TOOLS_IN = {"g_hook": Vector((8, -60, 30)), "g_whisk": Vector((25, -52, 42)), "g_beater": Vector((42, -60, 40))}
 TOOLS_OUT = {"g_hook": REST["g_hook"], "g_whisk": Vector((25, -52, 420)), "g_beater": Vector((42, -60, 420))}
-STAGGER = {"g_upper": (0.0, 0.75), "g_core": (0.15, 0.9), "g_hub": (0.2, 0.9), "g_bowl": (0.1, 0.8),
-           "g_hook": (0.3, 1.0), "g_whisk": (0.35, 1.0), "g_beater": (0.4, 1.0)}
+STAGGER = {"g_upper": (0.0, 0.75), "g_core": (0.15, 0.9), "g_hub": (0.2, 0.9), "g_bowl": (0.18, 0.85),
+           "g_hook": (0.0, 0.75), "g_whisk": (0.35, 1.0), "g_beater": (0.4, 1.0), "g_col": (0.3, 1.0), "g_panel": (0.38, 1.0)}
 
 def ease(t): t = max(0.0, min(1.0, t)); return t * t * t * (t * (6 * t - 15) + 10)
 def sub(x, a, b): return ease((x - a) / (b - a))
 
 def pose(frame):
     x = explode_amount(frame)
-    for e in (UPPER, HUB, CORE, BOWL, HOOK, WHISK, BEATER):
+    for e in GROUPS:
         a, b = STAGGER[e.name]; k = sub(x, a, b)
         if e.name in TOOLS_IN:
             p0, p1 = TOOLS_OUT[e.name], TOOLS_IN[e.name]
@@ -276,7 +284,7 @@ def cam_set(frame):
 def bake():
     for f in range(1, FRAMES + 1):
         sc.frame_set(f); pose(f); cam_set(f)
-        for e in (UPPER, HUB, CORE, BOWL, HOOK, WHISK, BEATER):
+        for e in GROUPS:
             e.keyframe_insert("location", frame=f); e.keyframe_insert("rotation_euler", frame=f)
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
         GLOW.keyframe_insert("location", frame=f); GLOW.keyframe_insert("rotation_euler", frame=f)
