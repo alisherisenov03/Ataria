@@ -25,14 +25,7 @@ def make(name,hint):
     ctext(d,205,'ОТЗЫВЫ',f('Manrope-Bold.ttf',24),GOLD,track=7)
     ctext(d,255,'Что говорят',f('CormorantG-SemiBold.ttf',84),INK)
     ctext(d,345,'наши покупатели',f('CormorantG-MediumItalic.ttf',84),INK)
-    box=(110,500,970,1640)
-    sh=Image.new('L',im.size,0); ImageDraw.Draw(sh).rounded_rectangle((110,520,970,1660),36,fill=160)
-    im.paste(Image.new('RGB',im.size,(0,0,0)),(0,0),sh.filter(ImageFilter.GaussianBlur(34)))
-    d=ImageDraw.Draw(im)
-    d.rounded_rectangle((104,494,976,1646),40,outline=GOLD,width=2)        # тонкая золотая рамка
-    d.rounded_rectangle(box,36,fill=(248,245,240))
-    if hint:
-        ctext(d,1030,'место для фото отзыва',f('Manrope-Medium.ttf',34),(170,155,140))
+    d=ImageDraw.Draw(im)  # центр пустой — сюда владелец ставит фото отзыва
     d.line((440,1712,640,1712),fill=GOLD,width=2)
     ctext(d,1735,'Спасибо, что готовите с ATARIA',f('CormorantG-MediumItalic.ttf',46),INK)
     ctext(d,1800,'Kaspi · WhatsApp +7 700 110 49 70',f('Manrope-Medium.ttf',26),GREY)
