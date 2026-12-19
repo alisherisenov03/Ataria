@@ -1,0 +1,5 @@
+engine/.tts_cache/
+__pycache__/
+*.sqlite3
+media/preview/
+media/video/*.noaudio.mp4
