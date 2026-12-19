@@ -40,7 +40,9 @@ def order(q,idx):
     return best[1]
 for base,shot,num in PLAN:
     raw=cv2.imread(os.path.join(H,'телефон',BASE[base][0])); im=cv2.imread(os.path.join(OUT,base))
-    q,c=screen(raw); q=order(q,0); cen=q.mean(0); q=cen+(q-cen)*1.025
+    q,c=screen(raw); q=order(q,0)
+    if BASE[base][0]=='t3.png': q=np.array([[482.,1659.],[775.,1648.],[813.,2281.],[522.,2302.]])  # вырез экрана мешает авто-поиску верхнего края
+    cen=q.mean(0); q=cen+(q-cen)*1.025
     w=int(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3]))//2*3
     h=int(np.linalg.norm(q[3]-q[0])+np.linalg.norm(q[2]-q[1]))//2*3
     # экран переписки: шапка + чат из скриншота, без чужой рамки; подгон по пропорции экрана без растяжения
