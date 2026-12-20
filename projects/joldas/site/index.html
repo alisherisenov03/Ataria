@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Жолдас — тренажёр ПДД</title>
 <meta name="claude:search" content="Лендинг и демо-тренажёр к теоретическому экзамену на права по ПДД Республики Казахстан. Человек решает вопросы, а на каждую ошибку видит короткий анимированный видео-разбор дорожной ситуации и пункт правил. Тёмный асфальт, жёлтый цвет дорожных знаков, телефон с видео на первом экране. Похоже на приложения-тренажёры билетов ПДД.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10151d">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Жолдас">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -85,6 +90,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 @media(max-width:820px){.hero .wrap,.tw,.price{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.vid{position:static}nav a.l{display:none}}
 @media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}.cmp span{flex-basis:8em}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#inst[hidden],#sheet[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:50;background:#000a;display:grid;align-items:end}
+#sheet>div{background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:22px 20px 28px;max-width:520px;width:100%;margin:0 auto}
+#sheet ol{padding-left:1.2em;margin:.6em 0 1em}#sheet li{margin:.45em 0}
+#sheet svg{vertical-align:-4px}
 </style>
 </head>
 <body>
@@ -105,6 +115,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <div class="cta">
         <a class="btn" href="#try">Решить вопросы бесплатно</a>
         <a class="btn ghost" href="#price">1000 ₸ в месяц</a>
+        <button class="btn ghost" id="inst" type="button" hidden>📲 Установить на телефон</button>
       </div>
     </div>
     <div class="phone"><video src="video/razbor_right_product.mp4" poster="video/right.jpg" autoplay muted loop playsinline aria-label="Пример видео-разбора: правило помехи справа"></video></div>
@@ -199,6 +210,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </footer>
 
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div>
+  <h3 id="sheetT">Установить «Жолдас» на iPhone</h3>
+  <ol>
+    <li>Внизу Safari нажмите «Поделиться» <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>.</li>
+    <li>Выберите «На экран „Домой“».</li>
+    <li>Нажмите «Добавить». Иконка «Жолдас» появится рядом с другими приложениями.</li>
+  </ol>
+  <button class="btn" id="sheetX" type="button">Понятно</button>
+</div></div>
 <script>
 {
   // Настройки: номер WhatsApp в формате 77XXXXXXXXX (без +). Пока пусто — кнопки ведут к блоку цены.
@@ -208,6 +228,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     for (const id of ["waTop", "waBuy"]) document.getElementById(id).href = `https://wa.me/${WHATSAPP}?text=${waText}`;
     document.getElementById("waNote").textContent = "Оплата — счётом Kaspi. Доступ открываем сразу после оплаты.";
   }
+
+
+  // Установка как приложение (PWA): Android/Chrome — системное окно установки, iPhone — подсказка.
+  if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const inst = document.getElementById("inst"), sheet = document.getElementById("sheet");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; inst.hidden = false; });
+  if (ios && !standalone) inst.hidden = false;
+  inst.onclick = async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; inst.hidden = true; }
+    else sheet.hidden = false;
+  };
+  document.getElementById("sheetX").onclick = () => sheet.hidden = true;
+  sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
+  addEventListener("appinstalled", () => inst.hidden = true);
 
   const cmp = [["Жолдас", 1000, true], ["ПДД РК 2026: Тесты", 799], ["PDD TEST KZ", 2490], ["PDD24 Автоцон РК", 3700]];
   const max = Math.max(...cmp.map(c => c[1]));
