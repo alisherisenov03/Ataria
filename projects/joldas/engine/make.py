@@ -32,7 +32,7 @@ def video(name, cta=True):
     out = os.path.join(MEDIA, "video")
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, f"razbor_{name}{'' if cta else '_product'}.mp4")
-    dur = render(beats, path)
+    dur = render(beats, path, music=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "bed.wav"))
     print(f"video ok {path} {dur:.1f}s")
 
 
