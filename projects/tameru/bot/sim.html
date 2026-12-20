@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tameru — чат с Тами (симулятор)</title>
+<link rel="icon" href="/brand/mascot-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1B33;--jade:#19B884;--gold:#F2B544;--sand:#F6F3EC;--muted:#5A6478}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#E9E4D8;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+.phone{width:100%;max-width:440px;height:100vh;display:flex;flex-direction:column;background:var(--sand)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:#fff}
+header img{width:44px;height:44px;border-radius:50%}
+header b{font-size:16px}header small{display:block;color:#9FE3C9;font-size:12px}
+header a{margin-left:auto;color:#fff;font-size:13px;font-weight:700;background:#1C2B4A;padding:10px 12px;border-radius:12px;text-decoration:none}
+#log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:84%;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;box-shadow:0 2px 8px rgba(15,27,51,.06)}
+.me{align-self:flex-end;background:#D6F3E6;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bot img{display:block;width:100%;max-width:300px;border-radius:12px;margin-bottom:6px}
+.heard{font-style:italic;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}
+.chips button{flex:none;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:8px 12px;font:600 13px Inter,sans-serif;min-height:40px;cursor:pointer}
+form{display:flex;gap:8px;padding:8px 12px 14px}
+form input{flex:1;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink)}
+.round{width:48px;height:48px;border:none;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.round.rec{background:var(--gold)}
+.note{font-size:11px;color:var(--muted);text-align:center;padding:0 12px 6px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header><img src="/brand/mascot-192.png" alt=""><div><b>Tameru · Тами</b><small>симулятор WhatsApp-чата</small></div><a id="applink" href="/app/">Приложение</a></header>
+  <div id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="f">
+    <label for="t" style="position:absolute;left:-9999px">Сообщение</label>
+    <input id="t" autocomplete="off" placeholder="Например: продукты 4500">
+    <button class="round" id="mic" type="button" aria-label="Записать голосовое"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="round" type="submit" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="note">Прототип: данные хранятся на этом сервере. Голос распознаётся офлайн (русский).</div>
+</div>
+<script>
+const uid = localStorage.tameruUser || (localStorage.tameruUser = 'sim-' + Math.random().toString(36).slice(2, 8));
+document.getElementById('applink').href = '/app/?user=' + uid;
+const log = document.getElementById('log');
+function bubble(cls, text, img) {
+  const d = document.createElement('div'); d.className = 'm ' + cls;
+  if (img) { const i = document.createElement('img'); i.src = img; i.alt = 'Отчёт'; d.appendChild(i); }
+  if (text) d.appendChild(document.createTextNode(text.replace(/\*/g, '')));
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function show(replies) { replies.forEach(r => bubble('bot', r.text || r.caption, r.image)); }
+async function send(text) {
+  bubble('me', text);
+  const r = await fetch('/api/msg', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user: uid, text})});
+  show((await r.json()).replies || []);
+}
+document.getElementById('f').onsubmit = e => { e.preventDefault(); const t = document.getElementById('t'); if (t.value.trim()) { send(t.value.trim()); t.value = ''; } };
+['привет', 'зарплата 350000, 10 числа', 'продукты 6500', 'такси 2к', 'рассрочка телефон 12400 из 12 осталось 3, 21 числа',
+ 'копилка iPhone 500000 к 1 марта', 'сколько можно тратить', 'отчёт', 'рассрочки', 'цели', 'отмена'].forEach(c => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => send(c); document.getElementById('chips').appendChild(b);
+});
+// голос
+let rec, chunks = [];
+const mic = document.getElementById('mic');
+mic.onclick = async () => {
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    rec = new MediaRecorder(stream); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      mic.classList.remove('rec'); stream.getTracks().forEach(t => t.stop());
+      const wait = bubble('me', 'голосовое…');
+      const r = await fetch('/api/voice?user=' + uid, {method: 'POST', body: new Blob(chunks)});
+      const j = await r.json();
+      wait.textContent = j.heard ? '«' + j.heard + '»' : 'голосовое'; wait.classList.add('heard');
+      show(j.replies || []);
+    };
+    rec.start(); mic.classList.add('rec');
+  } catch (e) { bubble('bot', 'Нет доступа к микрофону. Напишите текстом.'); }
+};
+setInterval(async () => { const r = await fetch('/api/poll?user=' + uid); show(await r.json()); }, 20000);
+send('привет');
+</script>
+</body>
+</html>

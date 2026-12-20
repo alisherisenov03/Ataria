@@ -1,0 +1,71 @@
+"""Хранилище SQLite. Один файл БД; в проде — шифрованный диск/сервер в РК (проверить требования закона о ПДн)."""
+import os
+import sqlite3
+from datetime import datetime
+
+DB = os.environ.get("TAMERU_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tameru.sqlite3"))
+
+SCHEMA = """
+create table if not exists users(id text primary key, name text, payday integer, income integer, created text);
+create table if not exists tx(id integer primary key, user text, ts text, amount integer, kind text, category text, note text);
+create table if not exists inst(id integer primary key, user text, name text, monthly integer, total integer, paid integer, day integer, active integer default 1);
+create table if not exists bills(id integer primary key, user text, name text, amount integer, day integer, active integer default 1);
+create table if not exists goals(id integer primary key, user text, name text, target integer, saved integer default 0, deadline text);
+create table if not exists sent(user text, key text, primary key(user, key));
+create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
+"""
+
+
+class Store:
+    def __init__(self, path=DB):
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript(SCHEMA)
+
+    def q(self, sql, *args):
+        return [dict(r) for r in self.db.execute(sql, args).fetchall()]
+
+    def x(self, sql, *args):
+        cur = self.db.execute(sql, args)
+        self.db.commit()
+        return cur.lastrowid
+
+    def user(self, uid, name=None):
+        r = self.q("select * from users where id=?", uid)
+        if r:
+            return r[0]
+        self.x("insert into users(id,name,created) values(?,?,?)", uid, name, datetime.now().isoformat())
+        return self.q("select * from users where id=?", uid)[0]
+
+    def set_user(self, uid, **kw):
+        for k, v in kw.items():
+            self.x(f"update users set {k}=? where id=?", v, uid)
+
+    def add_tx(self, uid, ts, amount, kind, category, note):
+        return self.x("insert into tx(user,ts,amount,kind,category,note) values(?,?,?,?,?,?)",
+                      uid, ts.isoformat(), amount, kind, category, note)
+
+    def tx_between(self, uid, a, b, kind=None):
+        sql = "select * from tx where user=? and ts>=? and ts<?"
+        args = [uid, a.isoformat(), b.isoformat()]
+        if kind:
+            sql += " and kind=?"
+            args.append(kind)
+        return self.q(sql + " order by ts", *args)
+
+    def last_tx(self, uid):
+        r = self.q("select * from tx where user=? order by id desc limit 1", uid)
+        return r[0] if r else None
+
+    def del_tx(self, tid):
+        self.x("delete from tx where id=?", tid)
+
+    def once(self, uid, key):
+        """True, если напоминание с этим ключом ещё не отправляли (и помечает отправленным)."""
+        if self.q("select 1 from sent where user=? and key=?", uid, key):
+            return False
+        self.x("insert into sent(user,key) values(?,?)", uid, key)
+        return True
+
+    def log(self, uid, direction, text):
+        self.x("insert into log(user,ts,dir,text) values(?,?,?,?)", uid, datetime.now().isoformat(), direction, text)

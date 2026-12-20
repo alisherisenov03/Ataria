@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tameru</title>
+<meta name="theme-color" content="#0F1B33">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/brand/mascot-192.png">
+<link rel="apple-touch-icon" href="/brand/mascot-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1B33;--ink2:#1C2B4A;--jade:#19B884;--jade-soft:#DDF5EA;--gold:#F2B544;--gold-soft:#FCEECF;--sand:#F6F3EC;--muted:#5A6478;--track:#ECE8DF;--shadow:0 6px 24px rgba(15,27,51,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#E9E4D8;display:flex;justify-content:center}
+.app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:var(--sand)}
+main{flex:1;overflow-y:auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:Unbounded,sans-serif;margin:0}
+h1{font-size:22px}h2{font-size:16px}
+.top{display:flex;align-items:center;gap:12px}
+.top .av{width:60px;height:60px;flex:none}
+.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.card{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.hero{background:var(--ink);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(15,27,51,.25)}
+.hero .lbl{font-size:13px;color:#9FE3C9}
+.hero .big{font-family:Unbounded,sans-serif;font-size:38px;line-height:1.1}
+.bar{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.hero .bar{background:var(--ink2)}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--jade)}
+.bar i.warn{background:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.hero .row{color:#D7E0EE}
+.tip{background:var(--ink2);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45}
+.pay{display:flex;align-items:center;gap:12px}
+.date{width:46px;height:46px;border-radius:14px;background:var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:800;line-height:1}
+.date small{font-size:10px;font-weight:600;color:var(--muted);margin-top:2px}
+.pay .n{flex:1;min-width:0}.pay .n b{display:block;font-size:14px}.pay .n span{font-size:12px;color:var(--muted)}
+.pay .s{font-weight:800;font-size:14px;white-space:nowrap}
+.cat .row{font-size:13px}.cat .row b{font-weight:700}
+.empty{color:var(--muted);font-size:14px;line-height:1.5}
+.gold{background:var(--gold);border-radius:22px;padding:16px 18px;color:#2A1E00}
+.gold .big{font-family:Unbounded,sans-serif;font-size:30px}
+.jars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jar{background:#fff;border-radius:20px;padding:14px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.jar .lid{width:44px;height:10px;border-radius:4px;background:var(--ink)}
+.jar .body{position:relative;width:70px;height:96px;border:3px solid var(--ink);border-radius:18px;background:#EEF7F3;overflow:hidden}
+.jar .body i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:12px;background:var(--jade)}
+.jar b{font-size:14px}.jar span{font-size:12px;color:var(--muted)}
+.jar .pct{font-family:Unbounded,sans-serif;font-size:18px;color:var(--ink)}
+nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid #E4E0D6;padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs button{min-height:56px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 11px Inter,sans-serif;color:var(--muted);cursor:pointer}
+nav.tabs button[aria-current="page"]{color:var(--ink)}
+nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
+/* чат */
+#log{display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;box-shadow:0 2px 8px rgba(15,27,51,.06)}
+.me{align-self:flex-end;background:#D6F3E6;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bot img{display:block;width:100%;border-radius:12px;margin-bottom:6px}
+.send{display:flex;gap:8px;position:sticky;bottom:0;padding-top:6px;background:var(--sand)}
+.send input{flex:1;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.round{width:48px;height:48px;border:none;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.round.rec{background:var(--gold);color:var(--ink)}
+/* аватар */
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 1px #D9D4C8;cursor:pointer}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.opt{display:flex;gap:10px}
+.opt button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:700 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="main" aria-live="polite"></main>
+  <nav class="tabs" aria-label="Разделы">
+    <button data-t="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
+    <button data-t="chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Тами</button>
+    <button data-t="inst"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Платежи</button>
+    <button data-t="goals"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 21h14M9 21v-4h6v4"/></svg>Цели</button>
+    <button data-t="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Я</button>
+  </nav>
+</div>
+<script>
+const qs = new URLSearchParams(location.search);
+const uid = qs.get('user') || localStorage.tameruUser || (localStorage.tameruUser = 'app-' + Math.random().toString(36).slice(2, 8));
+localStorage.tameruUser = uid;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₸';
+const MON = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const CATC = ['#19B884', '#F2B544', '#6F8BC9', '#9ADFC6', '#F7D895', '#3A4C72', '#B8C0CF'];
+let S = null, tab = 'home', chatLog = [];
+
+// ---------- аватар пользователя (конструктор хранится в браузере)
+const AV = Object.assign({skin: 1, hair: 0, shirt: 0, long: 0, glasses: 0}, JSON.parse(localStorage.tameruAv || '{}'));
+const SK = ['#FBD9BC', '#F2C9A0', '#D9A47A', '#A8714A'], HR = ['#1B1410', '#6B4226', '#C98B3C', '#8E8E8E'], SH = ['#19B884', '#0F1B33', '#F2B544', '#6F8BC9'];
+function avatar(size) {
+  const hair = AV.long ? '<path d="M32 58 C28 28 50 20 62 22 C82 24 94 40 88 62 L90 90 C84 84 84 68 84 58 C78 44 64 40 52 44 C42 48 36 56 36 66 L34 90 C28 84 30 68 32 58Z" fill="' + HR[AV.hair] + '"/>'
+    : '<path d="M34 54 C32 30 50 22 62 24 C80 26 90 38 86 56 C80 44 66 40 52 44 C44 46 38 50 34 54Z" fill="' + HR[AV.hair] + '"/>';
+  const gl = AV.glasses ? '<g fill="none" stroke="#1B1410" stroke-width="2.5"><circle cx="51" cy="58" r="8"/><circle cx="69" cy="58" r="8"/><path d="M59 58h2"/></g>' : '';
+  return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Мой аватар"><circle cx="60" cy="60" r="60" fill="#DDF5EA"/><path d="M20 120 C24 92 44 84 60 84 C76 84 96 92 100 120Z" fill="${SH[AV.shirt]}"/><circle cx="60" cy="56" r="26" fill="${SK[AV.skin]}"/>${hair}<circle cx="51" cy="58" r="3" fill="#1B1410"/><circle cx="69" cy="58" r="3" fill="#1B1410"/>${gl}<path d="M50 67 Q60 76 70 67" stroke="#1B1410" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+async function load() {
+  try { S = await (await fetch('/api/state?user=' + encodeURIComponent(uid))).json(); } catch (e) { S = null; }
+  render();
+}
+
+function home() {
+  if (!S) return '<div class="card empty">Нет связи с сервером. Проверьте интернет.</div>';
+  const b = S.budget;
+  let h = `<div class="top">${avatar(60)}<div><h1>${S.name ? 'Привет, ' + esc(S.name) + '!' : 'Привет!'}</h1><p>Тами следит за вашим бюджетом</p></div></div>`;
+  if (!b.has_income) {
+    return h + `<div class="hero"><div class="lbl">Начнём</div><div style="font-size:18px;line-height:1.4">Напишите Тами вашу зарплату и её день — и я посчитаю, сколько можно тратить каждый день.</div><button class="round" style="width:auto;padding:0 18px;background:#19B884;color:#06281D;font-weight:800" onclick="go('chat','зарплата ')">Открыть чат</button></div>`;
+  }
+  const days = b.days_left, run = b.runway, frac = run == null ? 1 : Math.min(1, run / days);
+  const tip = run == null ? 'Записывайте траты — посчитаю, на сколько дней хватит денег.'
+    : run >= days ? 'Если тратить как сейчас, денег хватит до зарплаты. Отлично!'
+    : `При текущих тратах денег хватит на ${run} дн. из ${days}. Загляните в категории ниже — где можно сократить.`;
+  h += `<div class="hero"><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div>
+    <div class="bar"><i class="${frac < 1 ? 'warn' : ''}" style="width:${Math.max(4, frac * 100)}%"></i></div>
+    <div class="row"><span>${run == null ? '—' : 'Хватит на ' + Math.min(run, 99) + ' дн.'}</span><span>До зарплаты ${days} дн.</span></div>
+    <div class="tip">${tip}</div></div>`;
+  h += '<div class="card"><h2>Ближайшие платежи</h2>';
+  if (!S.upcoming.length) h += '<div class="empty">До зарплаты платежей нет.</div>';
+  S.upcoming.slice(0, 4).forEach(o => { const d = new Date(o.date); h += `<div class="pay"><div class="date">${d.getDate()}<small>${MON[d.getMonth()]}</small></div><div class="n"><b>${esc(o.name)}</b><span>${esc(o.note)}</span></div><div class="s">${fmt(o.sum)}</div></div>`; });
+  h += '</div>';
+  const cats = S.week.cats, max = cats.length ? cats[0][1] : 1;
+  h += `<div class="card cat"><div class="row"><h2>Неделя по категориям</h2><span style="color:var(--muted)">${fmt(S.week.total)}</span></div>`;
+  if (!cats.length) h += '<div class="empty">Трат за неделю пока нет.</div>';
+  cats.slice(0, 6).forEach(([n, v], i) => { h += `<div><div class="row"><span>${esc(n)}</span><b>${fmt(v)}</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${v / max * 100}%;background:${CATC[i % CATC.length]}"></i></div></div>`; });
+  return h + '</div>';
+}
+
+function inst() {
+  if (!S) return '';
+  const items = S.installments, total = items.reduce((a, i) => a + i.monthly, 0);
+  let h = `<h1>Рассрочки и платежи</h1><div class="gold"><div style="font-size:13px">Рассрочки в месяц</div><div class="big">${fmt(total)}</div><div style="font-size:13px">${items.length} шт.${S.budget.income ? ' · ' + Math.round(total * 100 / S.budget.income) + '% от дохода' : ''}</div></div>`;
+  if (!items.length) h += '<div class="card empty">Рассрочек нет. Добавьте в чате: «рассрочка телефон 12400 из 12 осталось 3, 21 числа».</div>';
+  items.forEach(i => { h += `<div class="card"><div class="row" style="font-size:15px"><b>${esc(i.name)}</b><b>${fmt(i.monthly)}</b></div><div class="bar"><i style="width:${i.paid / i.total * 100}%"></i></div><div class="row" style="color:var(--muted)"><span>оплачено ${i.paid} из ${i.total}</span><span>${i.day} числа</span></div></div>`; });
+  const soon = items.slice().sort((a, b) => (a.total - a.paid) - (b.total - b.paid))[0];
+  if (soon) h += `<div class="card" style="background:var(--jade-soft);box-shadow:none"><div>Ближе всего к финишу — <b>${esc(soon.name)}</b>: осталось платежей: ${soon.total - soon.paid}. После этого освободится ${fmt(soon.monthly)} в месяц — направим в копилку?</div></div>`;
+  const bills = S.upcoming.filter(o => o.kind === 'bill');
+  h += '<div class="card"><h2>Обязательные платежи до зарплаты</h2>';
+  if (!bills.length) h += '<div class="empty">Нет. Добавьте в чате: «напомни интернет 6000 5 числа».</div>';
+  bills.forEach(o => { const d = new Date(o.date); h += `<div class="pay"><div class="date">${d.getDate()}<small>${MON[d.getMonth()]}</small></div><div class="n"><b>${esc(o.name)}</b><span>${esc(o.note)}</span></div><div class="s">${fmt(o.sum)}</div></div>`; });
+  h += '</div>';
+  return h;
+}
+
+function goals() {
+  if (!S) return '';
+  let h = '<h1>Мои копилки</h1>';
+  if (!S.goals.length) return h + '<div class="card empty">Копилок нет. Создайте в чате: «копилка отпуск 300000 к 1 июня».</div>';
+  h += '<div class="jars">';
+  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b><span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
+  return h + '</div><div class="card">Пополнить: напишите Тами «отложила 16000 на ' + esc(S.goals[0].name) + '».</div>';
+}
+
+function me() {
+  const sw = (arr, key, label) => `<h2>${label}</h2><div class="sw">${arr.map((c, i) => `<button aria-label="${label} ${i + 1}" aria-pressed="${AV[key] === i}" style="background:${c}" onclick="setAv('${key}',${i})"></button>`).join('')}</div>`;
+  return `<h1>Мой аватар</h1><div class="card" style="align-items:center">${avatar(170)}</div><div class="card">${sw(SK, 'skin', 'Кожа')}${sw(HR, 'hair', 'Волосы')}${sw(SH, 'shirt', 'Одежда')}
+    <div class="opt"><button onclick="setAv('long',${AV.long ? 0 : 1})">Причёска: ${AV.long ? 'длинная' : 'короткая'}</button><button onclick="setAv('glasses',${AV.glasses ? 0 : 1})">Очки: ${AV.glasses ? 'да' : 'нет'}</button></div></div>
+    <div class="card" style="flex-direction:row;align-items:center;gap:12px"><img src="/brand/mascot-128.png" width="56" height="56" alt=""><div style="font-size:14px;line-height:1.45">Скоро: награды за серии дней без лишних трат открывают новые вещи для аватара.</div></div>`;
+}
+function setAv(k, v) { AV[k] = v; localStorage.tameruAv = JSON.stringify(AV); render(); }
+
+function chat(prefill) {
+  return `<h1 style="display:flex;align-items:center;gap:10px"><img src="/brand/mascot-128.png" width="40" height="40" alt="">Тами</h1><div id="log">${chatLog.map(bubble).join('')}</div>
+  <form class="send" onsubmit="event.preventDefault();sendMsg()"><label for="t" style="position:absolute;left:-9999px">Сообщение</label><input id="t" autocomplete="off" value="${esc(prefill || '')}" placeholder="продукты 4500"><button class="round" type="button" id="mic" aria-label="Голосовое" onclick="voice()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="round" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
+}
+function bubble(m) { return `<div class="m ${m.me ? 'me' : 'bot'}">${m.image ? '<img src="' + esc(m.image) + '" alt="Отчёт">' : ''}${esc((m.text || '').replace(/\*/g, ''))}</div>`; }
+async function sendMsg(text) {
+  const t = $('#t'); text = text || (t && t.value.trim()); if (!text) return;
+  chatLog.push({me: 1, text}); render('chat');
+  const r = await (await fetch('/api/msg', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user: uid, text})})).json();
+  (r.replies || []).forEach(x => chatLog.push({text: x.text || x.caption, image: x.image}));
+  await load(); tab = 'chat'; render();
+}
+let rec;
+async function voice() {
+  if (rec && rec.state === 'recording') return rec.stop();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({audio: true}); const ch = [];
+    rec = new MediaRecorder(st); rec.ondataavailable = e => ch.push(e.data);
+    rec.onstop = async () => { st.getTracks().forEach(t => t.stop()); chatLog.push({me: 1, text: 'голосовое…'}); render();
+      const j = await (await fetch('/api/voice?user=' + encodeURIComponent(uid), {method: 'POST', body: new Blob(ch)})).json();
+      chatLog[chatLog.length - 1].text = j.heard ? '«' + j.heard + '»' : 'голосовое';
+      (j.replies || []).forEach(x => chatLog.push({text: x.text || x.caption, image: x.image})); await load(); };
+    rec.start(); $('#mic').classList.add('rec');
+  } catch (e) { chatLog.push({text: 'Нет доступа к микрофону — напишите текстом.'}); render(); }
+}
+
+function render(prefill) {
+  const v = {home, chat: () => chat(typeof prefill === 'string' ? prefill : ''), inst, goals, me}[tab]();
+  $('#main').innerHTML = v;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
+  if (tab === 'chat') { const m = $('#main'); m.scrollTop = m.scrollHeight; }
+}
+function go(t, prefill) { tab = t; render(prefill); if (t === 'chat') setTimeout(() => $('#t') && $('#t').focus(), 50); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
+if (qs.get('tab')) tab = qs.get('tab');
+load().then(() => { if (!chatLog.length) chatLog.push({text: 'Салем! Я Тами. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».'}); });
+if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
