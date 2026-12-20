@@ -3,7 +3,7 @@ import sys; sys.path.insert(0,'.')
 from build import *
 SRC['b']='/home/user/Ataria/brand/video/ролик_23мин/исходник_23мин.mov'
 OUT='/home/user/Ataria/brand/video/ролик_23мин/готовые'
-CB=(740,200,1420,2524); CH=(440,400,1720,3058); F=(0,0,2160,3840); FZ=(120,213,1920,3413)
+CB=(740,200,1420,2524); CH=(720,400,1440,2560); F=(0,0,2160,3840); FZ=(120,213,1920,3413)
 P=[segment('ny1','b',75,2.2,CB,zoom=0.03),
    segment('ny2','b',163,1.9,CH,zoom=0.03),
    segment('ny3','b',315,1.7,F,zoom=0.04),

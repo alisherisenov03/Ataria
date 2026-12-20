@@ -4,7 +4,7 @@ import sys; sys.path.insert(0,'.')
 from build import *
 SRC['b']='/home/user/Ataria/brand/video/ролик_23мин/исходник_23мин.mov'
 OUT='/home/user/Ataria/brand/video/ролик_23мин/готовые'; os.makedirs(OUT,exist_ok=True)
-CA=(700,300,1460,2596); CB=(740,200,1420,2524); CE=(440,1700,1204,2140); CH=(440,400,1720,3058); F=(0,0,2160,3840); FZ=(120,213,1920,3413)
+CA=(700,300,1460,2596); CB=(740,200,1420,2524); CE=(440,1700,1204,2140); CH=(720,400,1440,2560); F=(0,0,2160,3840); FZ=(120,213,1920,3413)
 def A(name,label,lines,em=None,big=112):
     p=f"{TMP}/b_{name}.png"; text_a(label,lines,p,big=big,em=em); return p
 def S(name,t,d,crop,label=None,lines=None,em=None,big=112,zoom=0.03,snow=False,t0=0.2,t1=None):
