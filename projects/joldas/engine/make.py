@@ -6,6 +6,8 @@ import sys
 import cairo
 from gfx import W, H
 from scenes import SCENES
+from scenes2 import SCENES2
+SCENES.update(SCENES2)
 from timeline import render
 
 HERE = os.path.dirname(os.path.abspath(__file__))
