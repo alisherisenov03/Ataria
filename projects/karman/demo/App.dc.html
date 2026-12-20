@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карман — приложение</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E3B36}a:hover{color:#1FB487}
+button{font-family:Manrope,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F4EE; font-family: Manrope, system-ui, sans-serif; color: #10201D; overflow: hidden">
+  <div style="flex: 1; overflow-y: auto; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg width="64" height="64" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#FFE3A3"></circle><path d="M20 120 C24 92 44 84 60 84 C76 84 96 92 100 120Z" fill="{{ shirt }}"></path><circle cx="60" cy="56" r="26" fill="{{ skin }}"></circle><path opacity="{{ longOp }}" d="M32 58 C28 28 50 20 62 22 C82 24 94 40 88 62 L90 90 C84 84 84 68 84 58 C78 44 64 40 52 44 C42 48 36 56 36 66 L34 90 C28 84 30 68 32 58Z" fill="{{ hair }}"></path><path opacity="{{ shortOp }}" d="M34 54 C32 30 50 22 62 24 C80 26 90 38 86 56 C80 44 66 40 52 44 C44 46 38 50 34 54Z" fill="{{ hair }}"></path><circle cx="51" cy="58" r="3" fill="#2B1E16"></circle><circle cx="69" cy="58" r="3" fill="#2B1E16"></circle><g opacity="{{ glassOp }}" fill="none" stroke="#2B1E16" stroke-width="2.5"><circle cx="51" cy="58" r="8"></circle><circle cx="69" cy="58" r="8"></circle><path d="M59 58h2"></path></g><path d="M50 67 Q60 76 70 67" stroke="#2B1E16" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px">Привет, Алия!</div>
+            <div style="font-size: 13px; color: #3F5551">3 дня подряд без лишних трат. Так держать!</div>
+          </div>
+        </div>
+
+        <div style="background: #0E3B36; color: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; color: #A8E6CF">Можно тратить сегодня</div>
+          <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 36px">4 200 ₸</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="position: relative; height: 12px; background: #23524B; border-radius: 6px">
+              <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 78%; background: #1FB487; border-radius: 6px"></div>
+              <div style="position: absolute; left: 78%; top: -4px; bottom: -4px; width: 3px; background: #FFB938; border-radius: 2px"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #D6EFE6"><span>Денег хватит на 7 дней</span><span>До зарплаты 9</span></div>
+          </div>
+          <div style="font-size: 13px; line-height: 1.4; background: #174A43; border-radius: 12px; padding: 10px 12px">Не хватает 2 дней. Если такси заменить автобусом до пятницы — дотянем.</div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-weight: 800; font-size: 15px">Ближайшие платежи</div>
+          <sc-for list="{{ upcoming }}" as="p" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: #F1EEE5; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0">
+                <div style="font-weight: 800; font-size: 15px; line-height: 1">{{ p.day }}</div>
+                <div style="font-size: 10px; color: #3F5551">{{ p.mon }}</div>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column">
+                <div style="font-weight: 700; font-size: 14px">{{ p.name }}</div>
+                <div style="font-size: 12px; color: #3F5551">{{ p.note }}</div>
+              </div>
+              <div style="font-weight: 800; font-size: 14px">{{ p.sum }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-weight: 800; font-size: 15px">Декабрь по категориям</div><div style="font-size: 12px; color: #3F5551">186 400 ₸</div></div>
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ c.name }}</span><span style="font-weight: 700">{{ c.sum }}</span></div>
+              <div style="height: 8px; background: #EEEBE2; border-radius: 4px"><div style="height: 8px; border-radius: 4px; width: {{ c.w }}; background: {{ c.color }}"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isInst }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 22px">Рассрочки и кредиты</div>
+        <div style="background: #FFB938; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 13px; color: #4A3300">Платить в этом месяце</div>
+          <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 30px; color: #2A1E00">38 900 ₸</div>
+          <div style="font-size: 13px; color: #4A3300">4 рассрочки · 21% от дохода</div>
+        </div>
+        <sc-for list="{{ inst }}" as="i" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-weight: 800; font-size: 15px">{{ i.name }}</div><div style="font-weight: 800; font-size: 15px">{{ i.sum }}</div></div>
+            <div style="height: 10px; background: #EEEBE2; border-radius: 5px"><div style="height: 10px; border-radius: 5px; background: #1FB487; width: {{ i.w }}"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #3F5551"><span>{{ i.left }}</span><span>{{ i.end }}</span></div>
+          </div>
+        </sc-for>
+        <div style="background: #DDF5EA; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.45">В марте закончится рассрочка за телефон — освободится <b>12 400 ₸ в месяц</b>. Предлагаю сразу направлять их в копилку «Отпуск».</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 22px">Мои копилки</div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+            <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+              <div role="img" aria-label="{{ g.label }}" style="display: flex; flex-direction: column; align-items: center">
+                <div style="width: 40px; height: 9px; border-radius: 4px; background: #0E3B36"></div>
+                <div style="position: relative; width: 58px; height: 80px; box-sizing: border-box; border: 3px solid #0E3B36; border-radius: 14px; background: #EEF7F3; overflow: hidden">
+                  <div style="position: absolute; left: 2px; right: 2px; bottom: 2px; height: {{ g.h }}; border-radius: 9px; background: {{ g.color }}"></div>
+                </div>
+              </div>
+              <div style="font-weight: 800; font-size: 13px; text-align: center">{{ g.name }}</div>
+              <div style="font-size: 12px; color: #3F5551; text-align: center">{{ g.pct }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-weight: 800; font-size: 15px">iPhone к 1 марта</div>
+          <div style="font-size: 14px; line-height: 1.45; color: #2E4A45">Собрано 340 000 из 500 000 ₸. Откладывай <b>16 000 ₸ в неделю</b> — успеешь. Напомню каждую пятницу после зарплаты.</div>
+        </div>
+        <div style="background: #0E3B36; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFB938" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"></path></svg>
+          <div style="font-size: 14px; line-height: 1.4">Награда «Неделя без кафе» открыта! Аватару доступна новая куртка.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAvatar }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 22px">Мой аватар</div>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; justify-content: center">
+          <svg width="170" height="170" viewBox="0 0 120 120" role="img" aria-label="Аватар"><circle cx="60" cy="60" r="60" fill="#FFE3A3"></circle><path d="M20 120 C24 92 44 84 60 84 C76 84 96 92 100 120Z" fill="{{ shirt }}"></path><circle cx="60" cy="56" r="26" fill="{{ skin }}"></circle><path opacity="{{ longOp }}" d="M32 58 C28 28 50 20 62 22 C82 24 94 40 88 62 L90 90 C84 84 84 68 84 58 C78 44 64 40 52 44 C42 48 36 56 36 66 L34 90 C28 84 30 68 32 58Z" fill="{{ hair }}"></path><path opacity="{{ shortOp }}" d="M34 54 C32 30 50 22 62 24 C80 26 90 38 86 56 C80 44 66 40 52 44 C44 46 38 50 34 54Z" fill="{{ hair }}"></path><circle cx="51" cy="58" r="3" fill="#2B1E16"></circle><circle cx="69" cy="58" r="3" fill="#2B1E16"></circle><g opacity="{{ glassOp }}" fill="none" stroke="#2B1E16" stroke-width="2.5"><circle cx="51" cy="58" r="8"></circle><circle cx="69" cy="58" r="8"></circle><path d="M59 58h2"></path></g><path d="M50 67 Q60 76 70 67" stroke="#2B1E16" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-weight: 700; font-size: 14px">Кожа</div>
+          <div style="display: flex; gap: 10px"><sc-for list="{{ skins }}" as="o" hint-placeholder-count="4"><button aria-label="{{ o.label }}" onClick="{{ o.pick }}" style="width: 44px; height: 44px; border-radius: 22px; background: {{ o.color }}; border: {{ o.ring }}"></button></sc-for></div>
+          <div style="font-weight: 700; font-size: 14px">Волосы</div>
+          <div style="display: flex; gap: 10px"><sc-for list="{{ hairs }}" as="o" hint-placeholder-count="4"><button aria-label="{{ o.label }}" onClick="{{ o.pick }}" style="width: 44px; height: 44px; border-radius: 22px; background: {{ o.color }}; border: {{ o.ring }}"></button></sc-for></div>
+          <div style="font-weight: 700; font-size: 14px">Одежда</div>
+          <div style="display: flex; gap: 10px"><sc-for list="{{ shirts }}" as="o" hint-placeholder-count="4"><button aria-label="{{ o.label }}" onClick="{{ o.pick }}" style="width: 44px; height: 44px; border-radius: 22px; background: {{ o.color }}; border: {{ o.ring }}"></button></sc-for></div>
+          <div style="display: flex; gap: 10px; margin-top: 4px">
+            <button onClick="{{ toggleStyle }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid #0E3B36; background: #FFFFFF; color: #0E3B36; font-weight: 700; font-size: 14px">Причёска: {{ styleName }}</button>
+            <button onClick="{{ toggleGlasses }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid #0E3B36; background: #FFFFFF; color: #0E3B36; font-weight: 700; font-size: 14px">Очки: {{ glassesName }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E4E0D6; padding: 6px 4px 12px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.pick }}" style="min-height: 52px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: {{ t.color }}">
+        <span style="width: 28px; height: 6px; border-radius: 3px; background: {{ t.bar }}"></span>{{ t.label }}
+      </button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'home', skin: 1, hair: 0, shirt: 0, long: false, glasses: false }; }
+  renderVals() {
+    const s = this.state;
+    const SK = [['#FBD9BC','светлая'],['#F2C9A0','медовая'],['#D9A47A','смуглая'],['#A8714A','тёмная']];
+    const HR = [['#2B1E16','чёрные'],['#6B4226','каштановые'],['#C98B3C','русые'],['#8E8E8E','седые']];
+    const SH = [['#1FB487','мятная'],['#FF7A59','коралловая'],['#5B7CFA','синяя'],['#0E3B36','тёмно-зелёная']];
+    const opts = (arr, key) => arr.map((a, i) => ({ color: a[0], label: a[1], ring: s[key] === i ? '3px solid #0E3B36' : '3px solid #FFFFFF', pick: () => this.setState({ [key]: i }) }));
+    const TABS = [['home','Главная'],['inst','Рассрочки'],['goals','Цели'],['avatar','Аватар']];
+    const goal = (name, pct, color) => ({ name, pct: pct + '%', color, label: name + ': ' + pct + '%', h: pct + '%' });
+    return {
+      isHome: s.tab === 'home', isInst: s.tab === 'inst', isGoals: s.tab === 'goals', isAvatar: s.tab === 'avatar',
+      tabs: TABS.map(([id, label]) => ({ label, color: s.tab === id ? '#0E3B36' : '#5E6F6B', bar: s.tab === id ? '#1FB487' : 'transparent', pick: () => this.setState({ tab: id }) })),
+      skin: SK[s.skin][0], hair: HR[s.hair][0], shirt: SH[s.shirt][0],
+      longOp: s.long ? 1 : 0, shortOp: s.long ? 0 : 1, glassOp: s.glasses ? 1 : 0,
+      styleName: s.long ? 'длинная' : 'короткая', glassesName: s.glasses ? 'да' : 'нет',
+      toggleStyle: () => this.setState({ long: !s.long }), toggleGlasses: () => this.setState({ glasses: !s.glasses }),
+      skins: opts(SK, 'skin'), hairs: opts(HR, 'hair'), shirts: opts(SH, 'shirt'),
+      upcoming: [
+        { day: '21', mon: 'дек', name: 'Рассрочка: телефон', note: '10-й платёж из 12', sum: '12 400 ₸' },
+        { day: '24', mon: 'дек', name: 'Детский сад', note: 'ежемесячно', sum: '25 000 ₸' },
+        { day: '27', mon: 'дек', name: 'Коммуналка', note: 'обычно 14–18 тыс.', sum: '≈16 000 ₸' }
+      ],
+      cats: [
+        { name: 'Продукты', sum: '68 200 ₸', w: '100%', color: '#1FB487' },
+        { name: 'Рассрочки', sum: '38 900 ₸', w: '57%', color: '#FFB938' },
+        { name: 'Кафе и доставка', sum: '31 500 ₸', w: '46%', color: '#FF7A59' },
+        { name: 'Такси', sum: '24 800 ₸', w: '36%', color: '#5B7CFA' }
+      ],
+      inst: [
+        { name: 'Телефон', sum: '12 400 ₸', w: '75%', left: 'осталось 3 из 12', end: 'до марта' },
+        { name: 'Холодильник', sum: '9 800 ₸', w: '40%', left: 'осталось 6 из 10', end: 'до июня' },
+        { name: 'Куртка', sum: '6 700 ₸', w: '67%', left: 'осталось 1 из 3', end: 'до января' },
+        { name: 'Ноутбук', sum: '10 000 ₸', w: '17%', left: 'осталось 20 из 24', end: 'до августа 2028' }
+      ],
+      goals: [goal('iPhone', 68, '#1FB487'), goal('Отпуск', 35, '#FFB938'), goal('Подушка', 12, '#5B7CFA')]
+    };
+  }
+}
+</script>
+</body>
+</html>
