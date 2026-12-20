@@ -7,17 +7,19 @@ OUT='/home/user/Ataria/brand/video/ролик_23мин/готовые'; os.maked
 CA=(700,300,1460,2596); CB=(740,200,1420,2524); CE=(440,1700,1204,2140); CH=(720,400,1440,2560); F=(0,0,2160,3840); FZ=(120,213,1920,3413)
 def A(name,label,lines,em=None,big=112):
     p=f"{TMP}/b_{name}.png"; text_a(label,lines,p,big=big,em=em); return p
-def S(name,t,d,crop,label=None,lines=None,em=None,big=112,zoom=0.03,snow=False,t0=0.2,t1=None):
+def S(name,t,d,crop,label=None,lines=None,em=None,big=112,zoom=0.03,snow=False,t0=0.2,t1=None,speed=1.0):
     tx=[(A(name,label,lines,em,big),t0,t1 or d)] if lines else []
-    return segment('b_'+name,'b',t,d,crop,texts=tx,zoom=zoom,snow=snow)
+    return segment('b_'+name,'b',t,d,crop,texts=tx,zoom=zoom,snow=snow,speed=speed)
 which=sys.argv[1:] or ['1','2','3','4','5']
 if '1' in which:
     P=[S('r1',55,4,CA,'РЕЦЕПТ',['Морковный пирог'],'🥕',120),
-       S('r2',80,4,CB,'ШАГ 1',['надеваем венчик']),
+       S('r2',83,5,CB,'ШАГ 1',['надеваем венчик'],speed=1.2,zoom=0.0),
        S('r3',138,4,CE,'ШАГ 2',['яйца и сахар']),
        S('r4',163,3.5,CH),
-       S('r5',315,3.5,F,'ШАГ 3',['взбиваем до пышности']),
-       S('r6',470,3,F,'ШАГ 4',['меняем на лопатку']),
+       S('r5',184,3.5,F,'ШАГ 3',['взбиваем']),
+       S('r5b',315,2.5,F,None,['до пышности'],'✨'),
+       S('r6',456.5,2.5,F,'ШАГ 4',['меняем на лопатку'],speed=1.6,zoom=0.0),
+       S('r6b',470,1.5,F),
        S('r7',645,3.5,F,'ШАГ 5',['мука и корица']),
        S('r8',790,3,FZ),
        S('r9',880,3.5,F,'ШАГ 6',['добавляем яйцо']),
