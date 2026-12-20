@@ -73,3 +73,38 @@ def join(parts,out,xf=0.35):
         off=acc-xf; fc+=f"[{last}][{i}:v]xfade=transition=fade:duration={xf}:offset={off:.3f}[x{i}];"; last=f'x{i}'; acc+=parts[i][1]-xf
     fc=fc.rstrip(';')
     subprocess.run(['ffmpeg','-v','error','-y']+inputs+['-filter_complex',fc,'-map',f'[{last}]','-c:v','libx264','-preset','slow','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',out],check=True)
+
+# ===== Стиль A «журнальный» (утверждён владельцем): мелкая подпись капсом + крупный тонкий курсив =====
+FH2='/home/user/Ataria/brand/fonts_hand/'
+def _f(name,size,w=None):
+    f=ImageFont.truetype(FH2+name,size)
+    if w: f.set_variation_by_axes([w])
+    return f
+def text_a(label,lines,path,y=250,big=112,em=None):
+    """label — капс с разрядкой; lines — строки курсивом; em — маленький эмодзи после последней строки."""
+    im=Image.new('RGBA',(W,HH),(0,0,0,0))
+    g=np.zeros((HH,W),np.uint8); top=y+170+len(lines)*big
+    for r in range(min(HH,top+260)): g[r,:]=int(70*max(0,1-r/(top+260))**1.4)
+    grad=Image.new('RGBA',(W,HH),(20,14,12,0)); grad.putalpha(Image.fromarray(g)); im=Image.alpha_composite(im,grad)
+    L=Image.new('RGBA',(W,HH),(0,0,0,0)); d=ImageDraw.Draw(L)
+    yy=y
+    if label:
+        fs=_f('Montserrat[wght].ttf',34,600); tr=9
+        while sum(d.textlength(c,font=fs)+tr for c in label)-tr>900: fs=_f('Montserrat[wght].ttf',fs.size-2,600)
+        w=sum(d.textlength(c,font=fs)+tr for c in label)-tr; x=(W-w)/2
+        for c in label: d.text((x,yy),c,font=fs,fill=(255,255,255,235)); x+=d.textlength(c,font=fs)+tr
+        yy+=72
+    size=big; fb=_f('CormorantGaramond-Italic[wght].ttf',size,500)
+    emw=int(size*0.5)+16 if em else 0
+    while max(d.textlength(t,font=fb) for t in lines)+emw>940:
+        size-=4; fb=_f('CormorantGaramond-Italic[wght].ttf',size,500); emw=int(size*0.5)+16 if em else 0
+    emxy=None
+    for i,t in enumerate(lines):
+        lw=d.textlength(t,font=fb); extra=emw if (em and i==len(lines)-1) else 0; x=(W-lw-extra)/2
+        d.text((x,yy),t,font=fb,fill=(255,255,255,255))
+        if extra: emxy=(int(x+lw+16),int(yy+size*0.42))
+        yy+=int(size*1.06)
+    a=L.split()[3]; s=Image.new('RGBA',(W,HH),(0,0,0,0)); s.putalpha(a.filter(ImageFilter.GaussianBlur(18)).point(lambda v:int(v*0.55)))
+    im=Image.alpha_composite(Image.alpha_composite(im,s),L)
+    if emxy: im.alpha_composite(emoji(em,int(size*0.5)),emxy)
+    im.save(path)
