@@ -211,3 +211,12 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px
   .cmp th,.cmp td{padding:12px 14px;font-size:14px}
   .cmp td:not(:first-child),.cmp th:not(:first-child){width:84px}
 }
+.legal-text{max-width:760px}
+.legal-text h2{font-size:24px;margin:40px 0 12px}
+.legal-text h2:first-child{margin-top:0}
+.legal-text p,.legal-text li{font-size:17px;line-height:1.65;color:#2B3A55}
+.legal-text p{margin:0 0 12px}
+.legal-text ul{margin:0 0 12px;padding-left:22px}
+.legal-text li{margin-bottom:6px}
+.legal-text a{color:#0F8A63;text-decoration:underline}
+.page-hero h1{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}

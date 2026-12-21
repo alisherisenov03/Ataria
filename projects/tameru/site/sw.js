@@ -1,6 +1,6 @@
 // Qazna: сначала сеть, без сети — кэш. Приложение открывается офлайн; данные — последние сохранённые,
 // новые записи ждут в телефоне (localStorage) и уходят сами, когда связь вернётся.
-const C = 'qazna-v7';
+const C = 'qazna-v8';
 const SHELL = ['/', '/features.html', '/pricing.html', '/safety.html', '/kk/', '/app/', '/assets/site.css', '/assets/site.js',
   '/brand/qaz.png', '/brand/qaz-joy.png', '/brand/qaz-praise.png', '/brand/qaz-concern.png', '/brand/qaz-remind.png',
   '/brand/mascot-128.png', '/brand/mascot-192.png'];

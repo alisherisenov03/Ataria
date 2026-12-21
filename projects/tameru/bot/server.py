@@ -234,7 +234,7 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 uid, tok = A.signup(data.get("name"), data.get("ref"))
                 return self._send(200, {"token": tok, "state": A.state(uid)})
-        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink"):
+        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink", "/api/delete"):
             uid = self.who(qs, data)
             if not uid:
                 return self.denied()
@@ -250,6 +250,12 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 A.set_prefs(uid, data)
                 return self._send(200, A.state(uid))
+        if u.path == "/api/delete":
+            if data.get("confirm") != "delete":
+                return self._send(400, {"error": "confirm"})
+            with LOCK:
+                A.s.wipe(uid)
+            return self._send(200, {"ok": True})
         if u.path == "/api/phone":
             ph = None
             if data.get("phone"):

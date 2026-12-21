@@ -41,6 +41,21 @@ class Store:
             except sqlite3.OperationalError:
                 pass
 
+    def wipe(self, uid):
+        """Удалить данные человека по его просьбе. Возвращает True, если удалён и бюджет целиком;
+        False — если бюджет общий (семья или привязанный аккаунт сайта) и в нём остались другие."""
+        u = self.q("select household from users where id=?", uid)
+        hid = (u[0]["household"] if u else None) or uid
+        others = [r["id"] for r in self.q("select id from users where household=? or id=?", hid, hid) if r["id"] != uid]
+        own = ("sent", "log", "tokens", "inbox")
+        budget = ("tx", "inst", "bills", "goals", "members", "cashback", "debts")
+        for t in own + (() if others else budget):
+            self.db.execute(f"delete from {t} where user=?", (uid,))
+        self.db.execute("delete from referrals where user=? or friend=?", (uid, uid))
+        self.db.execute("delete from users where id=?", (uid,))
+        self.db.commit()
+        return not others
+
     def q(self, sql, *args):
         return [dict(r) for r in self.db.execute(sql, args).fetchall()]
 

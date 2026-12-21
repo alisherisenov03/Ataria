@@ -826,9 +826,16 @@ function me() {
       ${S && S.phone ? `<label class="sw-row"><div><b>Присылать в WhatsApp</b><span>иначе — только в приложении</span></div><input type="checkbox" class="tg" ${P.channel === 'whatsapp' ? 'checked' : ''} onchange="setPref('channel',this.checked?'whatsapp':'app')" aria-label="Присылать в WhatsApp"></label><button class="ghost" type="button" onclick="savePhone(null)">Удалить номер</button>` : ''}</form>
     <div class="card" id="ap"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>
     <div class="card"><h2>Вход с другого устройства</h2><p class="note" style="margin:0">Откройте эту ссылку на другом телефоне или компьютере — там будут те же записи. Ссылка личная, не пересылайте её другим.</p>
-      ${loginUrl ? `<div class="link">${esc(loginUrl)}</div><button class="go" type="button" onclick="copyText(loginUrl, 'Ссылка для входа скопирована')">Скопировать</button>` : `<button class="ghost" type="button" onclick="getLoginLink()">Получить ссылку для входа</button>`}</div>`;
+      ${loginUrl ? `<div class="link">${esc(loginUrl)}</div><button class="go" type="button" onclick="copyText(loginUrl, 'Ссылка для входа скопирована')">Скопировать</button>` : `<button class="ghost" type="button" onclick="getLoginLink()">Получить ссылку для входа</button>`}</div>
+    <div class="card"><h2>Удалить мои данные</h2><p class="note" style="margin:0">Сотрём все записи, цели, платежи и переписку с Qaz. Восстановить их будет нельзя. <a href="/privacy.html">Политика конфиденциальности</a></p>
+      <button class="ghost" type="button" style="color:#C0392B" onclick="wipeMe()">Удалить всё навсегда</button></div>`;
 }
 let loginUrl = '';
+async function wipeMe() {
+  if (!confirm('Удалить все ваши данные в Qazna навсегда? Восстановить их будет нельзя.')) return;
+  try { await api('/api/delete', {confirm: 'delete'}); } catch (e) { toast('Нет связи. Данные не удалены, попробуйте ещё раз.'); return; }
+  localStorage.clear(); location.href = '/?site=1';
+}
 function plw(n, a, b, c) { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; }
 async function getLoginLink() { try { loginUrl = (await api('/api/loginlink', {})).url; render(); } catch (e) { toast('Нет связи. Попробуйте ещё раз.'); } }
 async function copyText(t, ok) { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { prompt('Скопируйте:', t); } }
