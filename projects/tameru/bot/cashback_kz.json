@@ -1,0 +1,252 @@
+{
+  "checked": "2026-12-21",
+  "note": "Собрано по официальным страницам банков (где удалось открыть) и новостям/агрегаторам. Ничего не выдумано: если значение не найдено в проверяемом источнике — null. Поле pct для категорий — это МАКСИМУМ 'до X%' там, где банк пишет 'до'. У большинства банков точный набор категорий и процент на месяц показывается только в приложении и меняется ежемесячно (monthly_choice=true) — приложение должно просить пользователя выбрать/обновить свои категории каждый месяц. confidence: official = официальный сайт/документ банка; secondary = новости/агрегаторы, могут быть устаревшими. Все суммы в тенге.",
+  "banks": [
+    {
+      "bank": "Kaspi",
+      "card": "Kaspi Gold / Kaspi Red+ (Kaspi Бонусы)",
+      "base_pct": null,
+      "categories": [
+        {"category": "Онлайн", "pct": 60, "note": "Магазин на Kaspi.kz: до 60% при оплате Kaspi Gold, Kaspi Red+, в кредит или рассрочку — ТОЛЬКО во время акций; лимит 500 000 бонусов/мес (вместе с турами и ЖД-билетами Kaspi Travel)"},
+        {"category": "Все покупки", "pct": null, "note": "Партнёры с Kaspi QR / Kaspi Alaqan — бонусы только во время акций, процент на официальной странице не указан; лимит 30 000 бонусов/мес (вместе с авиабилетами Kaspi Travel)"},
+        {"category": "Путешествия", "pct": null, "note": "Kaspi Travel — бонусы во время акций, процент не указан; авиабилеты входят в лимит 30 000/мес, туры и ЖД — в лимит 500 000/мес"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": 30000,
+      "conditions": "Бонусы начисляются только во время акций (список в приложении: Сервисы → Акции). 1 бонус = 1 тенге, не сгорают. Постоянного базового процента на все покупки нет. Лимиты в месяц: 30 000 (Kaspi QR/Alaqan у партнёров + авиабилеты), 500 000 (Магазин Kaspi.kz + туры и ЖД). За отзыв о товаре до 5 000 бонусов.",
+      "source": "https://guide.kaspi.kz/client/ru/bonus/conditions/q524 ; https://guide.kaspi.kz/client/ru/bonus/save/general/q450",
+      "source_date": "Kaspi Гид: страница лимитов обновлена 10.03.2026, страница начисления — 31.08.2026",
+      "confidence": "official",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Halyk",
+      "card": "Halyk Bonus / Halyk Club — категории Halyk+ (дебетовые карты Halyk)",
+      "base_pct": 1,
+      "tiers": [
+        {"tier": "Bolaşaq", "pct": 1, "min_purchases_kzt": 100000, "cap_kzt": 30000},
+        {"tier": "Jas qanat", "pct": 2, "min_purchases_kzt": 200000, "cap_kzt": 50000},
+        {"tier": "Belsendı", "pct": 3, "min_purchases_kzt": 300000, "cap_kzt": 60000},
+        {"tier": "Qūrmet", "pct": 5, "min_purchases_kzt": 500000, "cap_kzt": 80000},
+        {"tier": "Märtebe", "pct": 10, "min_purchases_kzt": 1000000, "cap_kzt": 100000}
+      ],
+      "categories": [
+        {"category": "Все покупки", "pct": 10, "note": "Halyk+: 1/2/3/5/10% в зависимости от категории клиента (Bolaşaq…Märtebe); начисляется на оплаты в сети Halyk (Halyk QR, оплата смартфоном, карты Halyk в экосистемах). Кроме оборота нужны условия: благотворительность, средний остаток / переводы, траты в экосистемах Halyk (Market, Restaurants, страхование и т.д.)"},
+        {"category": "Все покупки", "pct": 30, "note": "Партнёры Halyk Club — до 30% (максимум по сети партнёров); до 20% по спецпрограммам и акциям банка"},
+        {"category": "Все покупки", "pct": 0.5, "note": "Акция: 0,5% за QR-оплату через Halyk SuperApp, лимит 10 000 бонусов/мес на терминалах Halyk и 10 000 на терминалах других банков; период 01.09.2026–30.11.2026 (уже закончилась — проверить продление); участникам Halyk+ на терминалах Halyk не начисляется"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": 100000,
+      "conditions": "Категория клиента Halyk+ пересчитывается ежемесячно и действует в следующем месяце (зависит от оборота и выполнения условий). Лимит в месяц от 30 000 (Bolaşaq) до 100 000 (Märtebe). Не начисляется на турпакеты, авиа/ЖД-билеты (по Halyk+), подарочные, корпоративные, кредитные карты, оплату бонусами. 1 бонус = 1 тенге, вывести наличными нельзя.",
+      "source": "https://halykbank.kz/en/halykclub/page/halyk-plus ; https://halykbank.kz/en/promo/352",
+      "source_date": "страница Halyk+ без даты (проверено 2026-12-21); акция QR — 01.09.2026–30.11.2026",
+      "confidence": "official",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Freedom",
+      "card": "Freedom Card (DepositCard/SuperCard, Premium, Power Card, Student Card, Freepay) — программа лояльности Freedom",
+      "base_pct": 1,
+      "tiers": [
+        {"tier": "Standard", "pct": 1, "avg_balance_kzt": "0.1–100 000", "per_tx_cap_kzt": 5000, "cap_kzt": 50000},
+        {"tier": "Silver", "pct": 2, "avg_balance_kzt": "100 001–300 000", "per_tx_cap_kzt": 7000, "cap_kzt": 100000},
+        {"tier": "Gold", "pct": 3, "avg_balance_kzt": "300 001–1 000 000", "per_tx_cap_kzt": 20000, "cap_kzt": 150000},
+        {"tier": "Platinum", "pct": 4, "avg_balance_kzt": "от 1 000 001", "per_tx_cap_kzt": 30000, "cap_kzt": 200000}
+      ],
+      "categories": [
+        {"category": "Все покупки", "pct": 4, "note": "Базовый кешбэк 1/2/3/4% по уровню (Standard/Silver/Gold/Platinum), уровень зависит от среднемесячного остатка, пересчёт 1-го числа"},
+        {"category": "Все покупки", "pct": 2, "note": "Надбавка за Apple Pay / Google Pay / Samsung Pay / Garmin Pay: +0,5% Standard, +1% Silver, +1,5% Gold, +2% Platinum (с 01.03.2026)"},
+        {"category": "Все покупки", "pct": 2, "note": "Надбавка +2% за оплату по QR в SuperApp на POS-терминалах Freedom (на любом уровне); с надбавкой за смартфон не суммируется"},
+        {"category": "Путешествия", "pct": null, "note": "Туры и отели: отдельный лимит 100 000 тг/мес для всех клиентов"},
+        {"category": "Онлайн", "pct": 22, "note": "Партнёр Arbuz.kz (продукты онлайн) — до 22% (новости, данные до 01.03.2026; после 01.03.2026 партнёрский кешбэк зависит от уровня — проверить в приложении)"},
+        {"category": "Развлечения", "pct": 15, "note": "Freedom Ticketon — до 15% (новости, данные до 01.03.2026); онлайн-кинотеатры/билеты MCC 7832/7922 вне SuperApp исключены с 17.02.2026"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": 200000,
+      "conditions": "Лимит в месяц 50 000 / 100 000 / 150 000 / 200 000 по уровню. После лимита — регрессивный кешбэк 0,5% (Standard, Silver) или 1% (Gold, Platinum), ещё до 200 000 тг в месяц, дальше не начисляется. Исключения: переводы, снятие, обмен валюты, погашение кредитов, связь, коммуналка, финуслуги, азарт, госплатежи и др. Кешбэк в тенге, можно конвертировать в ETN.",
+      "source": "https://support.bankffin.kz/keshbek/kakoj-procent-po-keshbeku ; https://finratings.kz/news/11992-freedom-bank-meniaet-keshbek-s-1-marta-kogo-kosnetsia/",
+      "source_date": "FAQ банка обновлён 01–21.12.2026; изменения действуют с 01.03.2026",
+      "confidence": "official",
+      "changes_monthly": false
+    },
+    {
+      "bank": "Bank CenterCredit (BCC)",
+      "card": "#картакарта (и #bccpay)",
+      "base_pct": null,
+      "categories": [
+        {"category": "Авто", "pct": 10, "note": "до 10%; одна из 'любимых категорий'"},
+        {"category": "АЗС", "pct": 10, "note": "до 10%"},
+        {"category": "Аптека", "pct": 10, "note": "до 10% (Аптеки, оптики)"},
+        {"category": "Дом", "pct": 10, "note": "до 10% (Бытовая техника и электротовары; Мебель; Ремонт дома)"},
+        {"category": "Кафе", "pct": 10, "note": "до 10% (Кафе и рестораны; Едим дома — доставка еды)"},
+        {"category": "Животные", "pct": 10, "note": "до 10%"},
+        {"category": "Развлечения", "pct": 10, "note": "до 10% (Развлечения; Кино; Играем дома; Смотрим дома — стриминги)"},
+        {"category": "Красота", "pct": 10, "note": "до 10% (Косметика и парфюмерия; Услуги красоты; СПА и массаж)"},
+        {"category": "Одежда", "pct": 10, "note": "до 10% (Одежда и обувь)"},
+        {"category": "Подарки", "pct": 10, "note": "до 10% (Подарки; Цветы; Ювелирные украшения, часы)"},
+        {"category": "Продукты", "pct": 10, "note": "до 10% (Продукты и супермаркеты)"},
+        {"category": "Такси", "pct": 10, "note": "до 10%"},
+        {"category": "Медицинские услуги", "pct": 10, "note": "до 10%"},
+        {"category": "Спорт", "pct": 10, "note": "до 10% (Спорт; Фитнес и спорт)"},
+        {"category": "Канцелярские товары / Книги / Снова в школу", "pct": 10, "note": "до 10%"},
+        {"category": "Все покупки", "pct": 20, "note": "Партнёры: до 20% у 3 000+ партнёров (сайт); в документе программы — до 15% при спецпредложении партнёра; с любимыми категориями не суммируется"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": 20000,
+      "conditions": "Каждый месяц банк предлагает 7 категорий из общего списка (28 групп в Приложении №1), клиент выбирает 3 (для #bccpay — 2) в приложении BCC.KZ, 1 раз в месяц. Процент в каждой категории банк задаёт ежемесячно ('до 10%'). Лимит 20 000 тг/мес (до 30 000 при зарплатном проекте), не более 10 000 тг на одну категорию. Приветственный бонус 10% от первой покупки, макс. 1 000 тг. Базового кешбэка на все покупки в программе нет. Клиенты 21–65 лет, резиденты РК.",
+      "source": "https://www.bcc.kz/kartakarta/ ; https://www.bcc.kz/static/bcc-kz-storage/storage/app/media/individuals/kartakarta/doc/Cashback_program_bccpay_ru_15.08.2025.pdf",
+      "source_date": "Кешбэк-программа ред. 15.08.2025 (действующая на сайте 2026-12-21); тарифы 29.01.2026",
+      "confidence": "official",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Jusan (Alatau City Bank)",
+      "card": "Jusan Pay / карта Jusan — бонусная программа",
+      "base_pct": 0.5,
+      "tiers": [
+        {"tier": "Silver", "pct_other": 0.5, "categories_count": 1, "condition": "по умолчанию"},
+        {"tier": "Gold", "pct_other": 1, "categories_count": 2, "condition": "покупки > 30 000 тг/мес"},
+        {"tier": "Premium", "pct_other": 2, "categories_count": 4, "condition": "покупки > 70 000 тг/мес"}
+      ],
+      "categories": [
+        {"category": "Любимые категории (выбор клиента)", "pct": 20, "note": "до 20% в любимых категориях (официальный сайт); число категорий зависит от уровня (1/2/4 — по новостям); список и % — в приложении"},
+        {"category": "Все покупки", "pct": 2.5, "note": "до 2,5% за QR-платежи (официальный сайт)"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": null,
+      "conditions": "Уровни пересчитываются ежемесячно, категории выбираются в начале месяца в приложении. Пороги уровней и % на остальные покупки — из новостного обзора (secondary), на официальной странице не раскрыты. Месячный лимит не найден. Банк переименован в Alatau City Bank.",
+      "source": "https://alataucitybank.kz/ru/bonus ; https://informburo.kz/special/samyi-sok-skolko-mozno-vyzat-iz-platyoznoi-karty",
+      "source_date": "офиц. страница без даты (проверено 2026-12-21); обзор informburo без точной даты",
+      "confidence": "secondary",
+      "changes_monthly": true
+    },
+    {
+      "bank": "ForteBank",
+      "card": "Forte Blue / Forte Black / Travel / Solo",
+      "base_pct": null,
+      "categories": [
+        {"category": "Онлайн", "pct": 20, "note": "Forte Market (маркетплейс) — 20%"},
+        {"category": "Коммунальные услуги, интернет и ТВ", "pct": 10, "note": "10% при оплате в ForteApp (раздел Платежи)"},
+        {"category": "Такси", "pct": 5, "note": "5%"},
+        {"category": "Кафе", "pct": 5, "note": "3–5% при оплате телефоном (Apple/Google Pay); ~1% пластиком или QR"},
+        {"category": "Аптека", "pct": 5, "note": "3–5% при оплате телефоном; ~1% пластиком или QR"},
+        {"category": "АЗС", "pct": 5, "note": "3–5% при оплате телефоном; ~1% пластиком или QR"},
+        {"category": "Спорт", "pct": 3, "note": "до 3% при бесконтактной оплате (спорттовары, фитнес)"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": 30000,
+      "conditions": "Данные на февраль 2026 по новостям; категории обновляются/выбираются в начале месяца. Лимиты: 30 000 тг/мес на все карты клиента (Black, Blue, Travel), 10 000 тг/день, 20 000 тг на категорию в месяц; ForteSolo — 100 000 тг/мес. В приложении банк заявляет 'до 15%' на покупки. Базовый % на все покупки не найден.",
+      "source": "https://finratings.kz/news/11300-fortebank-kak-platit-v-fevrale-chtoby-bank-vernul-bolshe-keshbeka/",
+      "source_date": "01.02.2026",
+      "confidence": "secondary",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Home Credit Bank",
+      "card": "Home Card",
+      "base_pct": 1,
+      "categories": [
+        {"category": "Все покупки", "pct": 1, "note": "1% на покупки и платежи картой или в приложении Home.kz"},
+        {"category": "Все покупки", "pct": 2, "note": "+2%, если на карте в момент покупки не менее 100 000 тг (итого до 5% — 'конструктор' из трёх частей, третья часть в источниках не раскрыта)"},
+        {"category": "Все покупки", "pct": 0.5, "note": "Оплата через Kaspi QR в приложении Home.kz — 0,5% (с октября 2025, ранее 1%)"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": null,
+      "conditions": "Данные из новостей/агрегаторов, официальную страницу с условиями открыть не удалось. Месячный лимит не найден.",
+      "source": "https://bes.media/news/do-30-no-ne-na-vse-kakie-keshbeki-predlagayut-banki-kazahstana/ ; https://bizmedia.kz/2025-09-30-home-credit-bank-snizhaet-keshbek-pri-oplate-po-kaspi-qr/",
+      "source_date": "bes.media — без точной даты; bizmedia 30.09.2025",
+      "confidence": "secondary",
+      "changes_monthly": false
+    },
+    {
+      "bank": "Home Credit Bank",
+      "card": "Home Card Lite",
+      "base_pct": null,
+      "categories": [
+        {"category": "Продукты", "pct": 10, "note": "10% в супермаркетах — первые 90 дней с активации"},
+        {"category": "АЗС", "pct": 10, "note": "10% — первые 90 дней с активации"},
+        {"category": "Коммунальные услуги", "pct": 10, "note": "10% при оплате в приложении — первые 90 дней"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": null,
+      "conditions": "Повышенный кешбэк временный (90 дней с активации). Лимит и базовый % после 90 дней не найдены.",
+      "source": "https://bank.kz/debit-cards/home-card-lite/",
+      "source_date": "агрегатор, дата не указана",
+      "confidence": "secondary",
+      "changes_monthly": false
+    },
+    {
+      "bank": "Bereke Bank",
+      "card": "Bereke Premium Light (программа B-Bonus / B-Bonus+)",
+      "base_pct": 1,
+      "categories": [
+        {"category": "Все покупки", "pct": 1, "note": "1% на все покупки (повышенные бонусы в приложении)"},
+        {"category": "Выбранные категории (игра «Меморина»)", "pct": 30, "note": "до 30% по категориям, выбранным в игре «Меморина» в приложении"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": 15000,
+      "conditions": "Для повышенных бонусов нужна подписка «B-Bonus+» на конкретную карту (раздел Программы → B-Bonus). Лимит 15 000 бонусов в месяц. Новые правила B-Bonus действуют с 08.06.2026 — сам PDF открыть не удалось (404), цифры взяты из выдержки тарифа Premium Light на сайте банка.",
+      "source": "https://site-cdn.berekebank.kz/october-prod/storage/app/media/cards/premiumcard/Тарифы по премиальной карте Bereke Premium Light.pdf",
+      "source_date": "тариф без даты; правила B-Bonus с 08.06.2026",
+      "confidence": "secondary",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Евразийский банк",
+      "card": "Стандартные карты Mastercard World / Visa Gold (бонусная программа). SMARTcard — бонусы НЕ начисляются",
+      "base_pct": null,
+      "categories": [
+        {"category": "Все покупки", "pct": 3, "note": "При оплате Apple/Samsung/Google/Garmin Pay: 1% при обороте прошлого месяца до 200 000 тг, 2% — 200 001–400 000, 3% — от 400 001"},
+        {"category": "Онлайн", "pct": 3, "note": "Покупки в интернете (не через смартфон-пэй): 1/2/3% по тем же порогам оборота; с оплатой смартфоном не суммируется"},
+        {"category": "Путешествия", "pct": 1, "note": "Любимая категория (+1% на стандартных картах, +2% на Люкс/Affluent/Private)"},
+        {"category": "Кафе", "pct": 1, "note": "Любимая категория 'Рестораны, кафе'"},
+        {"category": "Одежда", "pct": 1, "note": "Любимая категория 'Одежда и аксессуары'"},
+        {"category": "Авто", "pct": 1, "note": "Любимая категория"},
+        {"category": "Аптека", "pct": 1, "note": "Любимая категория 'Здоровье'"},
+        {"category": "Продукты", "pct": 1, "note": "Любимая категория 'Супермаркеты'"},
+        {"category": "Развлечения", "pct": 1, "note": "Любимая категория"},
+        {"category": "Онлайн", "pct": 5, "note": "Страховой полис онлайн на eurasia36.kz — 5% (Автокарта 10%)"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": 30000,
+      "conditions": "Клиент выбирает 1 из 7 любимых категорий 1-го числа каждого месяца в приложении. Мин. покупка для бонусов 500 тг. Лимиты на клиента: стандартные карты 10 000/день и 30 000/мес; Premium 50 000/мес; Люкс 70 000; Affluent 100 000; Private (World Elite/Infinite металл.) 170 000/мес без дневного. Не участвуют: Smartcard, Payda, кредитные 'Еуразия', социальная, детская, Visa Classic, Mastercard Standard, Visa Platinum и др.",
+      "source": "https://eubank.kz/files/9565ff02-377b-478e-9418-814070dd18ed.pdf ; https://eubank.kz/en/news/changes-to-the-bonus-program-terms-24-06-2026",
+      "source_date": "таблица ставок (редакция после 01.07.2026 — уже с категорией 'Сад и животные'); проверено 2026-12-21",
+      "confidence": "official",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Bank RBK",
+      "card": "Карты RBK (mini, Gold, Platinum, Signature, Infinite)",
+      "base_pct": 1,
+      "categories": [
+        {"category": "Все покупки", "pct": 4.5, "note": "1% база + 1% при депозите от 1 млн + 1% при остатке на карте > 100 000 + 1,5% за бесконтактную оплату = до 4,5%"},
+        {"category": "Любимые категории (выбор клиента)", "pct": 20, "note": "до 20% в любимой категории (супермаркеты, АЗС, аптеки, спорттовары и др.); точный список/процент не найден"}
+      ],
+      "monthly_choice": true,
+      "cap_kzt": null,
+      "conditions": "Только вторичные источники (nur.kz, без даты; finance.kz). Официальные условия не найдены. Лимит не найден. В приложении My RBK заявлено 'до 5% на все категории'.",
+      "source": "https://www.nur.kz/nurfin/banks/1929621-bank-rbk-nazvan-bankom-s-samym-vysokim-keshbekom/",
+      "source_date": "без даты (возможно устарело)",
+      "confidence": "secondary",
+      "changes_monthly": true
+    },
+    {
+      "bank": "Altyn Bank",
+      "card": "Altyn Express / Gold (Rewards) / Platinum MasterCard",
+      "base_pct": null,
+      "categories": [
+        {"category": "Транспорт", "pct": 5, "note": "Altyn Express: 5% на транспорт по всему миру (поезда, метро, такси, автобусы)"},
+        {"category": "Такси", "pct": 5, "note": "Altyn Express (в составе транспорта)"},
+        {"category": "Все покупки", "pct": 0.3, "note": "Gold (Rewards), Platinum MasterCard — 0,3%"}
+      ],
+      "monthly_choice": false,
+      "cap_kzt": null,
+      "conditions": "Только агрегатор finance.kz (снимок середины 2026). Детские карты — 10–20% (условия не раскрыты). Лимиты не найдены.",
+      "source": "https://finance.kz/debetovye-karty/altyn-bank",
+      "source_date": "агрегатор, ~середина 2026",
+      "confidence": "secondary",
+      "changes_monthly": false
+    }
+  ]
+}

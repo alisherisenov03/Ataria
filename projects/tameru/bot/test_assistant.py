@@ -324,6 +324,29 @@ def test_cashback_jars_banks_offline():
         srv.shutdown()
 
 
+def test_social():
+    d = tempfile.mkdtemp()
+    a = Assistant(Store(os.path.join(d, "s.db")), d)
+    u1, t1 = a.signup("Алия")
+    assert a.s.token_user(t1, "app") == u1
+    u2, _ = a.signup("Ерлан", a.ref_code(u1).lower())
+    for x in ["продукты 4500", "такси 1200"]:
+        a.handle(u2, x)
+    assert a.state(u1)["invite"]["joined"] == 0  # 2 записи — ещё рано
+    a.handle(u2, "кафе 3000")
+    s1 = a.state(u1)
+    assert s1["invite"]["joined"] == 1 and s1["invite"]["plus_until"]
+    assert any("Plus" in m["text"] for m in a.take_inbox(u1)) and not a.take_inbox(u1)
+    assert a.state(u2)["streak"] == 1 and a.state(u2)["badges"][0]["got"]
+    a.set_prefs(u1, {"bills": False, "channel": "bad", "x": True})
+    assert a.prefs(u1)["bills"] is False and a.prefs(u1)["channel"] == "app"
+    from social import clean_phone
+    assert clean_phone("8 (701) 123-45-67") == "77011234567" and clean_phone("123") is None
+    out = a.handle("77011234567", "привязать " + a.ref_code(u1))
+    assert "привязан" in out[0]["text"] and a.s.user("77011234567")["household"] == u1
+    print("ok  регистрация, приглашения, рассылки, привязка WhatsApp")
+
+
 if __name__ == "__main__":
     test_nlu()
     test_month()
@@ -331,4 +354,5 @@ if __name__ == "__main__":
     test_login_and_pay()
     test_family_subs_debts_files()
     test_cashback_jars_banks_offline()
+    test_social()
     print("\nВсе проверки пройдены.")

@@ -1,0 +1,8 @@
+deploy
+demo
+docs
+tools
+**/*.sqlite3
+**/__pycache__
+bot/out
+brand/**/*.psd

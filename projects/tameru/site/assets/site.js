@@ -1,5 +1,15 @@
 // Qazna — общий скрипт сайта: переходы между страницами, диалог на первом экране, переключатель языка.
 (() => {
+  // Сайт — только для знакомства. Пригласительная ссылка (?r=…) запоминается для регистрации в приложении.
+  // Кто уже пользуется приложением (или открыл его с главного экрана), сразу попадает в приложение.
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('r')) localStorage.qaznaRef = q.get('r').slice(0, 12);
+    const home = /^\/(kk\/)?(index\.html)?$/.test(location.pathname);
+    const fresh = !document.referrer || new URL(document.referrer).origin !== location.origin;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (home && !q.has('site') && (standalone || (fresh && localStorage.qaznaToken))) { location.replace('/app/'); return; }
+  } catch (e) {}
   const root = document.documentElement;
   root.classList.add('js');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -118,6 +118,25 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 .link{font:600 13px ui-monospace,Menlo,monospace;background:#fff;border:1.5px dashed #B9C4D6;border-radius:12px;padding:10px 12px;word-break:break-all;color:var(--ink)}
 ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0B7A57;background:var(--jade-soft);border-radius:999px;padding:5px 10px;align-self:flex-start}
+.tabs button.dot{position:relative}.tabs button.dot::after{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#E5484D;border:2px solid #fff}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.stat3 div{background:var(--mist);border-radius:14px;padding:10px 6px;text-align:center}.stat3 b{display:block;font:700 18px Unbounded,sans-serif;color:var(--ink)}.stat3 span{font-size:12px;color:#5B6B86}
+.plus{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#5A3D00;background:linear-gradient(135deg,#F7D895,#F2B544);border-radius:999px;padding:5px 12px}
+.inv{background:linear-gradient(135deg,#15244A,#1D3060);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.inv h2{color:#fff;font-size:18px}.inv p{margin:0;color:#C9D3E6;font-size:14px;line-height:1.45}.inv img{position:absolute;right:-6px;top:-4px;width:92px;opacity:.95}
+.inv .link{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+.share3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.share3 button,.share3 a{height:46px;border-radius:14px;border:0;font:700 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer}
+.share3 .wa{background:#25D366;color:#073B1E}.share3 .cp{background:rgba(255,255,255,.14);color:#fff}.share3 .sh{background:var(--jade);color:#04261A}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.bdg div{border-radius:16px;padding:12px 8px;text-align:center;font-size:12px;line-height:1.3;background:var(--mist);color:#7A879D}
+.bdg div i{display:flex;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;align-items:center;justify-content:center;background:#DDE3EE;font-style:normal;font-size:18px}
+.bdg div.got{background:#FFF6E0;color:var(--ink);font-weight:600}.bdg div.got i{background:linear-gradient(135deg,#F7D895,#F2B544);box-shadow:0 4px 12px rgba(242,181,68,.45)}
+.sw-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EEF1F6}.sw-row:first-of-type{border-top:0}.sw-row div{flex:1}.sw-row b{display:block;font-size:15px}.sw-row span{font-size:13px;color:#5B6B86}
+.tg{appearance:none;width:50px;height:30px;border-radius:999px;background:#CBD3E1;position:relative;cursor:pointer;flex:none;transition:background .2s}.tg::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg:checked{background:var(--jade)}.tg:checked::after{transform:translateX(20px)}.tg:focus-visible{outline:3px solid #8FD9BD;outline-offset:2px}
+.cbh{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.cbh b{display:block;font:700 16px Unbounded,sans-serif;color:var(--ink)}.cbh small{display:block;font-size:13px;color:#5B6B86;margin-top:2px}
+.cbl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.sect{font:700 18px Unbounded,sans-serif;color:var(--ink);margin:10px 2px 0}
+.ex{position:relative;opacity:.62;border:1.5px dashed #B9C4D6;border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:10px;filter:saturate(.7)}
+.ex-tag{position:absolute;top:-10px;right:12px;background:#fff;color:#5B6B86;font:700 11px Inter,sans-serif;letter-spacing:.02em;border:1.5px dashed #B9C4D6;border-radius:999px;padding:2px 9px}
+.ex-go{margin-top:2px}.ex .jars{pointer-events:none}
 .badge.off{color:#7A5300;background:var(--gold-soft)}
 [hidden]{display:none!important}
 .sec{display:flex;align-items:center;gap:10px}.sec h2{flex:1}
@@ -188,7 +207,8 @@ main.enter{animation:in-r .34s var(--ease) both}main.enter.rev{animation-name:in
 <script>
 const qs = new URLSearchParams(location.search);
 // Вход по личной ссылке из WhatsApp: /app/?t=… → токен в браузере, из адреса убираем
-const TOK = (() => {
+if (qs.get('r')) localStorage.qaznaRef = qs.get('r').slice(0, 12);
+let TOK = (() => {
   const t = qs.get('t');
   if (t) { localStorage.qaznaToken = t; qs.delete('t'); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); }
   return localStorage.qaznaToken || '';
@@ -286,6 +306,22 @@ async function load() {
   }
   render();
 }
+// уведомления Qaz: напоминания, советы, новости о приглашённых друзьях
+let unread = 0;
+async function poll() {
+  if (LOGIN || OFF || (!TOK && !uid)) return;
+  let items = [];
+  try { items = await api('/api/poll'); } catch (e) { return; }
+  if (!Array.isArray(items) || !items.length) return;
+  items.forEach(m => chatLog.push({text: m.text || m.caption || '', image: m.image}));
+  if (tab !== 'chat') { unread += items.length; toast(items[items.length - 1].text || items[items.length - 1].caption || 'Новое сообщение от Qaz'); }
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { new Notification('Qaz', {body: String(items[0].text || items[0].caption || '').replace(/\*/g, ''), icon: '/brand/mascot-192.png'}); } catch (e) {}
+  }
+  render();
+}
+setInterval(poll, 60000);
+addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 // записи без сети ждут в телефоне и уходят сами, когда связь вернётся (с временем, когда их сделали)
 let flushing = false;
 async function flush() {
@@ -498,14 +534,40 @@ let apCopied = false;
 
 
 // ---------- кешбэк: ставки клиент вписывает сам из приложений банков (банки меняют их каждый месяц)
-const BANKS = ['Kaspi', 'Halyk', 'Freedom', 'Jusan', 'Forte', 'ЦентрКредит', 'Home Credit', 'Bereke', 'Другой'];
+const BANKS = ['Kaspi', 'Halyk', 'Freedom', 'Jusan', 'Forte', 'ЦентрКредит', 'Евразийский', 'Home Credit', 'Bereke', 'RBK', 'Altyn', 'Другой'];
+// справочник: реальные условия кешбэка банков (bot/cashback_kz.json) — с источником и датой проверки
+let CBREF = JSON.parse(localStorage.qaznaCbref || 'null'), cbOpen = '';
+const CBMAP = b => /kaspi/i.test(b) ? 'Kaspi' : /halyk/i.test(b) ? 'Halyk' : /freedom/i.test(b) ? 'Freedom' : /jusan|alatau/i.test(b) ? 'Jusan' : /forte/i.test(b) ? 'Forte' : /centercredit|bcc/i.test(b) ? 'ЦентрКредит' : /евразий/i.test(b) ? 'Евразийский' : /home credit/i.test(b) ? 'Home Credit' : /bereke/i.test(b) ? 'Bereke' : /rbk/i.test(b) ? 'RBK' : /altyn/i.test(b) ? 'Altyn' : b;
+async function loadCbref() { try { CBREF = await (await fetch('/api/cbref')).json(); localStorage.qaznaCbref = JSON.stringify(CBREF); if (tab === 'cashback') render(); } catch (e) {} }
+const pctS = v => v == null ? '—' : String(v).replace('.', ',') + '%';
+function cbSummary(b) {
+  if (b.tiers && b.tiers.length) { const ps = b.tiers.map(t => t.pct ?? t.pct_other).filter(v => v != null); if (ps.length) return `${pctS(Math.min(...ps)).replace('%', '')}–${pctS(Math.max(...ps))} на всё, по уровню`; }
+  if (b.base_pct) return `${pctS(b.base_pct)} на всё`;
+  const mx = Math.max(0, ...b.categories.map(c => c.pct || 0));
+  if (/только во время акций|только по акциям/i.test(b.conditions || '')) return mx ? `только в акциях, до ${pctS(mx)}` : 'только в акциях';
+  return mx ? `до ${pctS(mx)} в категориях` : 'только по акциям';
+}
+function cbRefCard(b, i) {
+  const key = CBMAP(b.bank), open = cbOpen === String(i), off = b.confidence !== 'official';
+  const tiers = b.tiers && b.tiers.length ? `<div class="pills">${b.tiers.map(t => `<span class="pc">${esc(t.tier)} · ${pctS(t.pct ?? t.pct_other)}${t.cap_kzt ? ' · до ' + fmt(t.cap_kzt) + '/мес' : ''}</span>`).join('')}</div>` : '';
+  const cats = b.categories.map(c => `<li><b>${esc(c.category)}</b> — ${c.pct == null ? 'процент не указан' : 'до ' + pctS(c.pct)}${c.note ? `<br><span class="note" style="margin:0">${esc(c.note)}</span>` : ''}</li>`).join('');
+  const src = String(b.source || '').split(/\s*;\s*/).filter(u => /^https:\/\//.test(u));
+  return `<div class="card cbref">
+    <button class="cbh" type="button" aria-expanded="${open}" onclick="cbOpen=cbOpen==='${i}'?'':'${i}';render()"><span><b>${esc(key)}</b><small>${esc(cbSummary(b))}</small></span><span class="badge${off ? ' off' : ''}" style="align-self:center">${off ? 'по обзорам' : 'сайт банка'}</span></button>
+    ${open ? `<p class="note" style="margin:0">${esc(b.card)}</p>${tiers}<ul class="cbl">${cats}</ul>
+      ${b.monthly_choice ? '<p class="note" style="margin:0;color:#7A5300">Категории выбираются каждый месяц в приложении банка — впишите, какие выбрали.</p>' : ''}
+      ${b.cap_kzt ? `<p class="note" style="margin:0">Лимит кешбэка: до ${fmt(b.cap_kzt)} в месяц.</p>` : ''}
+      <p class="note" style="margin:0">${esc(b.conditions)}</p>
+      <p class="note" style="margin:0">Источник: ${src.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}${src.length > 1 ? ' ' + (k + 1) : ''}</a>`).join(', ') || 'не указан'} · ${esc(b.source_date || '')}${off ? '. Это данные из обзоров, а не с сайта банка — уточните в приложении банка.' : ''}</p>
+      <button class="ghost" type="button" onclick="addCashback('${q(key)}')">Это моя карта — вписать</button>` : ''}</div>`;
+}
 const CBCATS = ['Все покупки', 'Продукты', 'Кафе и доставка', 'Транспорт', 'Дом и связь', 'Дети', 'Здоровье', 'Одежда', 'Развлечения', 'Красота', 'Подарки'];
 IC.cb = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M7 15h3"/><path d="M16 15.5l1.2-1.2 1.3 1.2"/></svg>';
 function addCashback(bank) {
   const row = i => `<div class="cbrow"><label class="fld" style="flex:1;min-width:0">Категория<select name="c${i}"><option value="">—</option>${CBCATS.map(c => `<option>${c}</option>`).join('')}</select></label><label class="fld" style="width:92px;flex:none">%<input name="p${i}" inputmode="decimal" placeholder="5" autocomplete="off"></label></div>`;
   const bi = bank ? Math.max(0, BANKS.indexOf(bank)) : 0;
   sheet('Кешбэк по карте', `<p class="lab">Банк</p>` + chips(BANKS, 'cbBank', bi, 'bank') + `<div data-k="other" hidden>${field('Название банка', 'other', 'maxlength="20" autocomplete="off"')}</div>`
-    + `<p class="note" style="margin:0">Откройте приложение банка → «Кешбэк» и перепишите категории этого месяца.</p>` + row(0) + row(1) + row(2) + row(3)
+    + `<div id="cbhint"></div><p class="note" style="margin:0">Откройте приложение банка → «Кешбэк» и перепишите категории этого месяца.</p>` + row(0) + row(1) + row(2) + row(3)
     + `<label class="chk"><input type="checkbox" name="forever"> Ставки постоянные (не меняются каждый месяц)</label>`,
     bg => {
       let b = picked(bg, 'bank'); if (b === 'Другой') b = val(bg, 'other').replace(/[%\d]/g, '').trim();
@@ -513,8 +575,18 @@ function addCashback(bank) {
       if (!b || !parts.length) return '';
       return `кешбэк ${b}${bg.querySelector('[name=forever]').checked ? ' постоянно' : ''} ${parts.join('; ')}`;
     }, 'Сохранить');
+  if (!CBREF) loadCbref().then(() => cbHint(document.querySelector('.sheet-bg'), BANKS[bi]));
+  else cbHint(document.querySelector('.sheet-bg'), BANKS[bi]);
 }
-window.cbBank = (bg, v) => { const o = bg.querySelector('[data-k=other]'); o.hidden = v !== 'Другой'; o.querySelector('input').required = v === 'Другой'; };
+window.cbBank = (bg, v) => { const o = bg.querySelector('[data-k=other]'); o.hidden = v !== 'Другой'; o.querySelector('input').required = v === 'Другой'; cbHint(bg, v); };
+function cbHint(bg, v) {
+  const box = bg.querySelector('#cbhint'); if (!box) return;
+  const b = (CBREF && CBREF.banks || []).find(x => CBMAP(x.bank) === v); if (!b) { box.innerHTML = ''; return; }
+  const tiers = (b.tiers || []).filter(t => (t.pct ?? t.pct_other) != null);
+  box.innerHTML = `<div class="tip" style="background:var(--jade-soft);color:var(--ink);border-radius:14px;padding:12px;font-size:13px;line-height:1.45"><b>${esc(v)}:</b> ${esc(cbSummary(b))}${b.monthly_choice ? ', категории меняются каждый месяц' : ''}. ${b.confidence !== 'official' ? 'Данные из обзоров — сверьте с приложением банка.' : 'Условия с сайта банка, проверено ' + (d => d.getDate() + ' ' + MONG[d.getMonth()])(new Date(CBREF.checked)) + '.'}</div>`
+    + (tiers.length ? `<p class="lab" style="margin-top:8px">Ваш уровень в ${esc(v)}</p><div class="seg">${tiers.map(t => `<button type="button" onclick="cbTier(this, ${t.pct ?? t.pct_other})">${esc(t.tier)} · ${pctS(t.pct ?? t.pct_other)}</button>`).join('')}</div>` : '');
+}
+window.cbTier = (btn, p) => { const bg = btn.closest('form') || document; btn.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === btn)); const c = bg.querySelector('[name=c0]'), pi = bg.querySelector('[name=p0]'); c.value = 'Все покупки'; pi.value = String(p).replace('.', ','); };
 function cashback() {
   if (LOGIN) return loginCard();
   if (!S) return '';
@@ -533,8 +605,14 @@ function cashback() {
         <div class="row" style="align-items:center"><span class="note" style="margin:0">${rows.some(r => r.month) ? 'на ' + M + '; 1-го числа напомню обновить' : 'постоянные ставки'}</span><button class="mini ghosty" onclick="if(confirm('Убрать кешбэк ${q(b)}?'))say('удали кешбэк ${q(b)}')">Убрать</button></div></div>`;
     });
   }
-  h += `<button class="go" onclick="addCashback()">${cb.cards.length ? 'Добавить карту' : 'Вписать кешбэк карты'}</button>
-    <p class="note">Ставки и категории берутся из ваших слов — банки не дают их забрать автоматически. Сумма кешбэка примерная: точную считает банк.</p>`;
+  h += `<button class="go" onclick="addCashback()">${cb.cards.length ? 'Добавить карту' : 'Вписать кешбэк карты'}</button>`;
+  if (!CBREF) loadCbref();
+  else {
+    const d = new Date(CBREF.checked);
+    h += `<h2 class="sect">Кешбэк банков Казахстана</h2><p class="note" style="margin:-4px 0 0">Условия, которые банки публикуют сейчас. Проверено ${d.getDate()} ${MONG[d.getMonth()]} ${d.getFullYear()}. Проценты — максимальные: ваш зависит от уровня клиента и выбранных категорий.</p>`
+      + CBREF.banks.map(cbRefCard).join('');
+  }
+  h += `<p class="note">Свои ставки вы вписываете сами: банки не дают Qaz забирать их автоматически. Сумма кешбэка примерная — точную считает банк.</p>`;
   return h;
 }
 function famGoals() {
@@ -568,9 +646,27 @@ async function say(text, quiet) {
 const paid = n => say('оплатила ' + n);
 
 function loginCard() {
-  return `<div class="hero"><div class="hh"><div><div class="lbl">Вход</div><div style="font-size:19px;line-height:1.35">Ссылка устарела или открыта не на том телефоне</div></div><img src="/brand/qaz-remind.png" alt=""></div>
-    <div class="tip">Напишите Qaz в WhatsApp слово <b>«вход»</b> — придёт новая личная ссылка. Откройте её на этом телефоне.</div>
-    ${WA_NUMBER ? `<a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=вход">Написать в WhatsApp</a>` : ''}</div>`;
+  if (TOK) return `<div class="hero"><div class="hh"><div><div class="lbl">Вход</div><div style="font-size:19px;line-height:1.35">Ссылка для входа устарела</div></div><img src="/brand/qaz-remind.png" alt=""></div>
+    <div class="tip">Откройте приложение на телефоне, где уже ведёте бюджет: «Я» → «Вход с другого устройства» — получите новую ссылку.${WA_NUMBER ? ' Или напишите Qaz в WhatsApp слово «вход».' : ''}</div>
+    <button class="ghost" type="button" onclick="localStorage.removeItem('qaznaToken');TOK='';render()">Начать заново с новым аккаунтом</button></div>`;
+  const ref = localStorage.qaznaRef;
+  return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Добро пожаловать</div><div style="font-size:21px;line-height:1.3;font-family:Unbounded,sans-serif">Я Qaz — помогу вести бюджет</div></div><img src="/brand/qaz-joy.png" alt=""></div>
+    <div class="tip">Пишите траты как сообщение: «продукты 4500». Я посчитаю, сколько можно тратить в день до зарплаты, напомню о платежах и подскажу, какой картой платить.</div>
+    ${ref ? '<p class="note" style="color:#A6E9CF;margin:0">Вас пригласил друг: после трёх записей вам обоим — месяц Plus бесплатно.</p>' : ''}
+    <label for="sn" style="font-weight:700;font-size:14px">Как вас зовут?</label>
+    <input id="sn" required maxlength="40" autocomplete="given-name" placeholder="Имя" style="height:52px;border:0;border-radius:14px;padding:0 16px;font:600 17px Inter,sans-serif;color:var(--ink)">
+    <button class="go" id="sgo">Начать</button>
+    <p class="note" style="color:#C9D3E6;margin:0">Бесплатно. Ни банк, ни карты подключать не нужно. Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».</p></form>`;
+}
+async function signup(e) {
+  e.preventDefault(); const b = $('#sgo'); b.disabled = true; b.textContent = 'Секунду…';
+  try {
+    const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: $('#sn').value.trim(), ref: localStorage.qaznaRef || ''})});
+    const j = await r.json(); if (!j.token) throw new Error(j.text || 'Не получилось');
+    TOK = localStorage.qaznaToken = j.token; localStorage.removeItem('qaznaRef'); LOGIN = false; S = j.state;
+    chatLog = [{text: `Сәлем, ${S.name || 'друг'}! Я Qaz. Напишите первую трату, например «продукты 4500», или спросите «сколько можно тратить».`}];
+    go('chat');
+  } catch (err) { b.disabled = false; b.textContent = 'Начать'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
 }
 const ACTS = `<div class="acts"><button class="act" onclick="addExpense()"><i>−</i>Трата</button><button class="act inc" onclick="addIncome()"><i>+</i>Доход</button><button class="act bill" onclick="addBill()"><i>₸</i>Платёж</button><button class="act goal" onclick="addGoal()"><i>◎</i>Копилка</button><button class="act debt" onclick="addDebt()"><i>${IC.debt.replace('<svg ', '<svg width="20" height="20" ')}</i>Долг</button></div>`;
 const TILES = () => `<div class="tiles"><button class="tile t-fam" onclick="go('family')"><span class="ti">${IC.fam}</span>Семья<small>${S && S.family && S.family.people.length > 1 ? S.family.people.length + ' чел.' : 'общий бюджет'}</small></button>
@@ -579,32 +675,48 @@ const TILES = () => `<div class="tiles"><button class="tile t-fam" onclick="go('
   <button class="tile t-cb" onclick="go('cashback')"><span class="ti">${IC.cb}</span>Кешбэк<small>${S && S.cashback && S.cashback.cards.length ? 'какой картой платить' : 'вписать карты'}</small></button></div>`;
 const payRow = o => { const d = new Date(o.date); return `<div class="pay"><div class="date">${d.getDate()}<small>${MON[d.getMonth()]}</small></div><div class="n"><b>${esc(o.name)}</b><span>${esc(o.note)}</span></div><div class="s">${fmt(o.sum)}</div></div>`; };
 
+// примеры для нового клиента: видно, как будет выглядеть раздел; исчезают, как только добавлено своё
+const EXT = '<span class="ex-tag">пример</span>';
+const exStart = (label, fn) => `<button class="go ex-go" type="button" onclick="${fn}">${label}</button>`;
+const EX_PAY = [{name: 'Рассрочка iPhone', note: 'рассрочка · 5 из 12', sum: 41600, d: 5}, {name: 'Интернет и ТВ', note: 'платёж', sum: 7990, d: 10}, {name: 'Яндекс Плюс', note: 'подписка', sum: 1490, d: 14}];
+const exDate = d => { const t = new Date(); const x = new Date(t.getFullYear(), t.getMonth(), d); if (x < t) x.setMonth(x.getMonth() + 1); return x.toISOString(); };
 function home() {
   if (LOGIN) return loginCard();
   if (!S) return '<div class="card empty">Нет связи с сервером. Проверьте интернет.</div>';
   const b = S.budget;
+  let h;
   if (!b.has_income) {
-    return `<div class="hero"><div class="lbl">Начнём</div><div style="font-size:18px;line-height:1.4">Укажите зарплату и её день — и Qaz посчитает, сколько можно тратить каждый день.</div><button class="go" onclick="addIncome()">Указать зарплату</button></div>` + ACTS + TILES();
+    h = `<div class="hero"><div class="hh"><div><div class="lbl">Начнём</div><div style="font-size:18px;line-height:1.4">Укажите зарплату и её день — Qaz посчитает, сколько можно тратить каждый день.</div></div><img src="/brand/qaz.png" alt=""></div><button class="go" onclick="addIncome()">Указать зарплату</button></div>` + ACTS + TILES();
+  } else {
+    const days = b.days_left, run = b.runway, frac = run == null ? 1 : Math.min(1, run / days);
+    const tip = run == null ? 'Записывайте траты — посчитаю, на сколько дней хватит денег.'
+      : run >= days ? 'Если тратить как сейчас, денег хватит до зарплаты. Отлично!'
+      : `При текущих тратах денег хватит на ${run} дн. из ${days}. Загляните в категории ниже — где можно сократить.`;
+    const emo = run == null ? 'qaz' : run >= days ? 'qaz-praise' : 'qaz-concern';
+    h = `<div class="hero"><div class="hh"><div><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div></div><img src="/brand/${emo}.png" alt=""></div>
+      <div class="bar"><i class="${frac < 1 ? 'warn' : ''}" style="width:${Math.max(4, frac * 100)}%"></i></div>
+      <div class="row"><span>${run == null ? '—' : 'Хватит на ' + Math.min(run, 99) + ' дн.'}</span><span>До зарплаты ${days} дн.</span></div>
+      <div class="tip">${tip}</div></div>` + ACTS + TILES();
   }
-  const days = b.days_left, run = b.runway, frac = run == null ? 1 : Math.min(1, run / days);
-  const tip = run == null ? 'Записывайте траты — посчитаю, на сколько дней хватит денег.'
-    : run >= days ? 'Если тратить как сейчас, денег хватит до зарплаты. Отлично!'
-    : `При текущих тратах денег хватит на ${run} дн. из ${days}. Загляните в категории ниже — где можно сократить.`;
-  const emo = run == null ? 'qaz' : run >= days ? 'qaz-praise' : 'qaz-concern';
-  let h = `<div class="hero"><div class="hh"><div><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div></div><img src="/brand/${emo}.png" alt=""></div>
-    <div class="bar"><i class="${frac < 1 ? 'warn' : ''}" style="width:${Math.max(4, frac * 100)}%"></i></div>
-    <div class="row"><span>${run == null ? '—' : 'Хватит на ' + Math.min(run, 99) + ' дн.'}</span><span>До зарплаты ${days} дн.</span></div>
-    <div class="tip">${tip}</div></div>` + ACTS + TILES();
   h += debtsCard();
   h += `<div class="card">${sec('rcp', 'i-gold', 'Ближайшие платежи')}`;
-  if (!S.upcoming.length) h += '<div class="empty">До зарплаты платежей нет.</div>';
+  const anyBills = S.upcoming.length || (S.installments || []).length || (S.subs || []).length;
+  if (!anyBills) h += `<div class="ex">${EXT}${EX_PAY.map(o => payRow({...o, date: exDate(o.d)})).join('')}</div>` + exStart('Добавить свой платёж', 'addBill()');
+  else if (!S.upcoming.length) h += '<div class="empty">До зарплаты платежей нет.</div>';
   S.upcoming.slice(0, 4).forEach(o => { h += payRow(o); });
   h += '</div>';
   const cats = S.week.cats, max = cats.length ? cats[0][1] : 1;
   h += `<div class="card cat"><div class="sec"><span class="ico i-jade">${IC.sub.replace(/M20 11.*?20v-4h-4/, 'M4 20V10M10 20V4M16 20v-7M22 20H2')}</span><h2>Неделя по категориям</h2><span style="color:var(--muted);white-space:nowrap">${fmt(S.week.total)}</span></div>`;
-  if (!cats.length) h += '<div class="empty">Трат за неделю пока нет.</div>';
+  const hasTx = S.recent && S.recent.length;
+  if (!cats.length && !hasTx) h += `<div class="ex">${EXT}${[['Продукты', 18400], ['Кафе и доставка', 6200], ['Транспорт', 3100]].map(([n, v], i) => `<div><div class="row"><span>${n}</span><b>${fmt(v)}</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${v / 184}%;background:${CATC[i]}"></i></div></div>`).join('')}</div>` + exStart('Записать первую трату', 'addExpense()');
+  else if (!cats.length) h += '<div class="empty">Трат за неделю пока нет.</div>';
   cats.slice(0, 6).forEach(([n, v], i) => { h += `<div><div class="row"><span>${esc(n)}</span><b>${fmt(v)}</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${v / max * 100}%;background:${CATC[i % CATC.length]}"></i></div></div>`; });
   h += '</div>';
+  if (!hasTx) {
+    const r = (c, m, a, n) => `<div class="row" style="font-size:14px"><span>${c}<span style="color:var(--muted)"> · ${m}</span></span><b>−${fmt(a)}</b></div>`;
+    h += `<div class="card">${sec('rcp', 'i-navy', 'Последние записи')}<div class="ex">${EXT}${r('Продукты', 'Magnum · сегодня', 4500)}${r('Такси', 'Яндекс Go · вчера', 1500)}${r('Кафе', 'кофе · вчера', 900)}</div>
+      <p class="note" style="margin:0">Пишите Qaz как в чате: «продукты 4500», «такси 1500». Или пришлите фото чека.</p>${exStart('Записать свою трату', "go('chat')")}</div>`;
+  }
   if (S.recent && S.recent.length) {
     h += `<div class="card">${sec('rcp', 'i-navy', 'Последние записи')}`;
     S.recent.filter(t => t.kind === 'exp').slice(0, 5).forEach(t => { const d = new Date(t.ts); h += `<div class="row" style="font-size:14px"><span>${esc(t.category)}<span style="color:var(--muted)"> · ${d.getDate()} ${MON[d.getMonth()]}${/Apple Pay/.test(t.note || '') ? ' · Apple Pay' : /\(чек\)/.test(t.note || '') ? ' · чек' : ''}${t.member ? ' · ' + esc(t.member) : ''}</span></span><b>−${fmt(t.amount)}</b></div>`; });
@@ -621,7 +733,8 @@ function inst() {
   h += `<button class="go" onclick="addBill()">Добавить платёж или рассрочку</button>`;
   if (S.upcoming.length) { const o = S.upcoming[0], d = new Date(o.date); h += `<div class="card pose-card"><img src="/brand/qaz-remind.png" alt=""><div>Не забудьте: <b>${esc(o.name)}</b> — <span style="white-space:nowrap">${fmt(o.sum)}</span>, <span style="white-space:nowrap">${d.getDate()} ${MON[d.getMonth()]}</span>. Qaz напомнит за 2 дня и в сам день.</div></div>`; }
   h += subsCard() + debtsCard(1);
-  if (!items.length) h += '<div class="card empty">Рассрочек пока нет.</div>';
+  if (!items.length) h += `<div class="card">${sec('rcp', 'i-gold', 'Рассрочки')}<div class="ex">${EXT}<div class="row" style="font-size:15px;align-items:center"><b>iPhone 16 · Kaspi</b><b>${fmt(41600)}</b></div><div class="bar"><i style="width:42%"></i></div><div class="row" style="color:var(--muted)"><span>оплачено 5 из 12 · 5 числа</span></div></div>
+    <p class="note" style="margin:0">Впишите рассрочки 0-0-12 и кредиты — Qaz напомнит о платеже и покажет, когда освободятся деньги.</p>${exStart('Добавить свою рассрочку', 'addBill()')}</div>`;
   items.forEach(i => { h += `<div class="card"><div class="row" style="font-size:15px;align-items:center"><b>${esc(i.name)}</b><b>${fmt(i.monthly)}</b></div><div class="bar"><i style="width:${i.paid / i.total * 100}%"></i></div><div class="row" style="color:var(--muted);align-items:center"><span>оплачено ${i.paid} из ${i.total} · ${i.day} числа</span><button class="mini" onclick="paid('${esc(i.name).replace(/'/g, '')}')">Оплачено</button></div></div>`; });
   const soon = items.slice().sort((a, b) => (a.total - a.paid) - (b.total - b.paid))[0];
   if (soon) h += `<div class="card" style="background:var(--jade-soft);box-shadow:none"><div>Ближе всего к финишу — <b>${esc(soon.name)}</b>: осталось платежей: ${soon.total - soon.paid}. После этого освободится ${fmt(soon.monthly)} в месяц — направим в копилку?</div></div>`;
@@ -635,7 +748,12 @@ function inst() {
 function goals() {
   if (LOGIN) return loginCard();
   if (!S) return '';
-  if (!S.goals.length) return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Копилок пока нет. На что хотите накопить?</div></div><button class="go" onclick="addGoal()">Создать копилку</button>`;
+  if (!S.goals.length) {
+    const jar = (n, sv, tg, c, dl) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${c}"></i></div><div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
+    return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Так будут выглядеть ваши копилки. Начните свою — на что хотите накопить?</div></div>
+      <div class="ex" style="padding:10px">${EXT}<div class="jars">${jar('iPhone 16', 210000, 600000, CATC[0], 'к маю')}${jar('Отпуск', 90000, 400000, CATC[1], 'к июлю')}</div></div>
+      ${exStart('Начать свою копилку', 'addGoal()')}<p class="note" style="text-align:center">Примеры исчезнут, когда создадите первую копилку.</p>`;
+  }
   let h = '<div class="jars">';
   S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
   const done = S.goals.some(g => g.saved >= g.target);
@@ -660,8 +778,9 @@ function me() {
   const sk = SKIN.map((c, i) => `<button type="button" aria-label="${SKIN_N[i]}" title="${SKIN_N[i]}" aria-pressed="${(AV.skin || 0) === i}" style="background:${c}" onclick="setAv('skin',${i})"></button>`).join('');
   const sw = AVBG.map((c, i) => `<button type="button" aria-label="Фон ${i + 1}" aria-pressed="${AV.bg === i}" style="background:${c}" onclick="setAv('bg',${i})"></button>`).join('');
   const wa = S && S.whatsapp
-    ? `<span class="badge">● WhatsApp подключён</span><p class="note">Траты из WhatsApp и из приложения — в одном месте. Номер телефона в приложении не показываем.</p>`
-    : `<span class="badge off">WhatsApp не подключён</span><p class="note">Напишите Qaz в WhatsApp слово <b>«вход»</b> — придёт личная ссылка. Откройте её на этом телефоне: приложение покажет всё, что вы записали в чате.</p>${WA_NUMBER ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=вход">Открыть WhatsApp</a>` : ''}`;
+    ? `<span class="badge">● WhatsApp подключён</span><p class="note" style="margin:0">Траты из WhatsApp и из приложения — в одном месте.</p>`
+    : WA_NUMBER ? `<span class="badge off">Чат в WhatsApp не подключён</span><a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('привязать ' + (S && S.invite ? S.invite.code : ''))}">Написать Qaz в WhatsApp</a>`
+    : `<span class="badge off">Скоро</span><p class="note" style="margin:0">Qaz готовится к запуску в WhatsApp. Сохраните номер: когда чат заработает, он узнает вас, и записи будут общими.</p>`;
   const ap = payUrl
     ? `<div class="link">${esc(payUrl)}</div><div class="two"><button class="go" type="button" onclick="copyPay()">Скопировать</button><button class="ghost" style="height:52px" type="button" onclick="getPayKey()">Новая ссылка</button></div>
        ${apCopied ? '<p class="note" style="color:#0B7A57">Ссылка уже скопирована.</p>' : ''}
@@ -669,17 +788,66 @@ function me() {
        <ol class="steps" ${SHORTCUT_URL ? 'hidden' : ''}><li>Откройте приложение «Команды» → «Автоматизация» → «+» → <b>«Транзакция»</b>.</li><li>Выберите карты из Wallet, отметьте «Запускать сразу» → «Далее» → «Новая пустая автоматизация».</li><li>Добавьте действие <b>«Получить содержимое URL»</b>, вставьте ссылку выше. Метод — <b>POST</b>, тело запроса — <b>JSON</b>.</li><li>Добавьте два поля: <b>amount</b> — переменная «Сумма», <b>merchant</b> — переменная «Продавец». Нажмите «Готово».</li><li>Оплатите что-нибудь телефоном или часами — трата появится здесь через пару секунд.</li></ol>
        <p class="note">Ссылка личная: кто её знает, может добавлять вам траты. Если она попала к другому человеку — нажмите «Новая ссылка», старая перестанет работать.</p>`
     : `<button class="go" type="button" onclick="connectAP()">Подключить Apple Pay</button><p class="note">Работает на iPhone: ссылка скопируется, ${SHORTCUT_URL ? 'откроется готовая команда «Qaz — оплата» — вставьте ссылку и нажмите «Добавить». Затем один раз включите автоматизацию: «Команды» → «Автоматизация» → «Транзакция» → «Запускать сразу» → команда «Qaz — оплата».' : 'дальше покажем короткую инструкцию.'}</p>`;
-  return `<div class="card" style="align-items:center;padding:22px;gap:12px">${avatar(156)}<h2 style="font-size:19px">${S && S.name ? esc(S.name) : 'Ваш профиль'}</h2></div>
+  const I = S && S.invite || {}, P = S && S.prefs || {}, st = S && S.streak || 0;
+  const SITE_URL = location.origin;
+  const invUrl = I.code ? `${SITE_URL}/?r=${I.code}` : '';
+  const invText = `Веду бюджет с Qaz — пишешь траты как сообщение, а он считает, сколько можно тратить до зарплаты. По моей ссылке тебе месяц Plus бесплатно: ${invUrl}`;
+  const plusTill = I.plus_until && new Date(I.plus_until) >= new Date(new Date().toDateString()) ? new Date(I.plus_until) : null;
+  const since = S && S.since ? new Date(S.since) : null;
+  const days = since ? Math.max(1, Math.round((Date.now() - since) / 864e5) + 1) : 0;
+  const got = (S && S.badges || []).filter(b => b.got).length;
+  const BI = {first: '✎', streak7: '7', streak30: '30', rec50: '50', goal: '◎', goaldone: '★', family: '♥', friend: '+', applepay: '', cashback: '%'};
+  const badges = (S && S.badges || []).map(b => `<div class="${b.got ? 'got' : ''}" title="${esc(b.how)}"><i aria-hidden="true">${BI[b.key] || '•'}</i>${esc(b.name)}${b.got ? '' : `<br><small style="font-weight:400">${esc(b.how)}</small>`}</div>`).join('');
+  const tg = (k, t, sub) => `<label class="sw-row"><div><b>${t}</b><span>${sub}</span></div><input type="checkbox" class="tg" ${P[k] ? 'checked' : ''} onchange="setPref('${k}',this.checked)" aria-label="${t}"></label>`;
+  const notifBtn = 'Notification' in window && Notification.permission === 'default' ? `<button class="ghost" type="button" onclick="askNotif()">Показывать уведомления на этом телефоне</button>` : '';
+  return `<div class="card" style="align-items:center;padding:22px;gap:12px">${avatar(156)}<h2 style="font-size:19px">${S && S.name ? esc(S.name) : 'Ваш профиль'}</h2>
+      ${plusTill ? `<span class="plus">Plus до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}</span>` : ''}
+      <div class="stat3"><div><b>${st}</b><span>${plw(st, 'день', 'дня', 'дней')} подряд</span></div><div><b>${days}</b><span>${plw(days, 'день', 'дня', 'дней')} с Qaz</span></div><div><b>${got}</b><span>${plw(got, 'награда', 'награды', 'наград')}</span></div></div>
+      <p class="note" style="margin:0;text-align:center">${st ? 'Запишите что-нибудь сегодня, чтобы не прервать серию.' : 'Запишите трату сегодня — начнётся серия дней.'}</p></div>
+    ${I.code ? `<div class="inv"><img src="/brand/qaz-praise.png" alt=""><h2 style="max-width:68%">Месяц Plus вам и другу</h2>
+      <p>Друг открывает вашу ссылку и делает ${I.need || 3} записи. Тогда вам и ему — месяц Plus бесплатно. Друзей можно звать сколько угодно.</p>
+      <div class="link">${esc(invUrl)}</div>
+      <div class="share3"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(invText)}" target="_blank" rel="noopener">WhatsApp</a><button class="cp" type="button" onclick="copyText(${esc(JSON.stringify(invUrl))}, 'Ссылка скопирована')">Копировать</button><button class="sh" type="button" onclick="shareInv()">Поделиться</button></div>
+      <p>Приглашено: <b style="color:#fff">${I.invited || 0}</b> · Уже ведут бюджет: <b style="color:#fff">${I.joined || 0}</b></p></div>` : ''}
+    ${badges ? `<div class="card"><h2>Награды</h2><div class="bdg">${badges}</div></div>` : ''}
+    <div class="card"><h2>Рассылки от Qaz</h2><p class="note" style="margin:0">Что присылать вам. Сообщения появляются в чате с Qaz${S && S.whatsapp ? ' и в WhatsApp' : ''}.</p>
+      ${tg('bills', 'Платежи и рассрочки', 'за 2 дня и в день оплаты')}${tg('weekly', 'Отчёт за неделю', 'по воскресеньям вечером')}${tg('daily', 'Итог дня', 'в 21:00 — сколько потратили')}${tg('cashback', 'Кешбэк', 'в начале месяца — обновить категории')}${tg('tips', 'Совет недели', 'по средам, коротко')}
+      ${notifBtn}</div>
     <form class="card" onsubmit="saveName(event)"><h2>Как вас зовут</h2><div style="display:flex;gap:8px"><label for="nm" style="position:absolute;left:-9999px">Имя</label><input id="nm" style="flex:1;min-width:0;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 14px;font:600 16px Inter,sans-serif;color:var(--ink)" maxlength="40" autocomplete="given-name" placeholder="Имя" value="${esc(S && S.name || '')}"><button class="ghost" style="height:48px;flex:none">Сохранить</button></div><p class="note">Так Qaz будет обращаться к вам в приложении и в чате.</p></form>
-    <div class="card"><h2>Герой</h2><div class="gal">${gal}</div></div>
-    <div class="card"><h2>Тон кожи</h2><div class="sw">${sk}</div></div>
-    <div class="card"><h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}</div>
-    <div class="card"><h2>Аксессуар</h2>${seg(ACC, 'acc')}</div>
-    <div class="card"><h2>Цвет фона</h2><div class="sw">${sw}</div></div>
+    <details class="card"><summary style="cursor:pointer;font:700 16px Unbounded,sans-serif;color:var(--ink)">Внешность героя</summary>
+      <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><h2>Тон кожи</h2><div class="sw">${sk}</div>
+      <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
     <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
     <button class="card fam-link" onclick="go('cashback')">${sec('cb', 'i-gold', 'Кешбэк', '<span class="note" style="margin:0">' + (S && S.cashback && S.cashback.cards.length ? 'карт: ' + new Set(S.cashback.cards.map(c => c.bank)).size : 'вписать') + ' ›</span>')}</button>
-    <div class="card"><h2>WhatsApp</h2>${wa}</div>
-    <div class="card" id="ap"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>`;
+    <form class="card" onsubmit="savePhone(event)"><h2>WhatsApp</h2>${wa}
+      <label for="ph" style="font-weight:700;font-size:14px">Ваш номер WhatsApp</label>
+      <div style="display:flex;gap:8px"><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="${S && S.phone ? esc(S.phone) : '+7 7__ ___ __ __'}" style="flex:1;min-width:0;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 14px;font:600 16px Inter,sans-serif;color:var(--ink)"><button class="ghost" style="height:48px;flex:none">${S && S.phone ? 'Изменить' : 'Сохранить'}</button></div>
+      <p class="note" style="margin:0">${S && S.phone ? `Сохранён номер ${esc(S.phone)}. ` : ''}Номер нужен, чтобы Qaz присылал напоминания и отчёты в WhatsApp и узнавал вас там. Никому не показываем и не передаём.</p>
+      ${S && S.phone ? `<label class="sw-row"><div><b>Присылать в WhatsApp</b><span>иначе — только в приложении</span></div><input type="checkbox" class="tg" ${P.channel === 'whatsapp' ? 'checked' : ''} onchange="setPref('channel',this.checked?'whatsapp':'app')" aria-label="Присылать в WhatsApp"></label><button class="ghost" type="button" onclick="savePhone(null)">Удалить номер</button>` : ''}</form>
+    <div class="card" id="ap"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>
+    <div class="card"><h2>Вход с другого устройства</h2><p class="note" style="margin:0">Откройте эту ссылку на другом телефоне или компьютере — там будут те же записи. Ссылка личная, не пересылайте её другим.</p>
+      ${loginUrl ? `<div class="link">${esc(loginUrl)}</div><button class="go" type="button" onclick="copyText(loginUrl, 'Ссылка для входа скопирована')">Скопировать</button>` : `<button class="ghost" type="button" onclick="getLoginLink()">Получить ссылку для входа</button>`}</div>`;
+}
+let loginUrl = '';
+function plw(n, a, b, c) { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; }
+async function getLoginLink() { try { loginUrl = (await api('/api/loginlink', {})).url; render(); } catch (e) { toast('Нет связи. Попробуйте ещё раз.'); } }
+async function copyText(t, ok) { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { prompt('Скопируйте:', t); } }
+async function shareInv() {
+  const I = S.invite, url = `${location.origin}/?r=${I.code}`;
+  if (navigator.share) { try { await navigator.share({title: 'Qaz — бюджет в чате', text: 'Веду бюджет с Qaz. По моей ссылке тебе месяц Plus бесплатно:', url}); } catch (e) {} }
+  else copyText(url, 'Ссылка скопирована');
+}
+async function setPref(k, v) { try { S = await api('/api/prefs', {[k]: v}); render(); toast(v === false ? 'Выключено' : 'Включено'); } catch (e) { toast('Нет связи — настройка не сохранилась'); render(); } }
+async function askNotif() { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Готово: уведомления будут приходить, пока приложение открыто' : 'Уведомления выключены в настройках браузера'); render(); } catch (e) {} }
+async function savePhone(e) {
+  if (e) e.preventDefault();
+  const v = e ? $('#ph').value.trim() : '';
+  if (e && !v) return toast('Впишите номер');
+  try {
+    const r = await api('/api/phone', {phone: v});
+    if (r.error) return toast(r.text || 'Проверьте номер');
+    S = r; render(); toast(v ? 'Номер сохранён' : 'Номер удалён');
+  } catch (err) { toast('Нет связи. Попробуйте ещё раз.'); }
 }
 
 function chat(prefill) {
@@ -710,7 +878,7 @@ async function voice() {
 }
 
 const TABS = ['home', 'chat', 'inst', 'goals', 'me', 'family', 'cashback'];
-const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки, подписки и долги'], family: ['Семья', 'Общий бюджет, копилки и траты на каждого'], cashback: ['Кешбэк', 'Какой картой выгоднее платить'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Имя, аватар и подключения']};
+const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки, подписки и долги'], family: ['Семья', 'Общий бюджет, копилки и траты на каждого'], cashback: ['Кешбэк', 'Какой картой выгоднее платить'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Награды, друзья и настройки']};
 function head() {
   if (tab === 'home') return `${avatar(48)}<div><h1>${S && S.name ? 'Привет, ' + esc(S.name) + '!' : 'Привет!'}</h1><p>Qaz следит за вашим бюджетом</p></div>`;
   const [t, sub] = TITLE[tab];
@@ -723,7 +891,8 @@ function render(prefill) {
   const m = $('#main'), keep = m.scrollTop;
   m.innerHTML = (tab === 'chat' ? '' : off) + v;
   if (tab === 'chat' && off) m.querySelector('#log')?.insertAdjacentHTML('afterbegin', off);
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
+  if (tab === 'chat') unread = 0;
+  document.querySelectorAll('nav.tabs button').forEach(b => { b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'); b.classList.toggle('dot', b.dataset.t === 'chat' && unread > 0); });
   const pi = TABS.indexOf(tab), pill = $('nav.tabs .pill'); pill.style.opacity = pi < 5 ? 1 : 0; if (pi < 5) pill.style.transform = `translateX(${pi * 100}%)`;
   m.scrollTop = tab === 'chat' ? m.scrollHeight : keep;
 }
@@ -747,7 +916,7 @@ if (TABS.includes(want)) tab = want;
 addEventListener('hashchange', () => { const w = location.hash.slice(1); if (TABS.includes(w)) go(w); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
-load().then(() => { flush(); if (!chatLog.length) chatLog.push({text: `Сәлем${S && S.name ? ', ' + S.name : ''}! Я Qaz. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».`}); });
+load().then(() => { flush(); poll(); if (!chatLog.length && S && S.history && S.history.length) chatLog = S.history.map(m => ({me: m.me, text: m.text})); if (!chatLog.length && !LOGIN) chatLog.push({text: `Сәлем${S && S.name ? ', ' + S.name : ''}! Я Qaz. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».`}); });
 if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>

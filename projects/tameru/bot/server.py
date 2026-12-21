@@ -39,7 +39,8 @@ SITE = os.path.join(HERE, "..", "site")
 BRAND = os.path.join(HERE, "..", "brand")
 A = Assistant()
 LOCK = threading.Lock()
-INBOX = {}  # напоминания для пользователей симулятора
+PROD = os.environ.get("QAZNA_PROD") == "1"  # рабочий сайт: только вход по личному ключу, без открытых демо-аккаунтов
+SIGNUPS = {}  # ip → [время регистраций] — защита от массовой регистрации ботами
 
 
 def public(replies):
@@ -103,7 +104,8 @@ def reminder_loop():
                     if to.isdigit() and whatsapp.enabled():
                         whatsapp.deliver(to, rs)
                     else:
-                        INBOX.setdefault(to, []).extend(public(rs))
+                        with LOCK:
+                            A.push_inbox(to, public(rs))
         except Exception as e:  # напоминания не должны ронять сервер
             print("reminders:", e)
         time.sleep(60)
@@ -141,6 +143,8 @@ class H(BaseHTTPRequestHandler):
         if tok:
             uid = A.s.token_user(tok, "app")
             return uid  # None → неверная или старая ссылка
+        if PROD:
+            return None
         uid = str((data or {}).get("user") or qs.get("user") or "demo")[:64]
         if uid.isdigit() or not re.fullmatch(r"[\w-]+", uid):
             return None
@@ -166,8 +170,13 @@ class H(BaseHTTPRequestHandler):
             uid = self.who(qs)
             if not uid:
                 return self.denied()
-            return self._send(200, INBOX.pop(uid, []))
-        if p == "/chat":
+            with LOCK:
+                return self._send(200, A.take_inbox(uid))
+        if p == "/api/cbref":  # справочник кешбэка банков РК (собран по сайтам банков, с датой и источником)
+            return self._file(os.path.join(HERE, "cashback_kz.json"))
+        if p == "/api/health":
+            return self._send(200, {"ok": True})
+        if p == "/chat" and not PROD:
             return self._file(os.path.join(HERE, "sim.html"))
         if p.startswith("/img/"):
             return self._file(os.path.join(render.OUT, os.path.basename(p)))
@@ -215,7 +224,17 @@ class H(BaseHTTPRequestHandler):
             data = json.loads(raw or b"{}") if u.path not in ("/api/voice", "/api/upload") else {}
         except ValueError:
             return self._send(400, {"error": "json"})
-        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload"):
+        if u.path == "/api/signup":
+            ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            now_t = time.time()
+            recent = [t for t in SIGNUPS.get(ip, []) if now_t - t < 3600]
+            if len(recent) >= 10:
+                return self._send(429, {"error": "slow", "text": "Слишком много регистраций с этого адреса. Попробуйте через час."})
+            SIGNUPS[ip] = recent + [now_t]
+            with LOCK:
+                uid, tok = A.signup(data.get("name"), data.get("ref"))
+                return self._send(200, {"token": tok, "state": A.state(uid)})
+        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink"):
             uid = self.who(qs, data)
             if not uid:
                 return self.denied()
@@ -227,6 +246,25 @@ class H(BaseHTTPRequestHandler):
                 if "avatar" in data:
                     A.s.set_user(uid, profile=json.dumps(clean_profile(data["avatar"])))
                 return self._send(200, A.state(uid))
+        if u.path == "/api/prefs":
+            with LOCK:
+                A.set_prefs(uid, data)
+                return self._send(200, A.state(uid))
+        if u.path == "/api/phone":
+            ph = None
+            if data.get("phone"):
+                from social import clean_phone
+                ph = clean_phone(data["phone"])
+                if not ph:
+                    return self._send(400, {"error": "phone", "text": "Номер в формате +7 7XX XXX XX XX."})
+            with LOCK:
+                A.s.set_user(uid, phone=ph)
+                return self._send(200, A.state(uid))
+        if u.path == "/api/loginlink":  # ссылка для входа с другого устройства; старые ссылки продолжают работать
+            from assistant import PUBLIC_URL
+            with LOCK:
+                tok = A.s.new_token(uid, "app")
+            return self._send(200, {"url": f"{PUBLIC_URL}/app/?t={tok}"})
         if u.path == "/api/paykey":
             with LOCK:
                 key = A.s.new_token(uid, "pay")
@@ -264,7 +302,10 @@ class H(BaseHTTPRequestHandler):
                 rs = A.handle(uid, text, when) if when else A.handle(uid, text)
             return self._send(200, {"replies": public(rs)})
         if u.path == "/api/voice":
-            import voice
+            try:
+                import voice, faster_whisper  # noqa: F401 — на рабочем сервере распознавание голоса может быть выключено
+            except ImportError:
+                return self._send(200, {"heard": "", "replies": [{"text": "Голосовые сообщения в приложении скоро заработают. Пока напишите текстом: «продукты 4500»."}]})
             with tempfile.NamedTemporaryFile(suffix=".audio", delete=False) as f:
                 f.write(raw)
             try:

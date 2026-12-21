@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 import nlu
 import render
 from more import MoreMixin
+from social import SocialMixin
 from store import Store
 
 # Адрес, по которому клиент открывает приложение (в проде — домен; локально — dev-сервер).
@@ -64,7 +65,7 @@ HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін
            "Қателессеңіз — «қате» деп жазыңыз.")
 
 
-class Assistant(MoreMixin):
+class Assistant(SocialMixin, MoreMixin):
     fmt = staticmethod(fmt)
 
     def __init__(self, store=None, out_dir=None):
@@ -162,6 +163,12 @@ class Assistant(MoreMixin):
         if lang and lang != u.get("lang"):
             self.s.set_user(uid, lang=lang)
         self.set_lang(lang or u.get("lang"))
+        m = re.fullmatch(r"\s*(?:привязать|байланыстыру)\s+([0-9a-fA-F]{6})\s*", text)
+        if m and uid.isdigit():  # номер WhatsApp ↔ аккаунт на сайте (код из профиля)
+            out = self.link_wa(uid, m.group(1))
+            for r in out:
+                self.s.log(uid, "out", r["text"])
+            return out
         it = nlu.intent(text)
         self.sender = uid
         hid = u.get("household") or uid  # общий бюджет семьи
@@ -464,9 +471,12 @@ class Assistant(MoreMixin):
         if self.s.user(uid).get("household"):  # напоминания семьи идут от хозяйства всем её номерам
             return []
         self.set_lang(self.s.user(uid).get("lang"))
+        pr = self.prefs(uid)
         out += self.debt_reminders(uid, today)
-        out += self.cb_reminders(uid, today)
-        for o in self.obligations(uid, today, today + timedelta(days=3)):
+        if pr["cashback"]:
+            out += self.cb_reminders(uid, today)
+        out += self.social_reminders(uid, now)
+        for o in ([] if not pr["bills"] else  self.obligations(uid, today, today + timedelta(days=3))):
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
                 when = (self.L("Сегодня", "Бүгін") if delta == 0 else self.L("Через 2 дня", "2 күннен кейін"))
@@ -476,7 +486,7 @@ class Assistant(MoreMixin):
                                               f"Когда оплатите, напишите «оплатила {o['name'].lower()}».",
                                               f"{when} *{o['name']}* төлемі — {fmt(o['sum'])} ({note}). "
                                               f"Төлегеннен кейін «{o['name'].lower()} төледім» деп жазыңыз.")})
-        if now.weekday() == 6 and now.hour >= 19 and self.s.once(uid, f"weekly:{today}"):
+        if pr["weekly"] and now.weekday() == 6 and now.hour >= 19 and self.s.once(uid, f"weekly:{today}"):
             w = self.week(uid, now)
             if w["total"]:
                 out.append({"image": render.week_card(self.out, w, now), "caption": self.L("Воскресный отчёт за неделю.", "Жексенбілік апталық есеп.")})
@@ -512,4 +522,5 @@ class Assistant(MoreMixin):
             "goals": self.goals_full(uid, me),
             "cashback": self.cb_state(uid, now),
             "recent": self.s.q("select * from tx where user=? order by id desc limit 20", uid),
+            **self.social_state(me["id"], hid),
         }

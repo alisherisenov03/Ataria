@@ -17,17 +17,21 @@ create table if not exists log(id integer primary key, user text, ts text, dir t
 create table if not exists tokens(token text primary key, user text, kind text, created text);
 create table if not exists members(id integer primary key, user text, name text, relation text, income integer, payday integer);
 create table if not exists cashback(id integer primary key, user text, bank text, category text, pct real, month text);
+create table if not exists referrals(user text, friend text primary key, created text, rewarded integer default 0);
+create table if not exists inbox(id integer primary key, user text, ts text, kind text, payload text, read integer default 0);
 create table if not exists debts(id integer primary key, user text, person text, dir text, amount integer, left_ integer, due text, created text, closed integer default 0);
 """
 
 # миграции: (таблица, колонка)
 MIGRATIONS = [("users", "lang text"), ("users", "profile text"), ("users", "household text"),
               ("tx", "member text"), ("bills", "kind text default 'bill'"),
-              ("goals", "family integer default 0"), ("tx", "card text")]
+              ("goals", "family integer default 0"), ("tx", "card text"),
+              ("users", "ref_code text"), ("users", "prefs text"), ("users", "phone text"), ("users", "plus_until text")]
 
 
 class Store:
     def __init__(self, path=DB):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
