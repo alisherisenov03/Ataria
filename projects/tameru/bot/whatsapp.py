@@ -107,7 +107,11 @@ def process(payload, assistant, lock):
                 if m.get("type") == "text":
                     text = m["text"]["body"]
                 elif m.get("type") == "audio":
-                    import voice
+                    try:
+                        import voice, faster_whisper  # noqa: F401
+                    except ImportError:  # распознавание голоса пока выключено
+                        deliver(frm, [{"text": "Голосовые я пока не слушаю — напишите, пожалуйста, текстом: «продукты 4500»."}])
+                        continue
                     path = download_media(m["audio"]["id"])
                     try:
                         heard = text = voice.transcribe(path)
