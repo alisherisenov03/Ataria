@@ -16,6 +16,8 @@
 import hashlib
 import hmac
 import json
+import re
+import time
 import os
 import tempfile
 import urllib.error
@@ -131,6 +133,24 @@ def deliver(to, replies):
             print("wa send:", e)
 
 
+LAST_IN = {}  # номер -> время последнего входящего: окно 24 часа, в которое WhatsApp пропускает обычный текст
+OWNER_TEMPLATE = os.environ.get("QAZNA_OWNER_TEMPLATE", "")  # одобренный Meta шаблон для уведомлений владельцу
+
+
+def alert(to, text):
+    """Сообщение владельцу. Писал боту за последние 23 часа — обычный текст; иначе — шаблон
+    (без шаблона WhatsApp такое сообщение не доставит, заявка всё равно ждёт в /admin)."""
+    import time
+    if time.time() - LAST_IN.get(to, 0) < 23 * 3600 or not OWNER_TEMPLATE:
+        return deliver(to, [{"text": text}])
+    short = re.sub(r"\s+", " ", text.replace("Qazna: ", "")).split(" Проверьте")[0].split(" Если перевода")[0][:300]
+    try:
+        send(to, {"type": "template", "template": {"name": OWNER_TEMPLATE, "language": {"code": "ru"},
+                  "components": [{"type": "body", "parameters": [{"type": "text", "text": short}]}]}})
+    except Exception as e:
+        print("wa template:", e)
+
+
 def download_media(media_id):
     meta = json.loads(_req(f"{GRAPH}/{media_id}"))
     data = _req(meta["url"])
@@ -148,6 +168,7 @@ def process(payload, assistant, lock):
             names = {c["wa_id"]: c.get("profile", {}).get("name") for c in v.get("contacts", [])}
             for m in v.get("messages", []):
                 frm = m.get("from")
+                LAST_IN[frm] = time.time()
                 text = None
                 heard = None
                 if m.get("type") == "text":

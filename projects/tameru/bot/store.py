@@ -29,7 +29,7 @@ create table if not exists debts(id integer primary key, user text, person text,
 MIGRATIONS = [("users", "lang text"), ("users", "profile text"), ("users", "household text"),
               ("tx", "member text"), ("bills", "kind text default 'bill'"),
               ("goals", "family integer default 0"), ("tx", "card text"),
-              ("users", "ref_code text"), ("users", "prefs text"), ("users", "phone text"), ("users", "plus_until text"), ("users", "plan text"), ("users", "paid_count integer default 0")]
+              ("users", "ref_code text"), ("users", "prefs text"), ("users", "phone text"), ("users", "plus_until text"), ("users", "plan text"), ("users", "paid_count integer default 0"), ("payreq", "receipt text"), ("payreq", "note text")]
 
 
 class Store:

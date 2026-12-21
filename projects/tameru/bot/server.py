@@ -339,10 +339,15 @@ class H(BaseHTTPRequestHandler):
                          "Переходы по меткам:"] + [f"• {r['kind']}: {r['source']} / {r['medium'] or '—'}{' / ' + r['campaign'] if r['campaign'] else ''} — {r['n']}" for r in rows]
                 return self._send(200, {"text": "\n".join(lines if rows else lines[:2] + ["Переходов по меткам пока нет."])})
             if act == "pending":  # клиенты написали «оплатил», ждут подтверждения
-                rows = A.s.q("select p.user, p.plan, p.ts, u.name, u.ref_code code from payreq p left join users u on u.id=p.user "
-                             "where p.status='wait' order by p.ts desc limit 50")
+                rows = A.s.q("select p.user, p.plan, p.ts, p.status, p.receipt, p.note, u.name, u.ref_code code from payreq p "
+                             "left join users u on u.id=p.user where p.status='wait' or (p.status='auto' and p.ts >= date('now','-7 day')) "
+                             "order by p.status='auto', p.ts desc limit 50")
                 return self._send(200, {"pending": [dict(r) for r in rows],
                                         "text": "" if rows else "Новых заявок об оплате нет."})
+            if act == "revoke":  # авто-чек оказался без перевода
+                with LOCK:
+                    A.revoke_plus(who)
+                return self._send(200, {"text": f"Plus у {who} отменён."})
             if act == "reject":
                 with LOCK:
                     A.s.x("update payreq set status='no' where status='wait' and user=?", who)

@@ -56,6 +56,7 @@ PLUS_PRICE = 1999
 PLANS = {"plus": (1999, 1, "Plus"), "fam2": (3990, 2, "Семья до 2 человек"), "fam5": (5990, 5, "Семья до 5 человек")}
 KASPI_PAY_URL = "https://pay.kaspi.kz/pay/7qfmunyh"
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://qazna-kz.vercel.app").rstrip("/")
+PAY_NAME = re.compile(os.environ.get("QAZNA_PAY_NAME", r"ataria|алишер|ecomkz|исенов"), re.I)  # получатель в чеке Kaspi
 OWNER_WA = re.sub(r"\D", "", os.environ.get("QAZNA_OWNER_WA", ""))  # номер владельца: сюда — «клиент оплатил»
 
 
@@ -66,7 +67,7 @@ def notify_owner(text):
         return
     import whatsapp
     if whatsapp.enabled():
-        threading.Thread(target=whatsapp.deliver, args=(OWNER_WA, [{"text": text}]), daemon=True).start()
+        threading.Thread(target=whatsapp.alert, args=(OWNER_WA, text), daemon=True).start()
 
 class SocialMixin:
     # ------------------------------------------------------------------ регистрация
@@ -121,10 +122,10 @@ class SocialMixin:
         return {"text": self.L(f"Это функция Qazna Plus, а пробные 3 дня закончились.\n"
                                f"• Plus — {f(PLANS['plus'][0])} ₸ в месяц\n• Семья до 2 человек — {f(PLANS['fam2'][0])} ₸\n• Семья до 5 человек — {f(PLANS['fam5'][0])} ₸\n"
                                f"В Plus: сколько можно тратить в день, рассрочки и напоминания, все копилки и общий бюджет.\n"
-                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nПосле оплаты напишите сюда «оплатил Plus» (или «оплатил семья», «оплатил семья до 5») — проверим перевод и включим.",
+                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nПосле оплаты пришлите сюда чек из Kaspi (скриншот или PDF) — Plus включится сразу. Нет чека — напишите «оплатил Plus» (или «оплатил семья до 2», «до 5»), проверим вручную.",
                                f"Бұл Qazna Plus мүмкіндігі, ал 3 тегін күн аяқталды.\n"
                                f"• Plus — айына {f(PLANS['plus'][0])} ₸\n• Отбасы 2 адамға дейін — {f(PLANS['fam2'][0])} ₸\n• Отбасы 5 адамға дейін — {f(PLANS['fam5'][0])} ₸\n"
-                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлегеннен кейін осында «Plus төледім» (немесе «отбасы төледім») деп жазыңыз — аударымды тексеріп, қосамыз.")}
+                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлегеннен кейін Kaspi чегін (скриншот не PDF) осында жіберіңіз — Plus бірден қосылады. Чек жоқ болса — «Plus төледім» деп жазыңыз, қолмен тексереміз.")}
 
     def plan_from(self, text):
         t = (text or "").lower()
@@ -148,9 +149,64 @@ class SocialMixin:
         sum_ = f"{price:,}".replace(",", " ")
         notify_owner(f"Qazna: клиент {self.s.user(uid).get('name') or uid} пишет, что оплатил «{name}» ({price} ₸). "
                      f"Проверьте перевод в Kaspi и подтвердите: {PUBLIC_URL}/admin")
-        return [{"text": self.L(f"Спасибо! Записал: вы оплатили «{name}» — {sum_} ₸.\nКак только увидим перевод в Kaspi, включим подписку и пришлём сообщение. "
+        return [{"text": self.L(f"Спасибо! Записал: вы оплатили «{name}» — {sum_} ₸.\nКак только увидим перевод в Kaspi, включим подписку и пришлём сообщение. Быстрее — пришлите сюда чек из Kaspi, тогда Plus включится сразу. "
                                 f"Если выбрали другой тариф — напишите, например, «оплатил семья до 5».",
                                 f"Рахмет! Жазып алдым: «{name}» төленді — {sum_} ₸.\nKaspi-де аударымды көргенде жазылымды қосып, хабарлама жібереміз.")}]
+
+    # --------------------------------------------------------- чек об оплате Plus
+    def pay_receipt(self, uid, text, now):
+        """Клиент прислал чек Kaspi об оплате Qazna. Всё сходится (получатель наш, сумма тарифа, номер чека
+        новый, дата свежая) — включаем Plus сразу, владельцу уходит уведомление, в /admin можно отменить.
+        Что-то не сходится — заявка ждёт ручной проверки. Не наш чек — None (обычный чек покупки)."""
+        t = (text or "").replace("\u00a0", " ")
+        if not PAY_NAME.search(t):
+            return None
+        price = plan = None
+        for m in re.finditer(r"(?<![\d.,])(\d{1,2}[ .]?\d{3})(?:[.,]0{1,2})?(?!\d)", t):
+            v = int(re.sub(r"\D", "", m.group(1)))
+            for k, (pr, _, _) in PLANS.items():
+                if v == pr:
+                    price, plan = pr, k
+        if not plan:
+            return None  # перевод Ataria на другую сумму — это не подписка Qazna
+        num = re.search(r"(?i)(?:№|номер|квитанц\w*|чек\w*|транзакц\w*|id)\D{0,25}?(\d{6,20})", t)
+        num = num.group(1) if num else None
+        dm = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", t)
+        fresh = True
+        if dm:
+            try:
+                fresh = abs((now.date() - datetime(int(dm[3]), int(dm[2]), int(dm[1])).date()).days) <= 3
+            except ValueError:
+                pass
+        name = self.s.user(uid).get("name") or uid
+        ts = now.isoformat(timespec="seconds")
+        if num and self.s.q("select 1 from payreq where receipt=?", num):
+            notify_owner(f"Qazna: {name} прислал чек №{num}, который уже использован. Plus не включён.")
+            return [{"text": self.L("Этот чек уже использован для подписки. Если это ошибка — напишите «оплатил Plus», проверим вручную.",
+                                    "Бұл чек бұрын қолданылған. Қате болса — «Plus төледім» деп жазыңыз, қолмен тексереміз.")}]
+        _, _, pname = PLANS[plan]
+        if num and fresh:
+            r = self.activate_plus(uid, 30, plan)
+            if r:
+                self.s.x("insert into payreq(ts,user,plan,status,receipt) values(?,?,?,'auto',?)", ts, uid, plan, num)
+                notify_owner(f"Qazna: по чеку №{num} автоматически включил «{pname}» ({price} ₸) для {name}. "
+                             f"Если перевода в Kaspi нет — отмените: {PUBLIC_URL}/admin")
+                return [{"text": r["text"]}]
+        why = "нет номера чека" if not num else "чек старше 3 дней"
+        self.s.x("delete from payreq where user=? and status='wait'", uid)
+        self.s.x("insert into payreq(ts,user,plan,receipt,note) values(?,?,?,?,?)", ts, uid, plan, num, why)
+        notify_owner(f"Qazna: {name} прислал чек на «{pname}» ({price} ₸), но {why}. Проверьте в Kaspi: {PUBLIC_URL}/admin")
+        return [{"text": self.L(f"Чек получил: «{pname}» — {price:,} ₸.".replace(",", " ") + " Сверим перевод в Kaspi и включим подписку, обычно в течение дня.",
+                                f"Чек алдым: «{pname}». Kaspi-де тексеріп, жазылымды қосамыз.")}]
+
+    def revoke_plus(self, uid):
+        """Владелец не нашёл перевод по авто-чеку: снимаем Plus (и у семьи, на которую он был включён)."""
+        payer = self.seat_of(uid)
+        target = self.s.user(payer).get("household") or payer
+        y = (datetime.now().date() - timedelta(days=1)).isoformat()
+        for u in {uid, payer, target}:
+            self.s.x("update users set plus_until=?, plan=null where id=?", y, u)
+        self.s.x("update payreq set status='revoked' where user=? and status='auto'", uid)
 
     def find_client(self, who):
         """Клиент по номеру телефона или коду из профиля."""

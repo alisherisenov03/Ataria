@@ -41,13 +41,16 @@ async function pending(keep) {
   localStorage.qaznaAdmin = key;
   box.innerHTML = (j.pending || []).map(p => `<div class="pr"><b>${esc(p.name || 'Без имени')} · ${esc(p.user.startsWith('w') ? 'приложение, код ' + (p.code || '—') : '+' + p.user)}</b>
 <small>${esc(PLAN[p.plan] || p.plan)} · ${esc(p.ts.replace('T', ' ').slice(0, 16))}</small>
-<small>Найдите этот перевод в Kaspi Pay. Пришёл — включите. Нет — уберите заявку.</small>
+${p.status === 'auto' ? `<small>Включено автоматически по чеку №${esc(p.receipt)}. Проверьте, что перевод есть в Kaspi Pay.</small>
+<div class="row"><button class="alt" data-u="${esc(p.user)}" onclick="rv(this)">Перевода нет — отменить Plus</button></div></div>`
+: `<small>${p.receipt ? 'Чек №' + esc(p.receipt) + (p.note ? ', ' + esc(p.note) : '') + '. ' : ''}Найдите этот перевод в Kaspi Pay. Пришёл — включите. Нет — уберите заявку.</small>
 <div class="row"><button data-u="${esc(p.user)}" data-p="${esc(p.plan)}" onclick="ok(this)">Оплата пришла — включить</button>
-<button class="alt" data-u="${esc(p.user)}" onclick="no(this)">Не пришла</button></div></div>`).join('') || '';
+<button class="alt" data-u="${esc(p.user)}" onclick="no(this)">Не пришла</button></div></div>`}`).join('') || '';
   if (keep) return;
-  $('out').className = ''; $('out').textContent = j.text || `Ждут подтверждения: ${j.pending.length}.`;
+  $('out').className = ''; $('out').textContent = j.text || `Заявок: ${j.pending.length}.`;
 }
 function ok(b) { $('who').value = b.dataset.u; $('plan').value = b.dataset.p; run('plus').then(() => pending(true)); }
+function rv(b) { if (!confirm('Отменить Plus у этого клиента?')) return; $('who').value = b.dataset.u; run('revoke').then(() => pending(true)); }
 function no(b) { $('who').value = b.dataset.u; run('reject').then(() => pending(true)); }
 async function run(action) {
   const key = $('key').value.trim(), who = $('who').value.trim(), out = $('out');

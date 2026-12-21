@@ -486,8 +486,11 @@ class MoreMixin(CashbackMixin):
         else:
             text = receipt.ocr_image(path)
         self.s.log(uid, "in", f"[файл {mime}]")
-        rows = receipt.parse_statement(text) if text else []
-        if rows:
+        paid = self.pay_receipt(uid, text, now) if text and len(text) < 3000 else None  # чек оплаты Qazna Plus
+        rows = [] if paid else receipt.parse_statement(text) if text else []
+        if paid:
+            out = paid
+        elif rows:
             added = 0
             for r in rows:
                 note = f"{r['details'][:60]} (выписка{' ' + r['bank'] if r['bank'] else ''})"
