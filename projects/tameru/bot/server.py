@@ -1,4 +1,4 @@
-"""Сервер Tameru (только stdlib + наши модули).
+"""Сервер Qazna (только stdlib + наши модули).
 
   /            — сайт (../site/index.html)
   /app/        — веб-приложение (PWA)
@@ -150,5 +150,5 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     threading.Thread(target=reminder_loop, daemon=True).start()
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8090"))
-    print(f"Tameru: http://{host}:{port}/  чат-симулятор: http://{host}:{port}/chat")
+    print(f"Qazna: http://{host}:{port}/  чат-симулятор: http://{host}:{port}/chat")
     ThreadingHTTPServer((host, port), H).serve_forever()

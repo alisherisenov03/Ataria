@@ -1,4 +1,4 @@
-"""Картинки-отчёты Tameru (1080×1080 PNG) в фирменном стиле: Ночь / Нефрит / Золото на песочном фоне."""
+"""Картинки-отчёты Qazna (1080×1080 PNG) в фирменном стиле: Ночь / Нефрит / Золото на песочном фоне."""
 import math
 import os
 import uuid
@@ -116,7 +116,7 @@ def mascot(cr, x, y, size):
 
 def header(cr, title, sub=None):
     mascot(cr, 64, 56, 112)
-    text(cr, "Tameru", 196, 104, 30, MUTED, bold=True)
+    text(cr, "Qazna", 196, 104, 30, MUTED, bold=True)
     text(cr, title, 196, 150, 46, INK, bold=True, display=True, maxw=820)
     if sub:
         text(cr, sub, S - 64, 104, 28, MUTED, align="right")

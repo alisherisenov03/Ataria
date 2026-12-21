@@ -1,4 +1,4 @@
-"""WhatsApp Cloud API (Meta) для Tameru. Только stdlib.
+"""WhatsApp Cloud API (Meta) для Qazna. Только stdlib.
 
 Переменные окружения (НЕ хранить в коде и не присылать в чат):
   WA_TOKEN      — постоянный токен системного пользователя Meta Business

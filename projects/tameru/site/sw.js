@@ -1,6 +1,6 @@
-// Tameru: сначала сеть, при отсутствии сети — кэш (оболочка приложения открывается офлайн)
-const C = 'tameru-v1';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/app/', '/brand/mascot.svg', '/brand/mascot-192.png'])).then(() => self.skipWaiting())));
+// Qazna: сначала сеть, при отсутствии сети — кэш (оболочка приложения открывается офлайн)
+const C = 'qazna-v1';
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/app/', '/brand/qaz.png', '/brand/mascot-192.png'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).pathname.startsWith('/api/')) return;
