@@ -18,6 +18,7 @@ import hmac
 import json
 import os
 import tempfile
+import urllib.error
 import urllib.request
 import uuid
 
@@ -52,6 +53,44 @@ def _req(url, data=None, headers=None, method=None):
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
+
+
+APP_ID = os.environ.get("QAZNA_WA_APP_ID", "4644680405772974")  # приложение Meta «Qazna»
+PROFILE_PIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "brand", "wa-profile.jpg")
+
+
+def set_profile():
+    """Логотип и описание профиля Qaz в WhatsApp. Возвращает ответы Meta по шагам (без токена)."""
+    res = {}
+    def step(name, fn):
+        try:
+            res[name] = fn()
+        except urllib.error.HTTPError as e:
+            res[name] = {"error": e.code, "body": e.read().decode("utf-8", "replace")[:500]}
+        except Exception as e:
+            res[name] = {"error": str(e)[:300]}
+        return res[name]
+    pic = open(PROFILE_PIC, "rb").read()
+    up = step("upload_session", lambda: json.loads(_req(
+        f"{GRAPH}/{APP_ID}/uploads?file_name=qazna.jpg&file_length={len(pic)}&file_type=image/jpeg", b"", method="POST")))
+    handle = None
+    if isinstance(up, dict) and up.get("id"):
+        h = step("upload", lambda: json.loads(_req(f"{GRAPH}/{up['id']}", pic,
+                                                   {"Authorization": f"OAuth {TOKEN}", "file_offset": "0"}, "POST")))
+        handle = isinstance(h, dict) and h.get("h")
+    body = {"messaging_product": "whatsapp", "vertical": "FINANCE",
+            "about": "Qaz — помощник по бюджету. Пишите траты: «продукты 4500»",
+            "description": "Qazna — личный финансовый помощник в WhatsApp: учёт трат, лимит на день до зарплаты, "
+                           "напоминания о платежах, копилки и семейный бюджет. ИП «Ecomkz».",
+            "email": "ataria.ecommerce@gmail.com",
+            "websites": ["https://qazna-kz.vercel.app/"]}
+    if handle:
+        body["profile_picture_handle"] = handle
+    step("profile", lambda: json.loads(_req(f"{GRAPH}/{PHONE_ID}/whatsapp_business_profile",
+                                            json.dumps(body).encode(), {"Content-Type": "application/json"}, "POST")))
+    step("number", lambda: json.loads(_req(
+        f"{GRAPH}/{PHONE_ID}?fields=verified_name,name_status,new_name_status,display_phone_number,quality_rating,code_verification_status")))
+    return res
 
 
 def send(to, payload):

@@ -170,6 +170,11 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if p == "/admin/wa-profile":  # поставить логотип и описание профиля WhatsApp, показать статус имени
+            key = os.environ.get("QAZNA_ADMIN_KEY", "")
+            if not key or not hmac.compare_digest(qs.get("key", ""), key) or not whatsapp.enabled():
+                return self._send(404, {"error": "not found"})
+            return self._send(200, whatsapp.set_profile())
         if p == "/admin/stats":  # сколько переходов по меткам и сколько людей
             key = os.environ.get("QAZNA_ADMIN_KEY", "")
             if not key or not hmac.compare_digest(qs.get("key", ""), key):
@@ -368,4 +373,15 @@ if __name__ == "__main__":
     threading.Thread(target=reminder_loop, daemon=True).start()
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8090"))
     print(f"Qazna: http://{host}:{port}/  чат-симулятор: http://{host}:{port}/chat")
+    if whatsapp.enabled():  # логотип и описание профиля WhatsApp: ставим один раз на каждую версию картинки
+        def _profile():
+            import hashlib as _h
+            mark = "wa-profile-" + _h.sha256(open(whatsapp.PROFILE_PIC, "rb").read()).hexdigest()[:12]
+            if A.s.q("select 1 from sent where user='_system' and key=?", mark):
+                return
+            r = whatsapp.set_profile()
+            print("WhatsApp profile:", json.dumps(r, ensure_ascii=False), flush=True)
+            if isinstance(r.get("profile"), dict) and r["profile"].get("success"):
+                A.s.x("insert or ignore into sent(user,key) values('_system',?)", mark)
+        threading.Thread(target=_profile, daemon=True).start()
     ThreadingHTTPServer((host, port), H).serve_forever()
