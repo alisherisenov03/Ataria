@@ -24,7 +24,7 @@ python3 bot/server.py                       # http://127.0.0.1:8090
 - Тесты: `python3 bot/test_assistant.py`.
 
 ## WhatsApp (когда будет готово)
-Переменные окружения: `WA_TOKEN`, `WA_PHONE_ID`, `WA_VERIFY`, `WA_APP_SECRET`, `PUBLIC_URL` (адрес сайта для ссылки «вход»), `PAY_NOTIFY=1` (сообщать в WhatsApp об оплатах Apple Pay). Вебхук — `/wa`.
+Переменные окружения: `QAZNA_WA_TOKEN`, `QAZNA_WA_PHONE_ID`, `QAZNA_WA_VERIFY`, `QAZNA_WA_APP_SECRET`, `PUBLIC_URL` (адрес сайта для ссылки «вход»), `PAY_NOTIFY=1` (сообщать в WhatsApp об оплатах Apple Pay). Вебхук — `/wa`.
 Вход в приложение по ссылке из WhatsApp и автозапись Apple Pay — `docs/CONNECT.md`.
 Ключи хранить только в переменных окружения, не в коде.
 

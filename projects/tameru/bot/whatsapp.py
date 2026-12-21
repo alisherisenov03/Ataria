@@ -1,10 +1,10 @@
 """WhatsApp Cloud API (Meta) для Qazna. Только stdlib.
 
 Переменные окружения (НЕ хранить в коде и не присылать в чат):
-  WA_TOKEN      — постоянный токен системного пользователя Meta Business
-  WA_PHONE_ID   — Phone number ID (WhatsApp Manager)
-  WA_VERIFY     — любая строка для проверки вебхука
-  WA_APP_SECRET — App Secret приложения Meta, чтобы проверять подпись входящих запросов
+  QAZNA_WA_TOKEN      — постоянный токен системного пользователя Meta Business
+  QAZNA_WA_PHONE_ID   — Phone number ID (WhatsApp Manager)
+  QAZNA_WA_VERIFY     — любая строка для проверки вебхука
+  QAZNA_WA_APP_SECRET — App Secret приложения Meta, чтобы проверять подпись входящих запросов
 
 Для теста номер покупать не нужно: Meta даёт бесплатный тестовый номер,
 писать с него можно на 5 номеров, добавленных вручную.
@@ -21,10 +21,10 @@ import tempfile
 import urllib.request
 import uuid
 
-TOKEN = os.environ.get("WA_TOKEN", "")
-PHONE_ID = os.environ.get("WA_PHONE_ID", "")
-VERIFY = os.environ.get("WA_VERIFY", "")
-SECRET = os.environ.get("WA_APP_SECRET", "")
+TOKEN = os.environ.get("QAZNA_WA_TOKEN", "")
+PHONE_ID = os.environ.get("QAZNA_WA_PHONE_ID", "")
+VERIFY = os.environ.get("QAZNA_WA_VERIFY", "")
+SECRET = os.environ.get("QAZNA_WA_APP_SECRET", "")
 GRAPH = "https://graph.facebook.com/v21.0"
 
 
