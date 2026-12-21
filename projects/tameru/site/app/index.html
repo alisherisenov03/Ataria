@@ -141,7 +141,7 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .stack-av{display:flex}.stack-av .ini{width:34px;height:34px;font-size:13px;border:2px solid #fff;margin-left:-8px}.stack-av .ini:first-child{margin-left:0}
 .debt{display:flex;align-items:center;gap:12px}.debt .n{flex:1;min-width:0}.debt .n b{display:block}.debt .n span{font-size:12.5px;color:var(--muted)}
 .amt-in{color:#0B7A57;font-weight:800}.amt-out{color:#A8432F;font-weight:800}
-.back{border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ah .back{border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .sug{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--gold-soft)}
 .sug .n{flex:1;font-size:14px}
 .sub-r{display:flex;align-items:center;gap:10px}.sub-r .n{flex:1;min-width:0}.sub-r .n b{display:block}
@@ -166,8 +166,8 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 @keyframes in-r{from{opacity:0;transform:translateX(28px)}}@keyframes in-l{from{opacity:0;transform:translateX(-28px)}}@keyframes out-l{to{opacity:0;transform:translateX(-28px)}}@keyframes out-r{to{opacity:0;transform:translateX(28px)}}
 ::view-transition-old(app-head){display:none}::view-transition-new(app-head){animation:none}
 ::view-transition-old(app-main){animation:out-l .2s var(--ease) both}::view-transition-new(app-main){animation:in-r .34s var(--ease) both}
-.back::view-transition-old(app-main){animation-name:out-r}.back::view-transition-new(app-main){animation-name:in-l}
-main.enter{animation:in-r .34s var(--ease) both}main.enter.back{animation-name:in-l}
+.rev::view-transition-old(app-main){animation-name:out-r}.rev::view-transition-new(app-main){animation-name:in-l}
+main.enter{animation:in-r .34s var(--ease) both}main.enter.rev{animation-name:in-l}
 @media (prefers-reduced-motion:reduce){*,::view-transition-old(app-main),::view-transition-new(app-main){animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -732,13 +732,13 @@ function go(t, prefill) {
   const back = TABS.indexOf(t) < TABS.indexOf(tab), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const swap = () => { tab = t; render(prefill); $('#main').scrollTop = tab === 'chat' ? $('#main').scrollHeight : 0; };
   if (document.startViewTransition && !calm && !OFF && navigator.onLine) {
-    document.documentElement.classList.toggle('back', back);
+    document.documentElement.classList.toggle('rev', back);
     const vt = document.startViewTransition(swap);
     vt.ready.catch(() => {}); vt.finished.catch(() => {});
   } else {
     swap();
-    const m = $('#main'); m.classList.remove('enter', 'back'); void m.offsetWidth;
-    if (!calm) { m.classList.add('enter'); m.classList.toggle('back', back); }
+    const m = $('#main'); m.classList.remove('enter', 'rev'); void m.offsetWidth;
+    if (!calm) { m.classList.add('enter'); m.classList.toggle('rev', back); }
   }
   if (t === 'chat') setTimeout(() => $('#t') && $('#t').focus(), 360);
 }
