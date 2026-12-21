@@ -15,10 +15,10 @@ EMO = {"hi": "qaz.png", "joy": "qaz-joy.png", "remind": "qaz-remind.png", "prais
 INK = (0x0F / 255, 0x1B / 255, 0x33 / 255)
 JADE = (0x19 / 255, 0xB8 / 255, 0x84 / 255)
 GOLD = (0xF2 / 255, 0xB5 / 255, 0x44 / 255)
-SAND = (0xF6 / 255, 0xF3 / 255, 0xEC / 255)
+SAND = (0xEE / 255, 0xF2 / 255, 0xF8 / 255)  # фон карточек — тот же светлый, что на сайте
 WHITE = (1, 1, 1)
-MUTED = (0x5A / 255, 0x64 / 255, 0x78 / 255)
-TRACK = (0xEC / 255, 0xE8 / 255, 0xDF / 255)
+MUTED = (0x56 / 255, 0x62 / 255, 0x7C / 255)
+TRACK = (0xDF / 255, 0xE5 / 255, 0xEF / 255)
 INK2 = (0x1C / 255, 0x2B / 255, 0x4A / 255)
 # оттенки для категорий: та же гамма, разная светлота
 CAT_COLORS = [JADE, GOLD, (0x6F / 255, 0x8B / 255, 0xC9 / 255), (0x9A / 255, 0xDF / 255, 0xC6 / 255),

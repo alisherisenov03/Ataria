@@ -4,167 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qazna — деньги под присмотром</title>
-<meta name="description" content="Qazna — помощник по личным финансам в WhatsApp и приложении. Пишите или говорите траты, а гусь Qaz считает, напоминает о рассрочках и ведёт копилки.">
+<meta name="description" content="Qazna — помощник по личным деньгам в WhatsApp и приложении. Пишите или говорите траты по-русски или по-казахски, а гусь Qaz считает бюджет, напоминает о рассрочках и ведёт копилки.">
 <meta name="theme-color" content="#0F1B33">
+<meta name="view-transition" content="same-origin">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/brand/mascot-192.png">
 <link rel="apple-touch-icon" href="/brand/mascot-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0F1B33;--ink2:#1C2B4A;--jade:#19B884;--jade-soft:#DDF5EA;--gold:#F2B544;--gold-soft:#FCEECF;--sand:#F6F3EC;--muted:#5A6478;--card:#fff;--shadow:0 6px 24px rgba(15,27,51,.08)}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--sand);line-height:1.5}
-a{color:var(--ink)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-h1,h2,h3{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.01em;margin:0}
-nav{display:flex;align-items:center;gap:12px;padding:18px 0}
-nav img{width:44px;height:44px}
-nav b{font-family:Unbounded,sans-serif;font-size:22px}
-nav .sp{flex:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;border:none;cursor:pointer;font-family:Inter,sans-serif}
-.btn.jade{background:var(--jade);color:#06281D}
-.btn.ink{background:var(--ink);color:#fff}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:40px;padding:36px 0 56px}
-.hero .txt{flex:1 1 440px;min-width:0}
-.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.05}
-.hero h1 span{color:var(--jade)}
-.hero p{font-size:19px;color:var(--muted);max-width:520px;margin:18px 0 26px}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
-.hero .art{flex:1 1 360px;display:flex;justify-content:center;position:relative;min-width:0}
-.mascot{width:min(330px,74vw);position:relative;z-index:1;filter:drop-shadow(0 18px 24px rgba(15,27,51,.18))}
-.hero .art::before{content:"";position:absolute;width:min(360px,80vw);aspect-ratio:1;border-radius:50%;background:var(--jade);top:50%;left:50%;transform:translate(-50%,-46%)}
-.hero .art>*:not(.mascot){z-index:2}
-.bubble{position:absolute;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);font-size:14px;max-width:220px}
-.bubble b{display:block;font-size:20px;font-family:Unbounded,sans-serif}
-.b1{left:0;top:10%}.b2{right:0;bottom:12%}
-.b2 .bar{height:10px;border-radius:5px;background:#ECE8DF;margin-top:8px}.b2 .bar i{display:block;height:10px;border-radius:5px;background:var(--gold);width:72%}
-section{padding:56px 0}
-.kicker{font-weight:700;color:var(--jade);font-size:14px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
-section h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin-bottom:28px;max-width:760px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
-.ic{width:48px;height:48px;border-radius:14px;background:var(--jade-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.ic.gold{background:var(--gold-soft)}
-.card h3{font-size:18px;margin-bottom:8px}
-.card p{margin:0;color:var(--muted)}
-.num{font-family:Unbounded,sans-serif;font-size:14px;color:var(--muted);margin-bottom:6px}
-.dark{background:var(--ink);color:#fff;border-radius:32px;padding:40px 28px;margin:0 0 56px}
-.dark h2{color:#fff;margin-bottom:24px}
-.dark .card{background:var(--ink2);box-shadow:none}
-.dark .card p{color:#C9D2E3}
-.dark .ic{background:#183D3A}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.price .card{display:flex;flex-direction:column;gap:10px}
-.price .big{font-family:Unbounded,sans-serif;font-size:36px}
-.price ul{margin:0;padding-left:20px;color:var(--muted)}
-.price .hl{outline:3px solid var(--jade)}
-.tag{align-self:flex-start;background:var(--gold-soft);color:#5A3B00;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
-details{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:var(--shadow);margin-bottom:10px}
-summary{font-weight:700;cursor:pointer;min-height:28px}
-details p{color:var(--muted);margin:10px 0 0}
-footer{padding:36px 0 60px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-#inst{display:none}
-.sheet{position:fixed;inset:0;background:rgba(15,27,51,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
-.sheet .in{background:#fff;border-radius:24px 24px 0 0;padding:24px;max-width:480px;width:100%}
-.sheet ol{padding-left:22px;line-height:1.8}
-</style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <img src="/brand/mascot-192.png" alt="">
-    <b>Qazna</b>
-    <span class="sp"></span>
-    <a class="btn ghost" href="/app/">Открыть приложение</a>
-  </nav>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Qazna — на главную"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
+    <nav class="links" aria-label="Разделы сайта">
+      <a href="/">Главная</a>
+      <a href="/features.html">Возможности</a>
+      <a href="/pricing.html">Тарифы</a>
+      <a href="/safety.html">Безопасность</a>
+    </nav>
+    <a class="btn jade small" href="/app/">Открыть приложение</a>
+  </div>
+</header>
+<main>
 
-  <div class="hero">
-    <div class="txt">
-      <h1>Деньги <span>под присмотром</span> — без таблиц</h1>
-      <p>Напишите или скажите голосом «продукты 4500». Гусь Qaz сам посчитает, сколько можно тратить сегодня, напомнит о рассрочках и поможет накопить на цель.</p>
+<section class="hero dark">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Деньги под присмотром. Без таблиц.</h1>
+      <p class="lead">Напишите или скажите голосом «продукты 4500». Гусь Qaz посчитает, сколько можно тратить сегодня, напомнит о рассрочках и поможет накопить на цель.</p>
       <div class="cta">
-        <a class="btn jade" id="wa" href="/chat">Написать Qaz</a>
-        <button class="btn ink" id="inst" type="button">Установить на телефон</button>
-        <a class="btn ghost" href="#how">Как это работает</a>
+        <a class="btn jade" href="/app/">Открыть приложение</a>
+        <a class="btn line" href="/app/?tab=chat" data-wa>Написать Qaz</a>
+      </div>
+      <div class="trust">
+        <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v2H4V7z"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7M3 20h18"/></svg>Без доступа к банку</span>
+        <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0A0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Русский и қазақша</span>
+        <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3FD0A0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>WhatsApp и приложение</span>
       </div>
     </div>
-    <div class="art">
-      <img class="mascot" src="/brand/qaz.png" alt="Гусь Qaz — маскот Qazna">
-      <div class="bubble b1">Можно тратить сегодня<b>4 200 ₸</b></div>
-      <div class="bubble b2">Рассрочка за телефон: через 2 дня, 12 400 ₸<div class="bar"><i></i></div></div>
+    <div class="stage" aria-label="Пример переписки с Qaz">
+      <img class="goose" src="/brand/qaz-praise.png" alt="">
+      <div class="phone">
+        <div class="bar"><img src="/brand/mascot-128.png" alt=""><div><b>Qaz</b><small>онлайн</small></div></div>
+        <div class="thread">
+          <div class="msg me">продукты 4500</div>
+          <div class="msg qaz">Записал: <b>Продукты −4 500 ₸</b>. Можно тратить <b>11 990 ₸ в день</b>.</div>
+          <div class="msg me">сколько можно тратить?</div>
+          <div class="msg qaz"><img src="/media/card-today.jpg" alt="Карточка: сколько можно тратить сегодня" width="200" height="200">До зарплаты 20 дн. Держимся плана!</div>
+          <div class="msg me">телефон төледім</div>
+          <div class="msg qaz">Телефон төлемі белгіленді. Қалған төлем: <b>2 / 12</b>.</div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
 
-<section id="how">
+<section class="sec">
   <div class="wrap">
-    <div class="kicker">Как это работает</div>
-    <h2>Три шага, и бюджет ведёт себя сам</h2>
+    <div class="sec-head">
+      <h2>Три шага, и бюджет ведёт себя сам</h2>
+      <p>Никаких таблиц и категорий вручную. Достаточно писать Qaz так, как вы написали бы другу.</p>
+    </div>
     <div class="steps">
-      <div class="card"><div class="num">01</div><h3>Расскажите о деньгах</h3><p>Зарплата и её день, рассрочки, садик, коммуналка. Один раз, обычными словами.</p></div>
-      <div class="card"><div class="num">02</div><h3>Пишите или говорите траты</h3><p>«Такси 2000», голосовое «потратила четыре с половиной на продукты». Категории Qaz расставит сам.</p></div>
-      <div class="card"><div class="num">03</div><h3>Получайте ответы картинками</h3><p>Сколько можно тратить сегодня, отчёт за неделю, календарь платежей, копилки. Напоминания приходят заранее.</p></div>
+      <div class="step"><h3>Расскажите о деньгах</h3><p>Один раз: зарплата и её день, рассрочки, садик, коммуналка. Например, <code>зарплата 350000, 10 числа</code>.</p></div>
+      <div class="step"><h3>Пишите или говорите траты</h3><p>Текстом или голосом: <code>такси 2000</code>. Категорию Qaz поставит сам.</p></div>
+      <div class="step"><h3>Получайте ответы картинками</h3><p>Сколько можно тратить сегодня, отчёт за неделю, календарь платежей и копилки. Напоминания приходят заранее.</p></div>
     </div>
   </div>
 </section>
 
-<div class="wrap">
-  <div class="dark">
-    <div class="kicker">Что умеет Qaz</div>
-    <h2>Всё, что обычно делают в таблицах неделями</h2>
-    <div class="feat">
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Сколько можно тратить сегодня</h3><p>Считает от зарплаты до зарплаты с учётом всех обязательных платежей.</p></div>
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Все рассрочки в одном месте</h3><p>Сколько платить в этом месяце, когда какая закончится, напоминание за 2 дня.</p></div>
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 21h14M9 21v-4h6v4"/></svg></div><h3>Копилки на цели</h3><p>iPhone, отпуск, подушка безопасности. Qaz скажет, сколько откладывать в неделю.</p></div>
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg></div><h3>Отчёты картинками</h3><p>Неделя по категориям и сравнение с прошлой. Месячный итог можно выложить в сторис.</p></div>
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h3>Голосом</h3><p>Не нужно печатать: наговорите трату, Qaz поймёт и запишет.</p></div>
-      <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#19B884" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><h3>Свой аватар и награды</h3><p>Серии дней без лишних трат, звания и вещи для аватара — копить интереснее.</p></div>
+<section class="sec dark">
+  <div class="wrap lang">
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>Говорит на вашем языке</h2>
+        <p>Пишите по-русски или по-казахски, текстом или голосом. Qaz ответит на том же языке, и карточки тоже будут на нём.</p>
+      </div>
+      <div class="switch" data-lang-switch role="group" aria-label="Язык примера">
+        <button type="button" data-lang="ru" aria-pressed="true">Русский</button>
+        <button type="button" data-lang="kk" aria-pressed="false">Қазақша</button>
+      </div>
+    </div>
+    <div class="chatbox" aria-live="polite">
+      <div class="msg me swap" data-say="me">продукты 4500</div>
+      <div class="msg qaz swap" data-say="qaz">Записал: <b>Продукты −4 500 ₸</b>.<br>До зарплаты 29 дн. Можно тратить <b>11 486 ₸ в день</b>.</div>
     </div>
   </div>
-</div>
+</section>
 
-<section>
+<section class="sec">
   <div class="wrap">
-    <div class="kicker">Цена</div>
-    <h2>Дешевле одного кофе в месяц</h2>
-    <div class="price">
-      <div class="card"><h3>Старт</h3><div class="big">0 ₸</div><ul><li>Учёт трат текстом и голосом</li><li>Отчёт за неделю</li><li>Одна копилка</li></ul></div>
-      <div class="card hl"><span class="tag">Первый месяц бесплатно</span><h3>Qazna Plus</h3><div class="big">[ЦЕНА] ₸/мес</div><ul><li>«Можно тратить сегодня» и прогноз до зарплаты</li><li>Рассрочки и напоминания о платежах</li><li>Безлимит копилок, семейный бюджет</li><li>Месячные сторис, аватар и награды</li></ul></div>
+    <div class="sec-head">
+      <h2>Выберите своего героя</h2>
+      <p>В приложении есть готовые 3D-аватары в стиле Qaz. Выберите своего и подберите цвет фона.</p>
+    </div>
+    <div class="heroes">
+      <figure><div class="ring" style="background:#19B884"><img src="/brand/avatar-1.png" alt="Аватар: девушка с длинными волосами"></div></figure>
+      <figure><div class="ring" style="background:#0F1B33"><img src="/brand/avatar-2.png" alt="Аватар: молодой мужчина"></div></figure>
+      <figure><div class="ring" style="background:#F2B544"><img src="/brand/avatar-3.png" alt="Аватар: женщина в платке"></div></figure>
+      <figure><div class="ring" style="background:#A6E9CF"><img src="/brand/avatar-4.png" alt="Аватар: мужчина в очках с бородой"></div></figure>
+      <figure><div class="ring" style="background:#1D3060"><img src="/brand/avatar-5.png" alt="Аватар: студентка в очках"></div></figure>
+      <figure><div class="ring" style="background:#19B884"><img src="/brand/avatar-6.png" alt="Аватар: парень в кепке"></div></figure>
     </div>
   </div>
 </section>
 
-<section>
+<section class="sec" style="padding-top:0">
   <div class="wrap">
-    <div class="kicker">Безопасность</div>
-    <h2>Частые вопросы</h2>
-    <details><summary>Нужно ли давать доступ к банку?</summary><p>Нет. Qaz не подключается к банку и не просит пароли, коды из SMS или данные карт. Вы сами пишете траты, присылаете фото чека или выписку.</p></details>
-    <details><summary>Кто видит мои данные?</summary><p>Только вы. Данные хранятся в зашифрованном виде и удаляются по первому запросу. [Политика конфиденциальности — ссылка]</p></details>
-    <details><summary>Это инвестиционный совет?</summary><p>Нет. Qazna помогает с бюджетом, платежами и накоплениями. Советов по покупке акций и других активов мы не даём.</p></details>
-    <details><summary>Нужно ли скачивать приложение?</summary><p>Не обязательно. Можно общаться в WhatsApp, а приложение ставится на телефон с сайта одной кнопкой.</p></details>
+    <div class="final">
+      <div>
+        <h2>Начните с одной траты</h2>
+        <p>Напишите Qaz, сколько потратили сегодня. Остальное он посчитает сам.</p>
+        <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn jade" href="/app/?tab=chat" data-wa>Написать Qaz</a><a class="btn line" href="/features.html">Что умеет Qaz</a></div>
+      </div>
+      <img src="/brand/qaz-joy.png" alt="">
+    </div>
   </div>
 </section>
-
-<div class="wrap">
-  <footer><img src="/brand/mascot-128.png" width="36" height="36" alt=""><span>Qazna · деньги под присмотром</span><span>[ИП / ТОО, БИН]</span><a href="/chat">Чат с Qaz</a></footer>
-</div>
-
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Как установить">
-  <div class="in"><h3 style="margin-bottom:8px">Установить на iPhone</h3><ol><li>Нажмите «Поделиться» внизу Safari</li><li>Выберите «На экран Домой»</li><li>Нажмите «Добавить»</li></ol><button class="btn ink" id="close" type="button" style="width:100%">Понятно</button></div>
-</div>
-<script>
-const WHATSAPP = ""; // номер в формате 7700XXXXXXX — когда будет
-if (WHATSAPP) document.getElementById('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Сәлем, Qaz!');
-let ev;
-const inst = document.getElementById('inst');
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; inst.style.display = 'inline-flex'; });
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
-if (ios) inst.style.display = 'inline-flex';
-inst.onclick = async () => { if (ev) { ev.prompt(); ev = null; } else document.getElementById('sheet').style.display = 'flex'; };
-document.getElementById('close').onclick = () => document.getElementById('sheet').style.display = 'none';
-if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-</script>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="/" style="margin-bottom:14px"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
+      <p style="max-width:320px">Помощник по личным деньгам в WhatsApp и приложении. Понимает русский и казахский.</p>
+    </div>
+    <div><h4>Продукт</h4><a href="/features.html">Возможности</a><a href="/pricing.html">Тарифы</a><a href="/app/">Приложение</a></div>
+    <div><h4>Помощь</h4><a href="/safety.html">Безопасность и вопросы</a><a href="/app/?tab=chat" data-wa>Написать Qaz</a></div>
+    <div class="legal"><span>© 2026 Qazna. [ИП / ТОО, БИН]</span><span>Qazna не даёт инвестиционных советов.</span></div>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
 </body>
 </html>
