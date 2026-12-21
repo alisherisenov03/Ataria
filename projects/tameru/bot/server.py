@@ -216,7 +216,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200 if ok else 403, body, "text/plain")
         if p == "/wa":  # ссылка для Instagram и рекламы: считаем переход по utm и открываем чат с Qaz
             A.s.visit("wa", qs)
-            to = ("https://wa.me/" + whatsapp.NUMBER + "?text=" + urllib.parse.quote("Сәлем, Qaz!")) if whatsapp.enabled() else "/"
+            hello = "Сәлем, Qaz!" if qs.get("lang") == "kk" else "Привет, Qaz!"  # язык первого сообщения = язык ответа бота
+            to = ("https://wa.me/" + whatsapp.NUMBER + "?text=" + urllib.parse.quote(hello)) if whatsapp.enabled() else "/"
             self.send_response(302)
             self.send_header("Location", to)
             self.send_header("Cache-Control", "no-store")

@@ -67,7 +67,7 @@
   const sq = new URLSearchParams(location.search);
   fetch('/api/config?from=site' + (sq.get('utm_source') ? '&' + ['utm_source', 'utm_medium', 'utm_campaign'].map(k => k + '=' + encodeURIComponent(sq.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => {
     if (!c.wa) return;
-    document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + c.wa + '?text=' + encodeURIComponent('Сәлем, Qaz!'); });
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + c.wa + '?text=' + encodeURIComponent(document.documentElement.lang === 'kk' ? 'Сәлем, Qaz!' : 'Привет, Qaz!'); });
   }).catch(() => {});
 
   if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
