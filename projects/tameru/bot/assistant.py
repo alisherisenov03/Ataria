@@ -68,6 +68,10 @@ HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін
 PLUS_INTENTS = {"today", "inst_add", "inst_list", "bill_add", "bills_list", "fam_add", "fam_invite", "fam_list", "sub_add", "sub_list"}
 
 
+MODEL_RE = re.compile(r"(?i)(?<!\w)(айфон|iphone|ифон|samsung|самсунг|galaxy|xiaomi|redmi|pixel|macbook|макбук|ipad|айпад|"
+                      r"playstation|ps|xbox|apple watch)\s?(s|a|z|pro|air)?\s?\d{1,2}(?!\d)(\s+(pro max|про макс|pro|про|plus|плюс|max|макс|ultra|ультра|mini|мини|air|fe))?(?!\w)")
+
+
 class Assistant(SocialMixin, MoreMixin):
     fmt = staticmethod(fmt)
 
@@ -375,6 +379,9 @@ class Assistant(SocialMixin, MoreMixin):
         target = nlu.money(text)
         dl = nlu.deadline(text, now.date())
         name = self.orig_case(nlu.strip_noise(text), text) or "Копилка"
+        model = MODEL_RE.search(text)  # «айфон 16 про», «PS5», «Samsung S25 Ultra» — номер модели не теряем
+        if model:
+            name = re.sub(r"\s+", " ", model.group(0)).strip()
         if name == name.lower():
             name = name[:1].upper() + name[1:]
         if not target:

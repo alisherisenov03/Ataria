@@ -852,7 +852,7 @@ const GOAL_ART = [
   ['baby', /ребён|ребен|детск|малыш|бала|роды/], ['health', /зуб|лечен|операц|здоров|брекет/], ['gift', /подар|сыйлық/],
   ['plane', /самол|билет|перел|авиа/], ['beach', /путешеств|отпуск|отдых|поездк|тур\b|море|пляж|саяхат|демалыс/],
 ];
-const ART_READY = new Set([]); // ключи, для которых уже нарисованы картинки в /brand/goals/
+const ART_READY = new Set(['baby','bali','beach','car','china','console','egypt','france','georgia','gift','health','home','iphone','italy','japan','korea','kz','laptop','maldives','phone','plane','study','thailand','turkey','uae','uk','usa','vietnam','wedding']); // ключи, для которых уже нарисованы картинки в /brand/goals/
 function goalArt(name) {
   const n = String(name || '').toLowerCase();
   const hit = GOAL_ART.find(([, re]) => re.test(n));
