@@ -23,3 +23,7 @@ node render.js /tmp/A3_silent.mp4 30
 python3 audio.py /tmp/A3_audio.wav /tmp/voice.wav
 ffmpeg -i /tmp/A3_silent.mp4 -i /tmp/A3_audio.wav -c:v copy -c:a aac -b:a 192k -shortest ../out/Qazna_Reel_A3_ru.mp4
 ```
+
+## Версия 4:5 для поста
+`node ../render45.js . /tmp/A3_45.mp4 30` (из папки ролика), затем звук из 9:16:
+`ffmpeg -i /tmp/A3_45.mp4 -i ../out/Qazna_Reel_A3_ru.mp4 -map 0:v -map 1:a -c copy -shortest ../out/Qazna_Reel_A3_ru_4x5.mp4`

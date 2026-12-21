@@ -29,3 +29,7 @@ node render.js /tmp/B_silent.mp4 30
 python3 audio.py /tmp/B_audio.wav voice_gaps.wav
 ffmpeg -i /tmp/B_silent.mp4 -i /tmp/B_audio.wav -c:v copy -c:a aac -b:a 192k -shortest ../out/Qazna_Reel_B_ru.mp4
 ```
+
+## Версия 4:5 для поста
+`node ../render45.js . /tmp/B_45.mp4 30` (из папки ролика), затем звук из 9:16:
+`ffmpeg -i /tmp/B_45.mp4 -i ../out/Qazna_Reel_B_ru.mp4 -map 0:v -map 1:a -c copy -shortest ../out/Qazna_Reel_B_ru_4x5.mp4`
