@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Qazna Reel A3 — с иллюстрациями</title>
+<style>
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-cyrillic-800-normal.woff2)format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116,U+04D8-04D9,U+0492-0493,U+049A-049B,U+04A2-04A3,U+04AE-04AF,U+04BA-04BB,U+0456}
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-latin-800-normal.woff2)format('woff2');unicode-range:U+0000-00FF,U+20B8,U+2013-2014}
+:root{--ink:#0F1B33;--navy:#15244A;--navy2:#1D3060;--jade:#19B884;--jade50:#E3F7EF;--mist:#EEF2F8;--gold:#F2B544;--muted:#5A6478}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink)}
+body{font-family:Inter,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0}
+.dark{background:radial-gradient(1200px 900px at 50% 30%,#1D3060 0%,#15244A 40%,#0F1B33 100%);color:#fff}
+.light{background:var(--mist)}
+.abs{position:absolute}
+.bg{position:absolute;left:-40px;top:-40px;width:1160px;height:2000px;object-fit:cover;will-change:transform}
+.shade{position:absolute;inset:0}
+.chip{display:inline-block;padding:14px 30px;border-radius:40px;background:rgba(15,27,51,.55);border:2px solid rgba(255,255,255,.22);font:700 36px Inter;color:#fff;margin:0 6px;backdrop-filter:blur(8px)}
+.h{font-family:Unb,Inter,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.08}
+.c{left:0;right:0;text-align:center}
+.qaz{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.card{background:#fff;border-radius:40px;box-shadow:0 12px 48px rgba(15,27,51,.10)}
+.dream{position:absolute;width:270px;height:270px;border-radius:44px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:700 34px Inter}
+.dream svg{width:110px;height:110px}
+.coin{position:absolute;width:86px;height:86px;border-radius:50%;background:#2A3D6B;border:4px solid #3C5288;color:#C8D3E6;display:flex;align-items:center;justify-content:center;font:800 40px Inter}
+/* phone */
+.phone{position:absolute;left:140px;top:430px;width:800px;height:1180px;border-radius:84px;background:#0B1426;padding:22px;box-shadow:0 40px 90px rgba(15,27,51,.35)}
+.screen{width:100%;height:100%;border-radius:64px;background:#E9EEF5;overflow:hidden;position:relative}
+.chead{position:relative;z-index:2;height:170px;background:var(--ink);display:flex;align-items:flex-end;padding:0 36px 26px;gap:22px;color:#fff}
+.chead img{width:84px;height:84px;border-radius:50%;background:var(--jade50)}
+.chead b{font:700 36px Inter;display:block}.chead span{font:500 26px Inter;color:#9FB0CC}
+.bub{position:absolute;max-width:600px;padding:22px 28px;border-radius:32px;font:500 32px/1.3 Inter;box-shadow:0 4px 14px rgba(15,27,51,.08)}
+.me{right:28px;background:#D7F5E6;border-bottom-right-radius:10px}
+.bot{left:28px;background:#fff;border-bottom-left-radius:10px}
+.bot small{display:block;font:600 24px Inter;color:var(--muted);margin-top:4px}
+.wave{display:flex;align-items:center;gap:7px;height:50px}
+.wave i{display:block;width:8px;border-radius:4px;background:var(--jade)}
+.play{width:52px;height:52px;border-radius:50%;background:var(--jade);margin-right:12px;position:relative}
+.play:after{content:"";position:absolute;left:20px;top:14px;border-left:17px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.rcpt{width:170px;height:210px;background:#fff;border-radius:10px;padding:16px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12);transform:rotate(-4deg)}
+.rcpt i{display:block;height:9px;border-radius:5px;background:#D5DCE7;margin:10px 0}
+.pdf{display:flex;align-items:center;gap:18px}
+.pdf .f{width:70px;height:86px;border-radius:12px;background:var(--navy2);color:#fff;font:800 22px Inter;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}
+.tag{display:inline-block;padding:6px 16px;border-radius:16px;background:var(--jade50);color:#0E7A57;font:700 24px Inter;margin-top:8px}
+/* budget */
+.seg{height:70px;display:inline-block}
+.leg{display:flex;align-items:center;gap:22px;padding:22px 0;border-top:2px solid #EEF2F8;font:700 36px Inter}
+.leg:first-of-type{border-top:0}
+.leg .sw{width:34px;height:34px;border-radius:10px}
+.leg span{font:500 26px Inter;color:var(--muted);display:block}
+.leg .sum{margin-left:auto;font:800 38px Inter}
+/* goals */
+.goal{position:absolute;left:70px;right:70px;height:230px;border-radius:40px;background:rgba(15,27,51,.62);border:2px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35);padding:34px 40px;color:#fff}
+.goal .top{display:flex;align-items:center;gap:26px}
+.egg{width:74px;height:92px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 30%,#FFE4A0,#F2B544 55%,#C98A1E)}
+.goal b{font:700 40px Inter;display:block}.goal span{font:500 28px Inter;color:#9FB0CC}
+.goal .pct{margin-left:auto;font:800 48px Unb,Inter;color:#fff}
+.gbar{height:22px;border-radius:11px;background:rgba(255,255,255,.12);margin-top:26px;overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:11px;background:var(--jade)}
+.badge{display:inline-block;margin-left:12px;padding:4px 14px;border-radius:14px;background:rgba(25,184,132,.2);color:#7FE3BE;font:700 22px Inter;vertical-align:middle}
+.btn{position:absolute;left:100px;right:100px;height:150px;border-radius:75px;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;font:800 44px Unb,Inter;box-shadow:0 20px 50px rgba(25,184,132,.45)}
+.verb{display:inline-block;padding:14px 34px;border-radius:40px;background:rgba(255,255,255,.85);border:2px solid #D5E9E0;font:700 40px Inter;color:var(--ink);margin:0 8px;box-shadow:0 8px 24px rgba(15,27,51,.08)}
+</style></head>
+<body><div id="stage">
+
+<!-- S1 hook: dreams + money leaking -->
+<section class="scene dark" id="s1">
+  <img class="bg" id="bg1a" src="ill/1_dream.jpg">
+  <img class="bg" id="bg1b" src="ill/2_wallet.jpg" style="opacity:0">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(15,27,51,0) 25%,rgba(15,27,51,.55) 34%,rgba(15,27,51,.55) 48%,rgba(15,27,51,0) 58%)" id="sh1"></div>
+  <div class="abs c h" id="s1a" style="top:640px;font-size:82px;padding:0 20px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.5)">Хотите накопить<br>на <span style="color:var(--jade)">мечту?</span></div>
+  <div class="abs c" id="chips" style="top:880px"><span class="chip" id="d1">Отпуск</span><span class="chip" id="d2">Ноутбук</span><span class="chip" id="d3">Свой дом</span></div>
+  <div class="abs c h" id="s1b" style="top:250px;font-size:80px;color:#C8D3E6;padding:0 60px;text-shadow:0 6px 30px rgba(0,0,0,.5)">а деньги куда-то<br>уходят…</div>
+</section>
+
+<!-- S2 meet Qaz -->
+<section class="scene dark" id="s2">
+  <img class="bg" id="bg2" src="ill/3_glow.jpg">
+  <div class="abs" id="glow2" style="left:90px;top:780px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(25,184,132,.35),rgba(25,184,132,0) 65%)"></div>
+  <img class="qaz" id="s2q" src="../../../brand/qaz-joy.png" style="width:640px;left:220px;top:760px">
+  <div class="abs c h" id="s2a" style="top:260px;font-size:96px">Знакомьтесь,<br>это <span style="color:var(--jade)">Qaz</span></div>
+  <div class="abs c" id="s2b" style="top:520px;font:600 46px Inter;color:#C8D3E6">ваш помощник по деньгам</div>
+</section>
+
+<!-- S3 records everything -->
+<section class="scene light" id="s3">
+  <img class="bg" id="bg3" src="ill/4_life.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.92) 0%,rgba(238,242,248,.75) 22%,rgba(238,242,248,.15) 40%,rgba(238,242,248,.1) 100%)"></div>
+  <div class="abs c h" id="s3t" style="top:130px;font-size:80px">Записывает<br><span style="color:var(--jade)">все траты</span></div>
+  <div class="abs c" id="s3s" style="top:340px;font:600 34px Inter;color:var(--muted)">голосом · текстом · по чеку · из выписки</div>
+  <div class="phone" id="ph"><div class="screen">
+    <div class="chead"><img src="../../../brand/mascot-128.png"><div><b>Qaz · Qazna</b><span>в сети</span></div></div>
+    <div class="bub me" id="m1" style="top:200px"><div style="display:flex;align-items:center"><div class="play"></div><div class="wave" id="wv"></div><span style="font:600 24px Inter;color:#3B6B57;margin-left:14px">0:03</span></div>
+      <div style="margin-top:10px;font-style:italic;color:#2D4A3E">«такси 3 500»</div></div>
+    <div class="bub bot" id="r1" style="top:410px">Записал: <b>Такси −3 500 ₸</b><br><span class="tag">Транспорт</span></div>
+    <div class="bub me" id="m2" style="top:580px;padding:18px"><div class="rcpt"><div style="font:800 20px Inter;color:#0F1B33;text-align:center">ЧЕК</div><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i><i></i><div style="font:800 20px Inter;color:#0F1B33;text-align:right">8 450</div></div></div>
+    <div class="bub bot" id="r2" style="top:860px">Чек: <b>Продукты −8 450 ₸</b><br><span class="tag">Еда</span></div>
+    <div class="bub me" id="m3" style="top:1030px"><div class="pdf"><div class="f">PDF</div><div><b style="font:700 30px Inter">Выписка_декабрь.pdf</b><small style="display:block;font:500 24px Inter;color:#3B6B57">банковская выписка</small></div></div></div>
+    <div class="bub bot" id="r3" style="top:1190px">Добавил траты из выписки ✓<br><small>и разложил по категориям</small></div>
+  </div></div>
+</section>
+
+<!-- S4 budget -->
+<section class="scene light" id="s4">
+  <img class="bg" id="bg4" src="ill/5_desk.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.9) 0%,rgba(238,242,248,.6) 20%,rgba(238,242,248,0) 34%)"></div>
+  <div class="abs c h" id="s4t" style="top:150px;font-size:80px">Считает<br><span style="color:var(--jade)">бюджет на месяц</span></div>
+  <div class="card abs" id="bud" style="left:70px;right:70px;top:470px;padding:50px 50px 30px">
+    <div style="font:600 34px Inter;color:var(--muted)">Доход в декабре</div>
+    <div class="h" style="font-size:110px;margin:14px 0 34px" id="inc">0 ₸</div>
+    <div style="border-radius:24px;overflow:hidden;display:flex;height:70px;background:#EEF2F8">
+      <i class="seg" id="g1" style="background:#1D3060;width:0"></i><i class="seg" id="g2" style="background:#8FA3C7;width:0"></i><i class="seg" id="g3" style="background:#19B884;width:0"></i></div>
+    <div style="margin-top:26px">
+      <div class="leg" id="l1"><div class="sw" style="background:#1D3060"></div><div>Платежи<span>рассрочка, коммуналка, садик</span></div><div class="sum">180 000 ₸</div></div>
+      <div class="leg" id="l2"><div class="sw" style="background:#8FA3C7"></div><div>На жизнь<span>еда, транспорт, остальное</span></div><div class="sum">200 000 ₸</div></div>
+      <div class="leg" id="l3"><div class="sw" style="background:#19B884"></div><div>В копилку<span>на ваши цели</span></div><div class="sum" style="color:#0E7A57">70 000 ₸</div></div>
+    </div>
+  </div>
+  <div class="abs" id="s4n" style="left:70px;right:70px;top:1440px;background:var(--jade50);border-radius:30px;padding:30px 36px;font:600 34px/1.35 Inter;color:#0E7A57">Qaz напомнит о платежах заранее и подскажет, сколько можно тратить сегодня</div>
+  <img class="qaz" id="s4q" src="../../../brand/qaz-praise.png" style="width:300px;left:740px;top:1560px">
+</section>
+
+<!-- S5 goals -->
+<section class="scene dark" id="s5">
+  <img class="bg" id="bg5" src="ill/6_islands.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(15,27,51,.75) 0%,rgba(15,27,51,0) 22%,rgba(15,27,51,0) 60%,rgba(15,27,51,.8) 85%)"></div>
+  <div class="abs h" id="s5t" style="left:70px;top:150px;font-size:80px">Копит на<br><span style="color:var(--jade)">ваши цели</span></div>
+  <div class="goal" id="q1" style="top:470px"><div class="top"><div class="egg"></div><div><b>Отпуск <span class="badge">семейная</span></b><span>по 15 000 ₸ в неделю</span></div><div class="pct" id="p1">0%</div></div><div class="gbar"><i id="b1"></i></div></div>
+  <div class="goal" id="q2" style="top:730px"><div class="top"><div class="egg"></div><div><b>Ноутбук</b><span>по 10 000 ₸ в неделю</span></div><div class="pct" id="p2">0%</div></div><div class="gbar"><i id="b2"></i></div></div>
+  <div class="goal" id="q3" style="top:990px"><div class="top"><div class="egg"></div><div><b>Подушка безопасности</b><span>3 месяца расходов</span></div><div class="pct" id="p3">0%</div></div><div class="gbar"><i id="b3"></i></div></div>
+  <div class="abs" id="s5n" style="left:70px;top:1330px;width:560px;font:600 40px/1.35 Inter;color:#E3EAF5;text-shadow:0 4px 20px rgba(0,0,0,.6)">Qaz подскажет, сколько откладывать, и похвалит за каждый шаг</div>
+  <img class="qaz" id="s5q" src="../../../brand/qaz-joy.png" style="width:420px;left:630px;top:1300px">
+</section>
+
+<!-- S6 brand + CTA -->
+<section class="scene light" id="s6">
+  <img class="bg" id="bg6" src="ill/7_nest.jpg">
+  <div class="abs" id="glow" style="left:240px;top:40px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(25,184,132,.30),rgba(25,184,132,0) 65%)"></div>
+  <img class="qaz" id="s6q" src="../../../brand/qaz.png" style="width:400px;left:340px;top:70px;filter:drop-shadow(0 24px 30px rgba(15,27,51,.25))">
+  <div class="abs c h" id="logo" style="top:610px;font-size:150px;color:var(--ink)">Qazna</div>
+  <div class="abs c" id="verbs" style="top:815px"><span class="verb" id="v1">Записываем</span><span class="verb" id="v2">Считаем</span><br><span class="verb" id="v3" style="margin-top:22px;background:var(--jade);border-color:var(--jade);color:#fff">Копим</span></div>
+  <div class="btn" id="btn" style="top:1100px">Написать Qaz в WhatsApp</div>
+  <div class="abs c" id="free" style="top:1285px;font:700 40px Inter;color:#0E7A57">Начните бесплатно · ссылка в профиле</div>
+  <div class="abs c" id="disc" style="top:1850px;font:600 26px Inter;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)">Суммы в ролике — пример</div>
+</section>
+
+</div>
+<script>
+// Line start times of the voiceover (seconds). Replaced by real timings after the voice is made.
+window.LINES = window.LINES || [0.4, 4.0, 5.8, 11.6, 16.2, 22.8, 25.9];
+window.DUR = window.DUR || 30;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eb=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function set(id,o,tx=0,ty=0,s=1,r=0){const e=$(id);e.style.opacity=o;e.style.transform=`translate(${tx}px,${ty}px) scale(${s}) rotate(${r}deg)`}
+function pop(id,t,at,dur=.45,dy=60){const p=seg(t,at,at+dur);set(id,eo(p),0,(1-eo(p))*dy,.9+.1*eb(p))}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+const wv=$('wv');for(let i=0;i<20;i++)wv.appendChild(document.createElement('i'));
+// slow camera move on background: scale s0->s1, drift dx,dy over scene a..b
+function kb(id,t,a,b,s0,s1,dx,dy){const p=eio(seg(t,a-.3,b+.3));$(id).style.transform=`translate(${dx*p}px,${dy*p}px) scale(${s0+(s1-s0)*p})`}
+function render(t){
+  const L=window.LINES, D=window.DUR;
+  const S=[['s1',0,L[1]],['s2',L[1],L[2]],['s3',L[2],L[3]],['s4',L[3],L[4]],['s5',L[4],L[5]],['s6',L[5],D]];
+  for(const [id,a,b] of S){const f=.3;const i=a===0?1:seg(t,a-f/2,a+f/2);const out=b>=D?0:seg(t,b-f/2,b+f/2);const o=cl(i*(1-out));$(id).style.opacity=o;$(id).style.display=o>0?'block':'none'}
+  // S1
+  pop('s1a',t,.05,.45,50);
+  ['d1','d2','d3'].forEach((d,i)=>{const p=seg(t,.5+i*.2,.9+i*.2);set(d,eo(p),0,(1-eo(p))*50+Math.sin(t*2+i)*5,.85+.15*eb(p))});
+  {const sw=L[0]+1.6,x=seg(t,sw,sw+.5);
+   kb('bg1a',t,0,sw+.5,1.12,1.0,0,40); $('bg1a').style.opacity=1-x;
+   kb('bg1b',t,sw,L[1],1.0,1.1,0,-30); $('bg1b').style.opacity=x;
+   const o=1-x; $('sh1').style.opacity=o; if(x>0){$('s1a').style.opacity=o;$('chips').style.opacity=o}else{$('chips').style.opacity=1}}
+  pop('s1b',t,L[0]+1.8,.45,40);
+  // S2
+  kb('bg2',t,L[1],L[2],1.15,1.0,0,0);
+  {const a=L[1],p=seg(t,a,a+.55);set('s2q',eo(p),0,(1-eo(p))*260+Math.sin(t*2.6)*12,.7+.3*eb(p),Math.sin(t*1.8)*3);$('glow2').style.opacity=p}
+  pop('s2a',t,L[1]+.3,.45,50); pop('s2b',t,L[1]+.6,.45,30);
+  // S3
+  {const a=L[2],span=L[3]-L[2];
+   kb('bg3',t,a,L[3],1.08,1.0,-30,-20);
+   pop('s3t',t,a+.05,.45,50); pop('s3s',t,a+.3,.4,20);
+   {const p=seg(t,a,a+.5);set('ph',eo(p),0,(1-eo(p))*300,1)}
+   const st=k=>a+.5+k*(span-1)/6;
+   pop('m1',t,st(0),.35,40);pop('r1',t,st(1),.35,40);pop('m2',t,st(2),.35,40);pop('r2',t,st(3),.35,40);pop('m3',t,st(4),.35,40);pop('r3',t,st(5),.35,40);
+   // scroll chat up as it fills
+   const sc=-eio(seg(t,st(4)-.35,st(4)))*270;
+   ['m2','r2','m3','r3','m1','r1'].forEach(id=>{const e=$(id);e.style.marginTop=sc+'px'});
+   [...wv.children].forEach((b,i)=>{const act=t>st(0)&&t<st(0)+1;b.style.height=(act?12+Math.abs(Math.sin(t*14+i*1.7))*34:10+((i*37)%28))+'px'});}
+  // S4
+  {const a=L[3];
+   kb('bg4',t,a,L[4],1.0,1.1,20,30);
+   pop('s4t',t,a+.05,.45,50);
+   {const p=seg(t,a+.2,a+.7);set('bud',eo(p),0,(1-eo(p))*200,1)}
+   const p=eio(seg(t,a+.5,a+1.6));$('inc').textContent=fmt(Math.round(p*450000/1000)*1000);
+   $('g1').style.width=eio(seg(t,a+1.4,a+2.0))*40+'%';$('g2').style.width=eio(seg(t,a+1.9,a+2.5))*44.4+'%';$('g3').style.width=eio(seg(t,a+2.4,a+3.0))*15.6+'%';
+   pop('l1',t,a+1.4,.35,20);pop('l2',t,a+1.9,.35,20);pop('l3',t,a+2.4,.35,20);
+   pop('s4n',t,a+3.0,.4,30);
+   {const q=seg(t,a+3.2,a+3.7);set('s4q',eo(q),(1-eo(q))*200,Math.sin(t*3)*8,1,Math.sin(t*2)*3)}}
+  // S5
+  {const a=L[4];
+   kb('bg5',t,a,L[5],1.14,1.0,0,-40);
+   pop('s5t',t,a+.05,.45,50);
+   [['q1','p1','b1',62],['q2','p2','b2',35],['q3','p3','b3',48]].forEach(([q,pp,bb,v],i)=>{const at=a+.5+i*.5;const p=seg(t,at,at+.4);set(q,eo(p),(1-eo(p))*-180,0,1);const f=eio(seg(t,at+.3,at+1.6))*v;$(bb).style.width=f+'%';$(pp).textContent=Math.round(f)+'%'});
+   pop('s5n',t,a+2.4,.45,30);
+   {const q=seg(t,a+2.6,a+3.1);set('s5q',eo(q),(1-eo(q))*240,Math.sin(t*3)*10,1,Math.sin(t*2.2)*4)}}
+  // S6
+  {const a=L[5];
+   kb('bg6',t,a,D,1.0,1.08,0,-20);
+   const p=seg(t,a,a+.6);set('s6q',eo(p),0,(1-eo(p))*240+Math.sin(t*2.6)*12,.8+.2*eb(p),Math.sin(t*1.8)*3);$('glow').style.opacity=p*(.75+.25*Math.sin(t*3));
+   pop('logo',t,a+.3,.5,60);
+   pop('v1',t,a+.8,.35,30);pop('v2',t,a+1.3,.35,30);pop('v3',t,a+1.8,.35,30);
+   const c=L[6];
+   {const q=seg(t,c,c+.5);const pulse=t>c+.8?1+.035*Math.sin((t-c-.8)*6):1;set('btn',eo(q),0,(1-eo(q))*80,(.9+.1*eb(q))*pulse)}
+   pop('free',t,c+.5,.45,30);
+   $('disc').style.opacity=seg(t,c+.9,c+1.3);}
+}
+window.render=render;
+render(0);
+</script>
+</body></html>
