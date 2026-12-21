@@ -117,7 +117,13 @@ def upload_image(path):
 def deliver(to, replies):
     for r in replies:
         try:
-            if "image" in r:
+            if r.get("contact"):  # визитка «Qazna»: сохранив её, клиент видит в списке чатов имя, а не номер
+                send(to, {"type": "contacts", "contacts": [{
+                    "name": {"formatted_name": "Qazna", "first_name": "Qazna"},
+                    "org": {"company": "Qazna"},
+                    "phones": [{"phone": "+" + NUMBER, "wa_id": NUMBER, "type": "WORK"}],
+                    "urls": [{"url": "https://qazna-kz.vercel.app/", "type": "WORK"}]}]})
+            elif "image" in r:
                 send(to, {"type": "image", "image": {"id": upload_image(r["image"]), "caption": r.get("caption", "")[:1000]}})
             else:
                 send(to, {"type": "text", "text": {"body": r["text"][:4000]}})

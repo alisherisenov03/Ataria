@@ -165,7 +165,9 @@ class Assistant(SocialMixin, MoreMixin):
             extra = {"text": self.L(f"Всё, что вы пишете здесь, видно и в приложении: {link}\nНе пересылайте ссылку — по ней видны ваши траты.",
                                     f"Мұнда жазғаныңыздың бәрі қосымшада да көрінеді: {link}\nСілтемені ешкімге жібермеңіз — ол арқылы шығындарыңыз көрінеді.")}
             self.s.log(uid, "out", extra["text"])
-            out = list(out) + [extra]
+            save = {"text": self.L("Сохраните мой контакт ниже — тогда в списке чатов будет «Qazna», а не номер.",
+                                   "Төмендегі контактімді сақтаңыз — сонда чаттар тізімінде нөмір емес, «Qazna» көрінеді.")}
+            out = list(out) + [extra, save, {"contact": True, "text": ""}]
         return out
 
     def _handle(self, uid, text, now=None, name=None):
@@ -186,6 +188,9 @@ class Assistant(SocialMixin, MoreMixin):
                 self.s.log(uid, "out", r["text"])
             return out
         low = text.strip().lower().replace("ё", "е")
+        if re.fullmatch(r"(контакт|визитка|сохранить контакт|байланыс|визитка жібер)[.!?]*", low):
+            return [{"text": self.L("Сохраните контакт — в списке чатов будет «Qazna».", "Контактіні сақтаңыз — чаттар тізімінде «Qazna» көрінеді.")},
+                    {"contact": True, "text": ""}]
         if re.fullmatch(r"(удалить|удали|сотри)( все| всё)? мои данные|деректерімді өшіру", low):
             out = [{"text": self.L("Удалить все ваши записи, цели, платежи и переписку с Qaz без возможности восстановить? "
                                    "Если да — напишите: удалить навсегда",

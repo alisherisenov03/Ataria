@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Qazna — управление</title>
+<style>
+body{margin:0;font:16px/1.45 Inter,system-ui,sans-serif;background:#0F1B33;color:#fff;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 22px Unbounded,system-ui,sans-serif;margin:0 0 4px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:#C9D3E6}
+input{height:50px;border:0;border-radius:14px;padding:0 14px;font:600 17px Inter,system-ui,sans-serif;color:#0F1B33}
+button{height:52px;border:0;border-radius:14px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;background:#19B884;color:#0F1B33}
+button.alt{background:#1D3060;color:#fff;border:1px solid #3A4C72}
+button:focus-visible,input:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+#out{background:#15244A;border-radius:14px;padding:14px;white-space:pre-wrap;min-height:24px}
+.ok{color:#9ADFC6}.err{color:#F7A8A8}small{color:#8E9BB8}
+</style></head><body><main>
+<h1>Qazna — управление</h1>
+<small>Пароль — значение QAZNA_ADMIN_KEY из Railway. Он запоминается только в этом браузере.</small>
+<label>Пароль<input id="key" type="password" autocomplete="current-password"></label>
+<label>Номер клиента или код из комментария к оплате<input id="who" placeholder="87006604213 или 34AC00" autocomplete="off"></label>
+<button onclick="run('plus')">Оплата получена — включить Plus на 30 дней</button>
+<button class="alt" onclick="run('end')">Закончить пробный период (для проверки)</button>
+<button class="alt" onclick="run('stats')">Статистика переходов и клиентов</button>
+<div id="out" role="status" aria-live="polite"></div>
+</main><script>
+const $ = id => document.getElementById(id);
+$('key').value = localStorage.qaznaAdmin || '';
+async function run(action) {
+  const key = $('key').value.trim(), who = $('who').value.trim(), out = $('out');
+  if (!key) { out.className = 'err'; out.textContent = 'Введите пароль.'; return; }
+  if (action !== 'stats' && !who) { out.className = 'err'; out.textContent = 'Введите номер клиента или код.'; return; }
+  out.className = ''; out.textContent = 'Секунду…';
+  try {
+    const r = await fetch('/admin/api', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key, action, who, days: 30})});
+    const j = await r.json();
+    if (r.ok) localStorage.qaznaAdmin = key;
+    out.className = r.ok ? 'ok' : 'err';
+    out.textContent = j.text || JSON.stringify(j, null, 2);
+  } catch (e) { out.className = 'err'; out.textContent = 'Нет связи с сервером.'; }
+}
+</script></body></html>

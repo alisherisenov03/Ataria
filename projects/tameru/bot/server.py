@@ -171,20 +171,22 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if p == "/admin/wa-profile":  # поставить логотип и описание профиля WhatsApp, показать статус имени
-            key = os.environ.get("QAZNA_ADMIN_KEY", "")
-            if not key or not hmac.compare_digest(qs.get("key", ""), key) or not whatsapp.enabled():
+            key = os.environ.get("QAZNA_ADMIN_KEY", "").strip()
+            if not key or not hmac.compare_digest(qs.get("key", "").strip(), key) or not whatsapp.enabled():
                 return self._send(404, {"error": "not found"})
             return self._send(200, whatsapp.set_profile())
         if p == "/admin/stats":  # сколько переходов по меткам и сколько людей
-            key = os.environ.get("QAZNA_ADMIN_KEY", "")
-            if not key or not hmac.compare_digest(qs.get("key", ""), key):
+            key = os.environ.get("QAZNA_ADMIN_KEY", "").strip()
+            if not key or not hmac.compare_digest(qs.get("key", "").strip(), key):
                 return self._send(404, {"error": "not found"})
             rows = A.s.q("select kind, source, medium, campaign, count(*) n from visits group by 1,2,3,4 order by n desc")
             users = A.s.q("select coalesce(sum(id glob '[0-9]*'),0) wa, coalesce(sum(id like 'w%'),0) web from users")[0]
             return self._send(200, {"visits": rows, "users": users})
+        if p == "/admin":
+            p = "/admin.html"
         if p == "/admin/plus":  # владелец включает Plus после оплаты в Kaspi: ?key=…&who=номер или код&days=30
-            key = os.environ.get("QAZNA_ADMIN_KEY", "")
-            if not key or not hmac.compare_digest(qs.get("key", ""), key):
+            key = os.environ.get("QAZNA_ADMIN_KEY", "").strip()
+            if not key or not hmac.compare_digest(qs.get("key", "").strip(), key):
                 return self._send(404, {"error": "not found"})
             try:
                 days = max(1, min(400, int(qs.get("days") or 30)))
@@ -267,6 +269,29 @@ class H(BaseHTTPRequestHandler):
             data = json.loads(raw or b"{}") if u.path not in ("/api/voice", "/api/upload") else {}
         except ValueError:
             return self._send(400, {"error": "json"})
+        if u.path == "/admin/api":  # страница /admin: оплата Plus, проверка пробного периода, статистика
+            key = os.environ.get("QAZNA_ADMIN_KEY", "").strip()
+            if not key or not hmac.compare_digest(str(data.get("key") or "").strip(), key):
+                time.sleep(1)  # замедляем подбор пароля
+                return self._send(403, {"text": "Неверный пароль. Скопируйте значение QAZNA_ADMIN_KEY из Railway → qazna-server → Variables."})
+            act, who = data.get("action"), str(data.get("who") or "")
+            if act == "stats":
+                rows = A.s.q("select kind, source, medium, campaign, count(*) n from visits group by 1,2,3,4 order by n desc")
+                us = A.s.q("select coalesce(sum(id glob '[0-9]*'),0) wa, coalesce(sum(id like 'w%'),0) web, "
+                           "coalesce(sum(plus_until >= date('now')),0) plus from users")[0]
+                lines = [f"Клиентов: WhatsApp {us['wa']}, сайт {us['web']}. С активным Plus или пробным периодом: {us['plus']}.", "",
+                         "Переходы по меткам:"] + [f"• {r['kind']}: {r['source']} / {r['medium'] or '—'}{' / ' + r['campaign'] if r['campaign'] else ''} — {r['n']}" for r in rows]
+                return self._send(200, {"text": "\n".join(lines if rows else lines[:2] + ["Переходов по меткам пока нет."])})
+            with LOCK:
+                r = A.end_plus(who) if act == "end" else A.activate_plus(who, 30) if act == "plus" else None
+            if not r:
+                return self._send(404, {"text": "Клиент не найден. Проверьте номер (так, как он пишет в WhatsApp) или код из профиля. Клиент должен хотя бы раз написать Qaz."})
+            d = r["plus_until"]
+            if act == "plus" and r["user"].isdigit() and whatsapp.enabled():  # клиенту из WhatsApp — сообщение в чат
+                msg = f"Оплата получена, спасибо! Qazna Plus работает до {d[8:10]}.{d[5:7]}.{d[:4]}."
+                threading.Thread(target=whatsapp.deliver, args=(r["user"], [{"text": msg}]), daemon=True).start()
+            return self._send(200, {"text": (f"Пробный период закончен для {r['user']}. Теперь напишите боту «сколько можно тратить» — он предложит Plus."
+                                             if act == "end" else f"Plus включён для {r['user']} до {d[8:10]}.{d[5:7]}.{d[:4]}. Клиенту отправлено сообщение.")})
         if u.path == "/api/signup":
             ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
             now_t = time.time()
