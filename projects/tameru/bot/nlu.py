@@ -155,7 +155,7 @@ def count_months(text):
 
 def deadline(text, today):
     t = norm(text)
-    m = re.search(r"к\s*(\d{1,2})\s*(" + MONTH_RE + r")\w*", t) or \
+    m = re.search(r"(?<!\w)(?:к|до)\s*(\d{1,2})\s*(" + MONTH_RE + r")\w*", t) or \
         re.search(r"(\d{1,2})\s*-?\s*(" + MONTH_RE + r")\w*\s*(?:дейін|қарай)", t)
     if not m:
         return None
@@ -207,6 +207,30 @@ def intent(text):
     t = norm(text)
     if re.fullmatch(r"(вход|войти|сайт|приложение|ссылка|личный кабинет|кіру|қосымша|сілтеме|сайтқа кіру)[.!?]*", t):
         return "login"
+    if re.fullmatch(r"(пригласи\w*( в семью)?|(общий|семейный) бюджет|отбасын шақыр\w*|отбасылық бюджет)[.!?]*", t):
+        return "fam_invite"
+    if re.fullmatch(r"(семья|отбасы)\s*\d{6}", t):
+        return "fam_join"
+    if re.fullmatch(r"(выйти из семьи|выйти из общего бюджета|отбасыдан шығу)[.!?]*", t):
+        return "fam_leave"
+    if re.fullmatch(r"((моя )?семья|отбасым|отбасы)[.!?]*", t):
+        return "fam_list"
+    if re.match(r"^(удали|убери)\w* из семьи|^отбасыдан (өшір|алып таста)", t):
+        return "fam_del"
+    if re.match(r"^(добав\w* в семью|в семью|отбасыға қос\w*)", t):
+        return "fam_add"
+    if re.fullmatch(r"((мои )?долги|кто мне должен|кому я должн\w*|қарыздар\w*)[.!?]*", t):
+        return "debt_list"
+    if re.fullmatch(r"((мои )?подписки|жазылымдар\w*)[.!?]*", t):
+        return "sub_list"
+    if re.match(r"^(отмени|удали|отключи|убери)\w* подписк|жазылым\w* (өшір|тоқтат)", t):
+        return "sub_del"
+    if money(t) is not None and re.search(r"(вернул|вернула|вернули|отдал долг|отдала долг|қайтарды|қайтардым)", t):
+        return "debt_ret"
+    if money(t) is not None and re.search(r"(в долг|одолжил|одолжила|занял|заняла|қарызға|қарыз ал|қарыз бер)", t):
+        return "debt_add"
+    if money(t) is not None and re.search(r"(подписк|жазылым)", t):
+        return "sub_add"
     if t in ("/start", "start", "старт") or re.match(r"^(привет|салем|сәлем|здравствуй|помощь|помоги|что ты умеешь|меню|\?|көмек|мәзір|не істей)", t):
         return "help"
     if re.match(r"^(отмена|отмени|удали последн|ошибся|ошиблась|болдырма|жой|қате)", t):

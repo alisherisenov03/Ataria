@@ -57,6 +57,7 @@ window.fetch=async(u,o)=>{u=String(u);
   const k=Object.keys(D).find(k=>k===t)||Object.keys(D).find(k=>t.includes(k.split(' ').pop())||k.includes(t));
   const body=k?D[k]:/\\d/.test(t)?{replies:[{text:'Это демо: запись не сохраняется. В полной версии Qaz запишет «'+t+'» и сразу пересчитает бюджет.'}]}:{replies:[{text:'Это демо-страница без сервера: здесь Qaz отвечает только на примеры — «сколько можно тратить», «отчёт за неделю», «мои рассрочки», «мои цели», «бүгін қанша жұмсауға болады». Полная версия понимает любые траты текстом и голосом.'}]};
   return new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});}
+ if(u.startsWith('/api/upload'))return J({replies:[{text:'В полной версии Qaz прочитает чек (сумму и магазин) или выписку Kaspi в PDF и запишет траты. Это демо: файл никуда не отправлен.'}]});
  if(u.startsWith('/api/voice'))return new Response(JSON.stringify({replies:[{text:'Голос работает в полной версии.'}]}));
  return real(u,o)};}
 </script>'''

@@ -15,8 +15,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#0A1428;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-.app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:var(--sand);overflow:hidden}
-header.ah{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:12px;view-transition-name:app-head}
+.app{position:relative;width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:var(--sand);overflow:hidden}
+main{background:linear-gradient(180deg,var(--ink) 0,#16264D 96px,rgba(238,242,248,0) 96px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%231D3060' stroke-width='2.2' stroke-linecap='round' opacity='.07'%3E%3Cpath d='M48 62c-14 0-20-10-15-18 4-6 13-5 13 2 0 4-4 5-6 3M48 62c14 0 20-10 15-18-4-6-13-5-13 2 0 4 4 5 6 3M48 62v14M42 82h12'/%3E%3Cpath d='M0 14c7 0 10-5 7-9M96 14c-7 0-10-5-7-9M0 14h8M88 14h8'/%3E%3C/g%3E%3C/svg%3E") 0 0/96px 96px,linear-gradient(180deg,#EEF2F8,#E6EDF6);background-attachment:local,local,local}
+header.ah{background:linear-gradient(180deg,#0A1428,var(--ink));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:12px;view-transition-name:app-head}
 header.ah h1{font-size:19px;color:#fff}header.ah p{margin:2px 0 0;color:#A6E9CF;font-size:13px}
 header.ah .sp{flex:1}header.ah .logo{width:34px;height:34px;border-radius:50%;background:var(--jade)}
 .av{display:inline-flex;align-items:flex-end;justify-content:center;border-radius:50%;overflow:hidden;flex:none}
@@ -67,7 +68,7 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 .bot img{display:block;width:100%;border-radius:12px;margin-bottom:6px}
 .send{display:flex;gap:8px;position:sticky;bottom:0;padding-top:6px;background:var(--sand)}
 .send input{flex:1;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.round{width:48px;height:48px;border:none;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.round{width:46px;height:46px;border:none;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .round.rec{background:var(--gold);color:var(--ink)}
 /* аватар */
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -83,11 +84,11 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 /* аватар: слой с очками/аксессуарами поверх картинки */
 .av .fig{position:relative;width:92%;aspect-ratio:1;display:block}.av .fig img,.av .fig svg{position:absolute;inset:0;width:100%;height:100%}
 /* быстрые действия */
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .act{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:#fff;border-radius:18px;padding:12px 4px 10px;box-shadow:var(--shadow);font:700 12px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:transform .2s var(--ease)}
 .act:active{transform:scale(.96)}
-.act i{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--jade-soft);color:#0B7A57;font-style:normal;font-size:20px;font-weight:800}
-.act.inc i{background:#E7ECF7;color:var(--ink2)}.act.bill i{background:var(--gold-soft);color:#7A5300}.act.goal i{background:#E1F4EC;color:#0B7A57}
+.act i{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--jade-soft);color:#0B7A57;font-style:normal;font-size:20px;font-weight:800}
+.act.debt i{background:#FBE7E4;color:#A8432F}.act.inc i{background:#E7ECF7;color:var(--ink2)}.act.bill i{background:var(--gold-soft);color:#7A5300}.act.goal i{background:#E1F4EC;color:#0B7A57}
 .mini{border:0;border-radius:10px;background:var(--ink);color:#fff;font:700 12px Inter,sans-serif;padding:8px 10px;cursor:pointer;white-space:nowrap}
 .mini.ok{background:var(--jade-soft);color:#0B7A57}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -107,7 +108,7 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 .go{height:52px;border:0;border-radius:16px;background:var(--jade);color:#04281B;font:800 16px Inter,sans-serif;cursor:pointer}
 .go:disabled{opacity:.45;cursor:default}
 .ghost{height:46px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer;padding:0 14px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.4;max-width:min(420px,92vw);white-space:pre-wrap;transition:opacity .25s,transform .3s var(--ease);z-index:30;pointer-events:none;box-shadow:0 10px 30px rgba(10,20,40,.3)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(420px,92vw);white-space:pre-wrap;transition:opacity .25s,transform .3s var(--ease);z-index:30;pointer-events:none;box-shadow:0 10px 30px rgba(10,20,40,.3)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #CBD5E5;background:#fff;font:700 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
@@ -119,6 +120,35 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0B7A57;background:var(--jade-soft);border-radius:999px;padding:5px 10px;align-self:flex-start}
 .badge.off{color:#7A5300;background:var(--gold-soft)}
 [hidden]{display:none!important}
+.sec{display:flex;align-items:center;gap:10px}.sec h2{flex:1}
+.ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:20px;height:20px}
+.i-jade{background:var(--jade-soft);color:#0B7A57}.i-gold{background:var(--gold-soft);color:#8A5D00}.i-navy{background:#E4EAF6;color:var(--ink2)}.i-rose{background:#FBE7E4;color:#A8432F}.i-sky{background:#E2F0FB;color:#24689B}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;overflow:hidden;border:0;text-align:left;border-radius:20px;padding:12px 12px 10px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font:800 14px Inter,sans-serif;color:#fff;cursor:pointer;box-shadow:var(--shadow)}
+.tile small{font:500 11.5px Inter,sans-serif;opacity:.85}
+.tile .ti{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.tile .ti svg{width:20px;height:20px}
+.tile::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.1)}
+.t-fam{background:linear-gradient(135deg,#1D3060,#2E4A86)}.t-rcp{background:linear-gradient(135deg,#0E8F66,#19B884)}.t-ap{background:linear-gradient(135deg,#0F1B33,#3A4C72)}
+.ill{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 18px;background:#fff;border-radius:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ill::before{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:radial-gradient(120px 60px at 50% 100%,var(--jade-soft),transparent)}
+.ill img{position:relative;height:130px}.ill b{font:700 17px Unbounded,sans-serif}.ill p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.ppl{display:flex;flex-direction:column;gap:10px}
+.pp{display:flex;align-items:center;gap:12px}
+.ini{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 16px Unbounded,sans-serif;color:#fff;flex:none}
+.pp .n{flex:1;min-width:0}.pp .n b{display:block;font-size:15px}.pp .n span{font-size:12.5px;color:var(--muted)}
+.stack-av{display:flex}.stack-av .ini{width:34px;height:34px;font-size:13px;border:2px solid #fff;margin-left:-8px}.stack-av .ini:first-child{margin-left:0}
+.debt{display:flex;align-items:center;gap:12px}.debt .n{flex:1;min-width:0}.debt .n b{display:block}.debt .n span{font-size:12.5px;color:var(--muted)}
+.amt-in{color:#0B7A57;font-weight:800}.amt-out{color:#A8432F;font-weight:800}
+.back{border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.sug{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--gold-soft)}
+.sug .n{flex:1;font-size:14px}
+.sub-r{display:flex;align-items:center;gap:10px}.sub-r .n{flex:1;min-width:0}.sub-r .n b{display:block}
+.lab{margin:4px 0 -2px;font-size:13px;font-weight:600;color:var(--muted)}
+.fam-link{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.m.wait{opacity:.65;font-style:italic}.m.me img{max-width:180px;border-radius:12px;display:block;margin-bottom:6px}
+
 .stack{display:flex;flex-direction:column;gap:12px}
 @view-transition{navigation:auto}
 @keyframes in-r{from{opacity:0;transform:translateX(28px)}}@keyframes in-l{from{opacity:0;transform:translateX(-28px)}}@keyframes out-l{to{opacity:0;transform:translateX(-28px)}}@keyframes out-r{to{opacity:0;transform:translateX(28px)}}
@@ -167,6 +197,7 @@ async function api(path, body) {
   const headers = TOK ? {Authorization: 'Bearer ' + TOK} : {};
   const raw = body instanceof Blob;
   if (body !== undefined && !raw) headers['Content-Type'] = 'application/json';
+  if (raw && body.type) headers['Content-Type'] = body.type;
   const r = await fetch(url, {method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body)});
   if (r.status === 401) { LOGIN = true; render(); throw new Error('login'); }
   return r.json();
@@ -255,26 +286,33 @@ function sheet(title, body, onok, okLabel = 'Записать') {
 }
 const val = (bg, n) => (bg.querySelector(`[name="${n}"]`)?.value || '').trim();
 const num = (bg, n) => Math.round(parseFloat(val(bg, n).replace(/\s/g, '').replace(',', '.')) || 0);
-const picked = bg => bg.querySelector('.chip[aria-pressed="true"]')?.dataset.v || '';
+const picked = (bg, g) => bg.querySelector((g ? `[data-g="${g}"] ` : '') + '.chip[aria-pressed="true"]')?.dataset.v || '';
 const field = (label, name, attrs = '') => `<label class="fld">${label}<input name="${name}" ${attrs}></label>`;
 const money = (label, name = 'sum') => field(label, name, 'inputmode="numeric" autocomplete="off" placeholder="0 ₸" required');
 const dayF = (label = 'Какого числа') => field(label, 'day', 'inputmode="numeric" type="number" min="1" max="31" placeholder="10" required');
 const CATS = ['Продукты', 'Кафе', 'Транспорт', 'Дом и связь', 'Дети', 'Здоровье', 'Одежда', 'Развлечения', 'Подарки', 'Красота', 'Другое'];
-const chips = (list, on, sel = 0) => `<div class="chips" ${on ? `data-on="${on}"` : ''}>${list.map((c, i) => `<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${i === sel}">${esc(c)}</button>`).join('')}</div>`;
+const chips = (list, on, sel = 0, g = '') => `<div class="chips" ${on ? `data-on="${on}"` : ''} ${g ? `data-g="${g}"` : ''}>${list.map((c, i) => `<button type="button" class="chip" data-v="${esc(c)}" aria-pressed="${i === sel}">${esc(c)}</button>`).join('')}</div>`;
 
 function addExpense() {
-  sheet('Новая трата', chips(CATS) + money('Сумма'), bg => { const s = num(bg, 'sum'); return s > 0 && `${picked(bg).toLowerCase()} ${s}`; });
+  const fam = famNames();
+  sheet('Новая трата', chips(CATS, '', 0, 'cat') + money('Сумма')
+    + (fam.length ? `<p class="lab">Для кого</p>` + chips(['Общее', ...fam], '', 0, 'who') : ''),
+    bg => { const s = num(bg, 'sum'), w = picked(bg, 'who'); return s > 0 && `${picked(bg, 'cat').toLowerCase()} ${s}` + (w && w !== 'Общее' ? ` для ${w}` : ''); });
 }
 function addIncome() {
-  sheet('Зарплата', money('Сколько приходит') + dayF('Какого числа приходит'), bg => { const s = num(bg, 'sum'), d = num(bg, 'day'); return s > 0 && d >= 1 && d <= 31 && `зарплата ${s}, ${d} числа`; }, 'Сохранить');
+  const fam = famNames();
+  sheet('Доход', (fam.length ? `<p class="lab">Чей доход</p>` + chips(['Мой', ...fam], '', 0, 'who') : '') + money('Сколько приходит') + dayF('Какого числа приходит'),
+    bg => { const s = num(bg, 'sum'), d = num(bg, 'day'), w = picked(bg, 'who'); return s > 0 && d >= 1 && d <= 31 && (w && w !== 'Мой' ? `зарплата ${w} ${s}, ${d} числа` : `зарплата ${s}, ${d} числа`); }, 'Сохранить');
 }
-window.billKind = (bg, v) => { bg.querySelector('[data-k=inst]').hidden = v !== 'Рассрочка'; bg.querySelector('[data-k=inst]').querySelectorAll('input').forEach(i => i.required = v === 'Рассрочка'); };
-function addBill() {
-  sheet('Платёж', chips(['Обязательный', 'Рассрочка'], 'billKind') + field('Название', 'name', 'placeholder="интернет, телефон, садик" required maxlength="40"')
+window.billKind = (bg, v) => { bg.querySelector('[name=name]').placeholder = v === 'Подписка' ? 'Netflix, Яндекс Плюс, iCloud' : 'интернет, телефон, садик'; bg.querySelector('[data-k=inst]').hidden = v !== 'Рассрочка'; bg.querySelector('[data-k=inst]').querySelectorAll('input').forEach(i => i.required = v === 'Рассрочка'); };
+function addBill(sub) {
+  sheet('Платёж', chips(['Обязательный', 'Рассрочка', 'Подписка'], 'billKind', sub ? 2 : 0) + field('Название', 'name', 'placeholder="интернет, телефон, садик" required maxlength="40"')
     + money('Сумма в месяц') + `<div class="two" data-k="inst" hidden>${field('Всего месяцев', 'total', 'type="number" min="1" max="120" inputmode="numeric" placeholder="12"')}${field('Осталось платежей', 'left', 'type="number" min="1" max="120" inputmode="numeric" placeholder="3"')}</div>` + dayF('Какого числа платить'),
     bg => { const n = val(bg, 'name').replace(/\d/g, '').trim(), s = num(bg, 'sum'), d = num(bg, 'day'); if (!n || !(s > 0) || !(d >= 1 && d <= 31)) return '';
+      if (picked(bg) === 'Подписка') return `подписка ${n} ${s} ${d} числа`;
       if (picked(bg) === 'Рассрочка') { const t = num(bg, 'total'), l = num(bg, 'left') || t; return t > 0 && `рассрочка ${n} ${s} из ${t} осталось ${Math.min(l, t)}, ${d} числа`; }
       return `напомни ${n} ${s} ${d} числа`; }, 'Сохранить');
+  if (sub) billKind($('.sheet-bg'), 'Подписка');
 }
 window.goalKind = (bg, v) => { const dep = v === 'Пополнить'; bg.querySelector('[data-k=new]').hidden = dep; bg.querySelector('[data-k=dep]').hidden = !dep; bg.querySelector('[name=name]').required = !dep; };
 function addGoal(dep) {
@@ -292,6 +330,130 @@ function addGoal(dep) {
     }, 'Сохранить');
   // у «Пополнить» свой ряд чипов: отдельный обработчик выбора
 }
+
+// ---------- семья, долги, подписки, чеки, Apple Pay
+const RELS = ['Муж', 'Жена', 'Сын', 'Дочь', 'Мама', 'Папа', 'Брат', 'Сестра', 'Другое'];
+const INIC = ['#19B884', '#1D3060', '#6F8BC9', '#0E8F66', '#3A4C72', '#C98F68'];
+const famNames = () => S && S.family ? S.family.people.filter(p => !p.me).map(p => p.name) : [];
+const ini = (n, i) => `<span class="ini" style="background:${INIC[i % INIC.length]}" aria-hidden="true">${esc((n || '?').trim()[0].toUpperCase())}</span>`;
+const IC = {
+  fam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2 0 3.6 1.3 4 4"/></svg>',
+  rcp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  ap: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.7-.4 6.6 1.1 8.7.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1.1 2.6-2.1.8-1.2 1.2-2.3 1.2-2.4-.1 0-2.2-.9-2.2-3.5zM14.2 6c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.6 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2z"/></svg>',
+  debt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
+  sub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>',
+  clip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>',
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+const sec = (ico, cls, title, extra = '') => `<div class="sec"><span class="ico ${cls}">${IC[ico]}</span><h2>${title}</h2>${extra}</div>`;
+const dshort = s => { const d = new Date(s + 'T12:00'); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const q = s => esc(s).replace(/'/g, '');
+
+function addMember() {
+  sheet('Человек в семье', field('Имя', 'name', 'placeholder="Ерлан" required maxlength="30" autocomplete="off"')
+    + `<p class="lab">Кто это</p>` + chips(RELS, '', 0, 'rel')
+    + `<div class="two">${field('Доход в месяц (если есть)', 'inc', 'inputmode="numeric" autocomplete="off" placeholder="0 ₸"')}${field('Какого числа', 'day', 'inputmode="numeric" type="number" min="1" max="31" placeholder="5"')}</div>`,
+    bg => { const n = val(bg, 'name').replace(/[\d,.]/g, '').trim(), r = picked(bg, 'rel'), i = num(bg, 'inc'), d = num(bg, 'day');
+      if (!n) return '';
+      return `добавь в семью ${n}${r && r !== 'Другое' ? ' ' + r.toLowerCase() : ''}` + (i > 0 ? ` доход ${i}` + (d >= 1 && d <= 31 ? `, ${d} числа` : '') : ''); }, 'Добавить');
+}
+async function invite() {
+  const r = await say('пригласить в семью', true); if (!r) return;
+  const t = (r.replies || [])[0]; famMsg = t ? (t.text || '').replace(/\*/g, '') : ''; render();
+}
+let famMsg = '';
+function family() {
+  if (LOGIN) return loginCard();
+  if (!S) return '';
+  const f = S.family || {people: [], common: 0}, ppl = f.people, others = ppl.filter(p => !p.me);
+  const spent = ppl.reduce((a, p) => a + (p.spent || 0), 0) + (f.common || 0);
+  const inc = ppl.reduce((a, p) => a + (p.income || 0), 0);
+  let h = `<div class="ill"><img src="/brand/qaz-joy.png" alt=""><b>${others.length ? 'Общий бюджет семьи' : 'Ведите бюджет вместе'}</b>
+    <p>${others.length ? `Доходы всех членов семьи складываются, траты можно записывать на каждого.` : 'Добавьте мужа, жену или детей: их доход войдёт в общий бюджет, а траты можно отмечать на каждого.'}</p>
+    ${others.length ? `<div class="stack-av">${ppl.map((p, i) => ini(p.name, i)).join('')}</div>` : ''}</div>`;
+  if (others.length) h += `<div class="two"><div class="card" style="gap:2px"><span class="note">Доход семьи</span><b style="font:700 18px Unbounded,sans-serif">${fmt(inc || S.budget.income || 0)}</b></div><div class="card" style="gap:2px"><span class="note">Потрачено за месяц</span><b style="font:700 18px Unbounded,sans-serif">${fmt(spent)}</b></div></div>`;
+  h += `<div class="card">${sec('fam', 'i-navy', 'Кто в семье')}<div class="ppl">`;
+  ppl.forEach((p, i) => {
+    const sub = [p.me ? 'Это вы' : p.relation || (p.whatsapp ? 'В общем бюджете через WhatsApp' : ''), p.income ? `доход ${fmt(p.income)}${p.payday ? ', ' + p.payday + ' числа' : ''}` : ''].filter(Boolean).join(' · ');
+    h += `<div class="pp">${ini(p.name, i)}<div class="n"><b>${esc(p.name)}</b><span>${esc(sub)}</span></div><div style="text-align:right"><b style="white-space:nowrap">${fmt(p.spent || 0)}</b><div class="note" style="margin:0">потрачено</div></div>
+      ${!p.me && !p.whatsapp ? `<button class="mini" aria-label="Убрать ${esc(p.name)}" onclick="if(confirm('Убрать ${q(p.name)} из семьи? Записанные траты останутся.'))say('удали из семьи ${q(p.name)}')">✕</button>` : ''}</div>`;
+  });
+  if (f.common) h += `<div class="row" style="font-size:14px;color:var(--muted)"><span>Общие траты (без имени)</span><b style="color:var(--ink)">${fmt(f.common)}</b></div>`;
+  h += `</div><button class="go" onclick="addMember()">Добавить человека</button></div>`;
+  h += `<div class="card">${sec('rcp', 'i-jade', 'Траты на человека')}<p class="note" style="margin:0">При записи траты выберите «Для кого» — или напишите в чат: «кроссовки 25000 для ${esc(others[0] ? others[0].name : 'Алии')}».</p><button class="ghost" style="height:48px" onclick="addExpense()">Записать трату</button></div>`;
+  h += `<div class="card">${sec('fam', 'i-gold', 'Общий бюджет с другим телефоном')}<p class="note" style="margin:0">Если муж или жена тоже пишет Qaz в WhatsApp, объедините бюджеты: оба видят одни и те же траты, а в записи видно, кто потратил.</p>
+    ${famMsg ? `<div class="tip" style="background:var(--jade-soft);color:var(--ink)">${esc(famMsg)}</div>` : ''}<button class="ghost" style="height:48px" onclick="invite()">${famMsg ? 'Новый код' : 'Получить код приглашения'}</button></div>`;
+  return h;
+}
+
+function addDebt() {
+  sheet('Долг', chips(['Я дал(а) в долг', 'Я взял(а) в долг'], '', 0, 'dir') + field('Кто', 'name', 'placeholder="Имя" required maxlength="30" autocomplete="off"') + money('Сумма')
+    + field('Когда вернуть (необязательно)', 'when', 'type="date"'),
+    bg => { const n = val(bg, 'name').replace(/[\d,.]/g, '').trim(), s = num(bg, 'sum'), w = val(bg, 'when'); if (!n || !(s > 0)) return '';
+      const d = w ? new Date(w + 'T12:00') : null, due = d && !isNaN(d) ? ` до ${d.getDate()} ${MONG[d.getMonth()]}` : '';
+      return picked(bg, 'dir').startsWith('Я дал') ? `дал в долг ${n} ${s}${due}` : `взял в долг ${n} ${s}${due}`; });
+}
+function debtsCard(full) {
+  const ds = S.debts || [];
+  if (!ds.length && !full) return '';
+  const owe = ds.filter(d => d.dir === 'out').reduce((a, d) => a + d.left_, 0), mine = ds.filter(d => d.dir === 'in').reduce((a, d) => a + d.left_, 0);
+  let h = `<div class="card">${sec('debt', 'i-rose', 'Долги', `<button class="mini" onclick="addDebt()">+ Долг</button>`)}`;
+  if (!ds.length) return h + `<div class="pose-card" style="box-shadow:none;padding:0"><img src="/brand/qaz.png" alt=""><div class="note" style="margin:0">Дали в долг или заняли? Запишите — Qaz напомнит в срок, чтобы ничего не забылось.</div></div></div>`;
+  h += `<div class="two"><div><div class="note" style="margin:0">Вам должны</div><div class="amt-in">${fmt(owe)}</div></div><div><div class="note" style="margin:0">Вы должны</div><div class="amt-out">${fmt(mine)}</div></div></div>`;
+  ds.forEach((d, i) => {
+    const out = d.dir === 'out', left = d.left_;
+    h += `<div class="debt">${ini(d.person, i + 2)}<div class="n"><b>${esc(d.person)}</b><span>${out ? 'должен вам' : 'вы должны'}${d.due ? ' · до ' + dshort(d.due) : ''}${left < d.amount ? ` · осталось из ${fmt(d.amount)}` : ''}</span></div>
+      <b class="${out ? 'amt-in' : 'amt-out'}" style="white-space:nowrap">${fmt(left)}</b>
+      <button class="mini" onclick="say('${out ? q(d.person) + ' вернул ' + left : 'вернул ' + q(d.person) + ' ' + left}')">${out ? 'Вернули' : 'Вернул(а)'}</button></div>`;
+  });
+  return h + '</div>';
+}
+function subsCard() {
+  const ss = S.subs || [], cand = S.sub_suggest || [], tot = ss.reduce((a, b) => a + b.amount, 0);
+  let h = `<div class="card">${sec('sub', 'i-sky', 'Подписки', `<button class="mini" onclick="addBill(1)">+ Подписка</button>`)}`;
+  if (ss.length) h += `<div class="row" style="font-size:14px"><span class="note" style="margin:0">${fmt(tot)} в месяц</span><b>${fmt(tot * 12)} в год</b></div>`;
+  else if (!cand.length) h += `<p class="note" style="margin:0">Netflix, Яндекс Плюс, iCloud, музыка — добавьте подписки, и Qaz напомнит за 2 дня до списания, чтобы успеть отключить ненужную.</p>`;
+  ss.forEach(b => { h += `<div class="sub-r"><div class="n"><b>${esc(b.name)}</b><span class="note">${b.day} числа</span></div><b style="white-space:nowrap">${fmt(b.amount)}</b><button class="mini" onclick="say('отключи подписку ${q(b.name)}')">Убрать</button></div>`; });
+  cand.forEach(c => { h += `<div class="sug"><div class="n">Похоже на подписку: <b>${esc(c.name)}</b> — ${fmt(c.amount)}</div><button class="mini" onclick="say('подписка ${q(c.name)} ${c.amount} ${c.day} числа')">Добавить</button></div>`; });
+  return h + '</div>';
+}
+
+// чек: фото или PDF из галереи/файлов → /api/upload
+function pickReceipt() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf';
+  i.onchange = () => i.files[0] && sendFile(i.files[0]); i.click();
+}
+async function sendFile(f) {
+  if (f.size > 12e6) return toast('Файл больше 12 МБ — сожмите фото или пришлите скриншот.');
+  const pdf = /pdf/.test(f.type);
+  chatLog.push({me: 1, text: pdf ? 'PDF: ' + f.name : 'Фото чека', image: pdf ? '' : URL.createObjectURL(f)});
+  chatLog.push({text: 'Читаю…', wait: 1});
+  if (tab !== 'chat') go('chat'); else render();
+  try {
+    const j = await api('/api/upload', f);
+    chatLog = chatLog.filter(m => !m.wait);
+    (j.replies || []).forEach(x => chatLog.push({text: x.text || x.caption, image: x.image}));
+    if (j.error) chatLog.push({text: 'Пришлите фото (JPG, PNG) или PDF.'});
+  } catch (e) { chatLog = chatLog.filter(m => !m.wait); if (!LOGIN) chatLog.push({text: 'Не получилось отправить. Попробуйте ещё раз.'}); }
+  await load();
+}
+
+// Apple Pay в одно касание: готовая команда «Qaz — оплата» из iCloud + личная ссылка в буфере
+const SHORTCUT_URL = '';
+async function connectAP() {
+  const job = api('/api/paykey', {}).then(j => (payUrl = j.url));
+  try {  // Safari: копируем в том же касании, пока ссылка ещё загружается
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/plain': job.then(u => new Blob([u], {type: 'text/plain'}))})]);
+    else await navigator.clipboard.writeText(await job);
+    apCopied = true;
+  } catch (e) { apCopied = false; }
+  try { await job; } catch (e) { return; }
+  if (SHORTCUT_URL && apCopied) { toast('Ссылка скопирована. Нажмите «Добавить команду» и вставьте её.'); setTimeout(() => location.href = SHORTCUT_URL, 600); }
+  if (tab !== 'me') go('me'); else render();
+  setTimeout(() => { const c = $('#ap'); c && c.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 420);
+}
+let apCopied = false;
+
 async function say(text, quiet) {
   chatLog.push({me: 1, text});
   try {
@@ -309,7 +471,10 @@ function loginCard() {
     <div class="tip">Напишите Qaz в WhatsApp слово <b>«вход»</b> — придёт новая личная ссылка. Откройте её на этом телефоне.</div>
     ${WA_NUMBER ? `<a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=вход">Написать в WhatsApp</a>` : ''}</div>`;
 }
-const ACTS = `<div class="acts"><button class="act" onclick="addExpense()"><i>−</i>Трата</button><button class="act inc" onclick="addIncome()"><i>+</i>Доход</button><button class="act bill" onclick="addBill()"><i>₸</i>Платёж</button><button class="act goal" onclick="addGoal()"><i>◎</i>Копилка</button></div>`;
+const ACTS = `<div class="acts"><button class="act" onclick="addExpense()"><i>−</i>Трата</button><button class="act inc" onclick="addIncome()"><i>+</i>Доход</button><button class="act bill" onclick="addBill()"><i>₸</i>Платёж</button><button class="act goal" onclick="addGoal()"><i>◎</i>Копилка</button><button class="act debt" onclick="addDebt()"><i>${IC.debt.replace('<svg ', '<svg width="20" height="20" ')}</i>Долг</button></div>`;
+const TILES = () => `<div class="tiles"><button class="tile t-fam" onclick="go('family')"><span class="ti">${IC.fam}</span>Семья<small>${S && S.family && S.family.people.length > 1 ? S.family.people.length + ' чел.' : 'общий бюджет'}</small></button>
+  <button class="tile t-rcp" onclick="pickReceipt()"><span class="ti">${IC.rcp}</span>Чек<small>фото или PDF</small></button>
+  <button class="tile t-ap" onclick="connectAP()"><span class="ti">${IC.ap}</span>Apple Pay<small>${S && S.has_pay ? 'подключён' : 'подключить'}</small></button></div>`;
 const payRow = o => { const d = new Date(o.date); return `<div class="pay"><div class="date">${d.getDate()}<small>${MON[d.getMonth()]}</small></div><div class="n"><b>${esc(o.name)}</b><span>${esc(o.note)}</span></div><div class="s">${fmt(o.sum)}</div></div>`; };
 
 function home() {
@@ -317,7 +482,7 @@ function home() {
   if (!S) return '<div class="card empty">Нет связи с сервером. Проверьте интернет.</div>';
   const b = S.budget;
   if (!b.has_income) {
-    return `<div class="hero"><div class="lbl">Начнём</div><div style="font-size:18px;line-height:1.4">Укажите зарплату и её день — и Qaz посчитает, сколько можно тратить каждый день.</div><button class="go" onclick="addIncome()">Указать зарплату</button></div>` + ACTS;
+    return `<div class="hero"><div class="lbl">Начнём</div><div style="font-size:18px;line-height:1.4">Укажите зарплату и её день — и Qaz посчитает, сколько можно тратить каждый день.</div><button class="go" onclick="addIncome()">Указать зарплату</button></div>` + ACTS + TILES();
   }
   const days = b.days_left, run = b.runway, frac = run == null ? 1 : Math.min(1, run / days);
   const tip = run == null ? 'Записывайте траты — посчитаю, на сколько дней хватит денег.'
@@ -327,19 +492,20 @@ function home() {
   let h = `<div class="hero"><div class="hh"><div><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div></div><img src="/brand/${emo}.png" alt=""></div>
     <div class="bar"><i class="${frac < 1 ? 'warn' : ''}" style="width:${Math.max(4, frac * 100)}%"></i></div>
     <div class="row"><span>${run == null ? '—' : 'Хватит на ' + Math.min(run, 99) + ' дн.'}</span><span>До зарплаты ${days} дн.</span></div>
-    <div class="tip">${tip}</div></div>` + ACTS;
-  h += '<div class="card"><h2>Ближайшие платежи</h2>';
+    <div class="tip">${tip}</div></div>` + ACTS + TILES();
+  h += debtsCard();
+  h += `<div class="card">${sec('rcp', 'i-gold', 'Ближайшие платежи')}`;
   if (!S.upcoming.length) h += '<div class="empty">До зарплаты платежей нет.</div>';
   S.upcoming.slice(0, 4).forEach(o => { h += payRow(o); });
   h += '</div>';
   const cats = S.week.cats, max = cats.length ? cats[0][1] : 1;
-  h += `<div class="card cat"><div class="row"><h2>Неделя по категориям</h2><span style="color:var(--muted)">${fmt(S.week.total)}</span></div>`;
+  h += `<div class="card cat"><div class="sec"><span class="ico i-jade">${IC.sub.replace(/M20 11.*?20v-4h-4/, 'M4 20V10M10 20V4M16 20v-7M22 20H2')}</span><h2>Неделя по категориям</h2><span style="color:var(--muted);white-space:nowrap">${fmt(S.week.total)}</span></div>`;
   if (!cats.length) h += '<div class="empty">Трат за неделю пока нет.</div>';
   cats.slice(0, 6).forEach(([n, v], i) => { h += `<div><div class="row"><span>${esc(n)}</span><b>${fmt(v)}</b></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${v / max * 100}%;background:${CATC[i % CATC.length]}"></i></div></div>`; });
   h += '</div>';
   if (S.recent && S.recent.length) {
-    h += '<div class="card"><h2>Последние записи</h2>';
-    S.recent.filter(t => t.kind === 'exp').slice(0, 5).forEach(t => { const d = new Date(t.ts); h += `<div class="row" style="font-size:14px"><span>${esc(t.category)}<span style="color:var(--muted)"> · ${d.getDate()} ${MON[d.getMonth()]}${/Apple Pay/.test(t.note || '') ? ' · Apple Pay' : ''}</span></span><b>−${fmt(t.amount)}</b></div>`; });
+    h += `<div class="card">${sec('rcp', 'i-navy', 'Последние записи')}`;
+    S.recent.filter(t => t.kind === 'exp').slice(0, 5).forEach(t => { const d = new Date(t.ts); h += `<div class="row" style="font-size:14px"><span>${esc(t.category)}<span style="color:var(--muted)"> · ${d.getDate()} ${MON[d.getMonth()]}${/Apple Pay/.test(t.note || '') ? ' · Apple Pay' : /\(чек\)/.test(t.note || '') ? ' · чек' : ''}${t.member ? ' · ' + esc(t.member) : ''}</span></span><b>−${fmt(t.amount)}</b></div>`; });
     h += '</div>';
   }
   return h;
@@ -352,6 +518,7 @@ function inst() {
   let h = `<div class="gold"><div style="font-size:13px">Рассрочки в месяц</div><div class="big">${fmt(total)}</div><div style="font-size:13px">${items.length} шт.${S.budget.income ? ' · ' + Math.round(total * 100 / S.budget.income) + '% от дохода' : ''}</div></div>`;
   h += `<button class="go" onclick="addBill()">Добавить платёж или рассрочку</button>`;
   if (S.upcoming.length) { const o = S.upcoming[0], d = new Date(o.date); h += `<div class="card pose-card"><img src="/brand/qaz-remind.png" alt=""><div>Не забудьте: <b>${esc(o.name)}</b> — <span style="white-space:nowrap">${fmt(o.sum)}</span>, <span style="white-space:nowrap">${d.getDate()} ${MON[d.getMonth()]}</span>. Qaz напомнит за 2 дня и в сам день.</div></div>`; }
+  h += subsCard() + debtsCard(1);
   if (!items.length) h += '<div class="card empty">Рассрочек пока нет.</div>';
   items.forEach(i => { h += `<div class="card"><div class="row" style="font-size:15px;align-items:center"><b>${esc(i.name)}</b><b>${fmt(i.monthly)}</b></div><div class="bar"><i style="width:${i.paid / i.total * 100}%"></i></div><div class="row" style="color:var(--muted);align-items:center"><span>оплачено ${i.paid} из ${i.total} · ${i.day} числа</span><button class="mini" onclick="paid('${esc(i.name).replace(/'/g, '')}')">Оплачено</button></div></div>`; });
   const soon = items.slice().sort((a, b) => (a.total - a.paid) - (b.total - b.paid))[0];
@@ -395,9 +562,11 @@ function me() {
     : `<span class="badge off">WhatsApp не подключён</span><p class="note">Напишите Qaz в WhatsApp слово <b>«вход»</b> — придёт личная ссылка. Откройте её на этом телефоне: приложение покажет всё, что вы записали в чате.</p>${WA_NUMBER ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=вход">Открыть WhatsApp</a>` : ''}`;
   const ap = payUrl
     ? `<div class="link">${esc(payUrl)}</div><div class="two"><button class="go" type="button" onclick="copyPay()">Скопировать</button><button class="ghost" style="height:52px" type="button" onclick="getPayKey()">Новая ссылка</button></div>
-       <ol class="steps"><li>Откройте приложение «Команды» → «Автоматизация» → «+» → <b>«Транзакция»</b>.</li><li>Выберите карты из Wallet, отметьте «Запускать сразу» → «Далее» → «Новая пустая автоматизация».</li><li>Добавьте действие <b>«Получить содержимое URL»</b>, вставьте ссылку выше. Метод — <b>POST</b>, тело запроса — <b>JSON</b>.</li><li>Добавьте два поля: <b>amount</b> — переменная «Сумма», <b>merchant</b> — переменная «Продавец». Нажмите «Готово».</li><li>Оплатите что-нибудь телефоном или часами — трата появится здесь через пару секунд.</li></ol>
+       ${apCopied ? '<p class="note" style="color:#0B7A57">Ссылка уже скопирована.</p>' : ''}
+       ${SHORTCUT_URL ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;height:48px" href="${SHORTCUT_URL}">Открыть команду «Qaz — оплата»</a><ol class="steps"><li>Нажмите «Добавить команду» и вставьте ссылку из буфера.</li><li>«Команды» → «Автоматизация» → «+» → <b>«Транзакция»</b> → выберите карты → «Запускать сразу».</li><li>Выберите команду <b>«Qaz — оплата»</b>. Готово — оплаты будут появляться здесь.</li></ol>` : ''}
+       <ol class="steps" ${SHORTCUT_URL ? 'hidden' : ''}><li>Откройте приложение «Команды» → «Автоматизация» → «+» → <b>«Транзакция»</b>.</li><li>Выберите карты из Wallet, отметьте «Запускать сразу» → «Далее» → «Новая пустая автоматизация».</li><li>Добавьте действие <b>«Получить содержимое URL»</b>, вставьте ссылку выше. Метод — <b>POST</b>, тело запроса — <b>JSON</b>.</li><li>Добавьте два поля: <b>amount</b> — переменная «Сумма», <b>merchant</b> — переменная «Продавец». Нажмите «Готово».</li><li>Оплатите что-нибудь телефоном или часами — трата появится здесь через пару секунд.</li></ol>
        <p class="note">Ссылка личная: кто её знает, может добавлять вам траты. Если она попала к другому человеку — нажмите «Новая ссылка», старая перестанет работать.</p>`
-    : `<button class="go" type="button" onclick="getPayKey()">Подключить Apple Pay</button>`;
+    : `<button class="go" type="button" onclick="connectAP()">Подключить Apple Pay</button><p class="note">Работает на iPhone: ссылка скопируется, ${SHORTCUT_URL ? 'откроется готовая команда «Qaz — оплата» — вставьте ссылку и нажмите «Добавить». Затем один раз включите автоматизацию: «Команды» → «Автоматизация» → «Транзакция» → «Запускать сразу» → команда «Qaz — оплата».' : 'дальше покажем короткую инструкцию.'}</p>`;
   return `<div class="card" style="align-items:center;padding:22px;gap:12px">${avatar(156)}<h2 style="font-size:19px">${S && S.name ? esc(S.name) : 'Ваш профиль'}</h2></div>
     <form class="card" onsubmit="saveName(event)"><h2>Как вас зовут</h2><div style="display:flex;gap:8px"><label for="nm" style="position:absolute;left:-9999px">Имя</label><input id="nm" style="flex:1;min-width:0;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 14px;font:600 16px Inter,sans-serif;color:var(--ink)" maxlength="40" autocomplete="given-name" placeholder="Имя" value="${esc(S && S.name || '')}"><button class="ghost" style="height:48px;flex:none">Сохранить</button></div><p class="note">Так Qaz будет обращаться к вам в приложении и в чате.</p></form>
     <div class="card"><h2>Герой</h2><div class="gal">${gal}</div></div>
@@ -405,17 +574,18 @@ function me() {
     <div class="card"><h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}</div>
     <div class="card"><h2>Аксессуар</h2>${seg(ACC, 'acc')}</div>
     <div class="card"><h2>Цвет фона</h2><div class="sw">${sw}</div></div>
+    <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
     <div class="card"><h2>WhatsApp</h2>${wa}</div>
-    <div class="card"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>`;
+    <div class="card" id="ap"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>`;
 }
 
 function chat(prefill) {
-  const sug = ['Сколько можно тратить', 'Отчёт за неделю', 'Мои платежи', 'Мои цели', 'Отменить последнее'];
+  const sug = ['Сколько можно тратить', 'Отчёт за неделю', 'Мои подписки', 'Мои долги', 'Семья', 'Отменить последнее'];
   return `<div id="log">${chatLog.map(bubble).join('')}</div>
   <div class="send" style="flex-direction:column;gap:8px"><div class="chips">${sug.map(t => `<button type="button" class="chip" onclick="sendMsg('${t}')">${t}</button>`).join('')}</div>
-  <form style="display:flex;gap:8px" onsubmit="event.preventDefault();sendMsg()"><label for="t" style="position:absolute;left:-9999px">Сообщение</label><input id="t" autocomplete="off" value="${esc(prefill || '')}" placeholder="продукты 4500" style="flex:1;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)"><button class="round" type="button" id="mic" aria-label="Голосовое" onclick="voice()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="round" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`;
+  <form style="display:flex;gap:8px" onsubmit="event.preventDefault();sendMsg()"><label for="t" style="position:absolute;left:-9999px">Сообщение</label><input id="t" autocomplete="off" value="${esc(prefill || '')}" placeholder="продукты 4500" style="flex:1;min-width:0;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)"><button class="round" type="button" aria-label="Прислать чек: фото или PDF" onclick="pickReceipt()">${IC.clip}</button><button class="round" type="button" id="mic" aria-label="Голосовое" onclick="voice()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="round" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`;
 }
-function bubble(m) { return `<div class="m ${m.me ? 'me' : 'bot'}">${m.image ? '<img src="' + esc(m.image) + '" alt="Отчёт">' : ''}${esc((m.text || '').replace(/\*/g, ''))}</div>`; }
+function bubble(m) { return `<div class="m ${m.me ? 'me' : 'bot'}${m.wait ? ' wait' : ''}">${m.image ? '<img src="' + esc(m.image) + '" alt="' + (m.me ? 'Чек' : 'Отчёт') + '">' : ''}${esc((m.text || '').replace(/\*/g, ''))}</div>`; }
 async function sendMsg(text) {
   const t = $('#t'); text = text || (t && t.value.trim()); if (!text) return;
   chatLog.push({me: 1, text}); render('');
@@ -436,20 +606,20 @@ async function voice() {
   } catch (e) { chatLog.push({text: 'Нет доступа к микрофону — напишите текстом.'}); render(); }
 }
 
-const TABS = ['home', 'chat', 'inst', 'goals', 'me'];
-const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки и обязательные платежи'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Имя, аватар и подключения']};
+const TABS = ['home', 'chat', 'inst', 'goals', 'me', 'family'];
+const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки, подписки и долги'], family: ['Семья', 'Общий бюджет и траты на каждого'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Имя, аватар и подключения']};
 function head() {
   if (tab === 'home') return `${avatar(48)}<div><h1>${S && S.name ? 'Привет, ' + esc(S.name) + '!' : 'Привет!'}</h1><p>Qaz следит за вашим бюджетом</p></div>`;
   const [t, sub] = TITLE[tab];
-  return `${tab === 'chat' ? '<img class="logo" src="/brand/mascot-128.png" alt="">' : ''}<div><h1>${t}</h1><p>${sub}</p></div><span class="sp"></span>${tab === 'me' ? '' : `<button onclick="go('me')" aria-label="Профиль" style="border:0;background:none;padding:0;cursor:pointer">${avatar(36)}</button>`}`;
+  return `${tab === 'family' ? `<button class="back" onclick="go('home')" aria-label="Назад">${IC.back}</button>` : ''}${tab === 'chat' ? '<img class="logo" src="/brand/mascot-128.png" alt="">' : ''}<div><h1>${t}</h1><p>${sub}</p></div><span class="sp"></span>${tab === 'me' ? '' : `<button onclick="go('me')" aria-label="Профиль" style="border:0;background:none;padding:0;cursor:pointer">${avatar(36)}</button>`}`;
 }
 function render(prefill) {
-  const v = {home, chat: () => chat(typeof prefill === 'string' ? prefill : ''), inst, goals, me}[tab]();
+  const v = {home, chat: () => chat(typeof prefill === 'string' ? prefill : ''), inst, goals, me, family}[tab]();
   $('#head').innerHTML = head();
   const m = $('#main'), keep = m.scrollTop;
   m.innerHTML = v;
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
-  $('nav.tabs .pill').style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
+  const pi = TABS.indexOf(tab), pill = $('nav.tabs .pill'); pill.style.opacity = pi < 5 ? 1 : 0; if (pi < 5) pill.style.transform = `translateX(${pi * 100}%)`;
   m.scrollTop = tab === 'chat' ? m.scrollHeight : keep;
 }
 function go(t, prefill) {

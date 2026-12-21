@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 
 import nlu
 import render
+from more import MoreMixin
 from store import Store
 
 # Адрес, по которому клиент открывает приложение (в проде — домен; локально — dev-сервер).
@@ -37,8 +38,13 @@ HELP = ("Я *Qaz* — ваш помощник по деньгам в Qazna.\n\n"
         "• «зарплата 350000» и «зарплата 10 числа»\n"
         "• «рассрочка телефон 12400 из 12 осталось 3, 21 числа»\n"
         "• «напомни садик 25000 24 числа»\n"
-        "• «копилка iPhone 500000 к 1 марта», потом «отложила 16000 на iPhone»\n\n"
-        "Спросите: «сколько можно тратить», «отчёт», «рассрочки», «цели», «платежи».\n"
+        "• «копилка iPhone 500000 к 1 марта», потом «отложила 16000 на iPhone»\n"
+        "• «подписка Netflix 4990 15 числа»\n"
+        "• «дал в долг Ерлану 20000 до 25 числа», «Ерлан вернул 5000»\n"
+        "• «добавь в семью Тимур сын», «кроссовки 25000 для Тимура»\n"
+        "• пришлите фото чека или PDF-выписку Kaspi — запишу сам\n\n"
+        "Спросите: «сколько можно тратить», «отчёт», «рассрочки», «цели», «платежи», «подписки», «долги», «семья».\n"
+        "Общий бюджет с мужем/женой: «пригласить в семью». Приложение: «вход».\n"
         "Ошиблись — напишите «отмена».")
 
 HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін.\n\n"
@@ -47,16 +53,24 @@ HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін
            "• «жалақы 350000, 10-ы»\n"
            "• «телефон бөліп төлеу 12400 ай сайын 21-і, 12 айға, 3 ай қалды»\n"
            "• «балабақша 25000 әр айдың 24-і еске сал»\n"
-           "• «iPhone-ға жинаймын 500000 1 наурызға дейін», кейін «iPhone-ға 16000 салдым»\n\n"
-           "Сұраңыз: «бүгін қанша жұмсауға болады», «апталық есеп», «бөліп төлеулерім», «мақсаттарым», «төлемдерім».\n"
+           "• «iPhone-ға жинаймын 500000 1 наурызға дейін», кейін «iPhone-ға 16000 салдым»\n"
+           "• «Netflix жазылымы 4990 15-і»\n"
+           "• «Ерланға 20000 қарызға бердім», «Ерлан 5000 қайтарды»\n"
+           "• «отбасыға қос Тимур ұл»\n"
+           "• чектің фотосын немесе Kaspi үзіндісін (PDF) жіберіңіз — өзім жазамын\n\n"
+           "Сұраңыз: «бүгін қанша жұмсауға болады», «апталық есеп», «бөліп төлеулерім», «мақсаттарым», «төлемдерім», «жазылымдарым», «қарыздарым», «отбасы».\n"
+           "Жұбайыңызбен ортақ бюджет: «отбасын шақыру». Қосымша: «кіру».\n"
            "Қателессеңіз — «қате» деп жазыңыз.")
 
 
-class Assistant:
+class Assistant(MoreMixin):
+    fmt = staticmethod(fmt)
+
     def __init__(self, store=None, out_dir=None):
         self.s = store or Store()
         self.out = out_dir or render.OUT
         self.lang = "ru"
+        self.sender = None  # чей номер пишет (в семье может отличаться от хозяйства)
 
     def L(self, ru, kk):
         """Ответ на языке пользователя."""
@@ -89,10 +103,12 @@ class Assistant:
         for b in self.s.q("select * from bills where user=? and active=1", uid):
             d = due_date(b["day"], today)
             if d < until and not self.is_paid(uid, "bill", b["id"], d):
-                items.append({"kind": "bill", "id": b["id"], "name": b["name"], "sum": b["amount"], "date": d, "note": "ежемесячно"})
+                items.append({"kind": "sub" if b.get("kind") == "sub" else "bill", "id": b["id"], "name": b["name"], "sum": b["amount"],
+                              "date": d, "note": "подписка" if b.get("kind") == "sub" else "ежемесячно"})
         return sorted(items, key=lambda x: x["date"])
 
     def is_paid(self, uid, kind, oid, d):
+        kind = "bill" if kind == "sub" else kind
         return bool(self.s.q("select 1 from sent where user=? and key=?", uid, f"paid:{kind}:{oid}:{d:%Y-%m}"))
 
     def budget(self, uid, now):
@@ -100,7 +116,10 @@ class Assistant:
         today = now.date()
         start, nxt = self.period(u, today)
         a, b = datetime.combine(start, datetime.min.time()), datetime.combine(nxt, datetime.min.time())
-        income = sum(t["amount"] for t in self.s.tx_between(uid, a, b, "inc")) or (u.get("income") or 0)
+        incs = self.s.tx_between(uid, a, b, "inc")
+        income = sum(t["amount"] for t in incs if not t.get("member")) or (u.get("income") or 0)
+        for m in self.members(uid):  # доходы близких: факт за период или плановый
+            income += sum(t["amount"] for t in incs if t.get("member") == m["name"]) or (m["income"] or 0)
         spent = sum(t["amount"] for t in self.s.tx_between(uid, a, b, "exp"))
         saved = sum(t["amount"] for t in self.s.tx_between(uid, a, b, "save"))
         obl = self.obligations(uid, today, nxt)
@@ -143,7 +162,10 @@ class Assistant:
             self.s.set_user(uid, lang=lang)
         self.set_lang(lang or u.get("lang"))
         it = nlu.intent(text)
-        out = getattr(self, "on_" + it)(uid, text, now, u)
+        self.sender = uid
+        hid = u.get("household") or uid  # общий бюджет семьи
+        self.who = u.get("name") if self.shared(hid) else None  # подпись «кто потратил»
+        out = getattr(self, "on_" + it)(hid, text, now, self.s.user(hid))
         for r in out:
             self.s.log(uid, "out", r.get("text") or r.get("caption") or r.get("image"))
         return out
@@ -170,9 +192,9 @@ class Assistant:
         return [{"text": self.L("Удалил", "Өшірдім") + f": {t['note'] or render.T(t['category'])} {fmt(t['amount'])}."}]
 
     def on_login(self, uid, text, now, u):
-        if not uid.isdigit():
+        if not self.sender.isdigit():
             return [{"text": self.L("Вы уже в приложении.", "Сіз қосымшадасыз.")}]
-        link = f"{PUBLIC_URL}/app/?t={self.s.new_token(uid, 'app')}"
+        link = f"{PUBLIC_URL}/app/?t={self.s.new_token(self.sender, 'app')}"
         return [{"text": self.L(f"Ваша личная ссылка на приложение:\n{link}\n\nТраты из WhatsApp и из приложения — в одном месте. Не пересылайте ссылку: по ней видны ваши траты.",
                                 f"Қосымшаға жеке сілтемеңіз:\n{link}\n\nWhatsApp пен қосымшадағы шығындар бір жерде. Сілтемені ешкімге жібермеңіз: ол арқылы шығындарыңыз көрінеді.")}]
 
@@ -181,18 +203,24 @@ class Assistant:
         now = now or datetime.now()
         u = self.s.user(uid)
         self.set_lang(u.get("lang"))
+        hid = u.get("household") or uid
         merchant = (merchant or "").strip()[:80]
         cat = nlu.category(merchant) if merchant else "Другое"
-        self.s.add_tx(uid, now, amount, "exp", cat, f"{merchant} ({source})" if merchant else source)
-        msg = self._spent(uid, now, cat, amount, merchant)
+        self.s.add_tx(hid, now, amount, "exp", cat, f"{merchant} ({source})" if merchant else source,
+                      u.get("name") if self.shared(hid) else None)
+        msg = self._spent(hid, now, cat, amount, merchant)
         self.s.log(uid, "out", msg)
         return [{"text": msg}]
 
     def on_expense(self, uid, text, now, u):
         amount = nlu.money(text)
         cat = nlu.category(text)
-        self.s.add_tx(uid, now, amount, "exp", cat, text.strip()[:120])
-        return [{"text": self._spent(uid, now, cat, amount)}]
+        m = self.find_member(uid, text)
+        self.s.add_tx(uid, now, amount, "exp", cat, text.strip()[:120], m["name"] if m else self.who)
+        msg = self._spent(uid, now, cat, amount)
+        if m:
+            msg = msg.replace("*.", f"* · {m['name']}.", 1)
+        return [{"text": msg}]
 
     def _spent(self, uid, now, cat, amount, merchant=""):
         b = self.budget(uid, now)
@@ -215,6 +243,17 @@ class Assistant:
     def on_income(self, uid, text, now, u):
         amount = nlu.money(text)
         day = nlu.day_of_month(text)
+        m = self.find_member(uid, text)
+        if m:  # доход близкого: «зарплата мужа 300000, 5 числа»
+            if amount and day:
+                self.s.x("update members set income=?, payday=? where id=?", amount, day, m["id"])
+            if amount:
+                self.s.add_tx(uid, now, amount, "inc", "Доход", text.strip()[:120], m["name"])
+            b = self.budget(uid, now)
+            return [{"text": self.L(f"Доход *{m['name']}* +{fmt(amount or 0)} учёл в общем бюджете"
+                                    + (f", {day} числа каждый месяц" if day else "") + f". Можно тратить *{fmt(b['per_day'])} в день*.",
+                                    f"*{m['name']}* табысы +{fmt(amount or 0)} ортақ бюджетке қосылды"
+                                    + (f", ай сайын {day}-і" if day else "") + f". Күніне *{fmt(b['per_day'])}* жұмсауға болады.")}]
         out = []
         if day:
             self.s.set_user(uid, payday=day)
@@ -411,7 +450,10 @@ class Assistant:
         """Что отправить пользователю сейчас: платежи за 2 дня и в день оплаты, воскресный отчёт."""
         out = []
         today = now.date()
+        if self.s.user(uid).get("household"):  # напоминания семьи идут от хозяйства всем её номерам
+            return []
         self.set_lang(self.s.user(uid).get("lang"))
+        out += self.debt_reminders(uid, today)
         for o in self.obligations(uid, today, today + timedelta(days=3)):
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
@@ -428,16 +470,29 @@ class Assistant:
                 out.append({"image": render.week_card(self.out, w, now), "caption": self.L("Воскресный отчёт за неделю.", "Жексенбілік апталық есеп.")})
         return out
 
+    @staticmethod
+    def sender_is_wa(uid):
+        return uid.isdigit()
+
     # ------------------------------------------------------------------ данные для приложения
     def state(self, uid, now=None):
         now = now or datetime.now()
-        u = self.s.user(uid)
-        b = self.budget(uid, now)
-        w = self.week(uid, now)
+        me = self.s.user(uid)
+        self.set_lang(me.get("lang"))
+        hid = me.get("household") or uid
+        u = self.s.user(hid)
+        b = self.budget(hid, now)
+        w = self.week(hid, now)
+        uid = hid
         return {
-            "name": u.get("name") or "",
-            "profile": json.loads(u.get("profile") or "{}"),
-            "whatsapp": uid.isdigit(),  # номер не отдаём — только признак, что аккаунт из WhatsApp
+            "name": me.get("name") or "",
+            "profile": json.loads(me.get("profile") or "{}"),
+            "whatsapp": self.sender_is_wa(me["id"]),  # номер не отдаём — только признак, что аккаунт из WhatsApp
+            "has_pay": bool(self.s.q("select 1 from tokens where user=? and kind='pay'", me["id"])),
+            "family": self.family(hid, now),
+            "subs": self.subs(hid),
+            "sub_suggest": self.sub_candidates(hid, now),
+            "debts": self.debts(hid),
             "budget": {k: (v.isoformat() if isinstance(v, date) else v) for k, v in b.items() if k != "obligations"},
             "upcoming": [{**o, "date": o["date"].isoformat()} for o in b["obligations"]],
             "week": w,

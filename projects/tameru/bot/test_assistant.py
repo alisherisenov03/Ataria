@@ -1,5 +1,6 @@
 """Сценарий-тест: месяц жизни пользователя. Запуск: python3 test_assistant.py"""
 import os
+import re
 import tempfile
 from datetime import datetime, timedelta
 
@@ -159,9 +160,120 @@ def test_login_and_pay():
     srv.shutdown()
 
 
+def make_receipt(path):
+    """Синтетический чек, как из кассы: проверяем распознавание фото."""
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 30)
+    lines = ['ТОО "MAGNUM CASH&CARRY"', "БИН 123456789012", "Кассовый чек 18.12.2026 14:32",
+             "Молоко 2,5%      1 x 690,00", "Хлеб             1 x 250,00", "Курица           1 x 3 650,00",
+             "------------------------------", "ИТОГО:              4 590,00", "Наличные/Карта:     4 590,00", "Спасибо за покупку!"]
+    im = Image.new("RGB", (640, 60 + 44 * len(lines)), "white")
+    d = ImageDraw.Draw(im)
+    for i, l in enumerate(lines):
+        d.text((24, 24 + 44 * i), l, fill="black", font=f)
+    im.save(path)
+
+
+def make_statement(path):
+    """Синтетическая выписка в формате Kaspi Gold (PDF)."""
+    import cairo
+    rows = ["Выписка по Kaspi Gold за период с 01.11.26 по 30.11.26",
+            "Дата        Сумма            Операция      Детали",
+            "03.11.26    - 4 990,00 ₸     Покупка       NETFLIX.COM",
+            "05.11.26    - 12 300,00 ₸    Покупка       MAGNUM CASH&CARRY",
+            "07.11.26    + 350 000,00 ₸   Пополнение    Зарплата",
+            "09.11.26    - 20 000,00 ₸    Перевод       Ерлан Б.",
+            "12.11.26    - 1 800,00 ₸     Покупка       YANDEX.GO"]
+    sf = cairo.PDFSurface(path, 700, 400)
+    c = cairo.Context(sf)
+    c.select_font_face("DejaVu Sans Mono")
+    c.set_font_size(11)
+    for i, r in enumerate(rows):
+        c.move_to(30, 40 + 22 * i)
+        c.show_text(r)
+    sf.finish()
+
+
+def test_family_subs_debts_files():
+    tmp = tempfile.mkdtemp()
+    a = Assistant(Store(os.path.join(tmp, "f.sqlite3")), out_dir=os.path.join(tmp, "img"))
+    me, wife = "77010000001", "77010000002"
+    t0 = datetime(2026, 12, 10, 9)
+    say = lambda txt, t=t0, who=me, name=None: a.handle(who, txt, t, name=name)
+    say("привет", name="Ерлан")
+    say("зарплата 300000, 10 числа")
+    base = a.budget(me, t0)["income"]
+    r = say("добавь в семью Тимур сын")
+    check("Тимур" in r[0]["text"], "в семью добавлен сын")
+    r = say("добавь в семью Мама доход 120000, 5 числа")
+    check(a.budget(me, t0)["income"] == base + 120000, "доход мамы в общем бюджете")
+    r = say("кроссовки 25000 для Тимура", t0 + timedelta(hours=1))
+    check(a.s.last_tx(me)["member"] == "Тимур" and "Тимур" in r[0]["text"], "трата на сына подписана")
+    r = say("фото чека для сына... шучу: сыну секция 15000", t0 + timedelta(hours=2))
+    check(a.s.last_tx(me)["member"] == "Тимур", "трата «сыну» по слову-родству")
+    fam = a.family(me, t0 + timedelta(hours=3))
+    check(next(p for p in fam["people"] if p["name"] == "Тимур")["spent"] == 40000, "траты по человеку")
+    check("Тимур" in say("семья")[0]["text"], "список семьи")
+
+    # общий бюджет с другим номером
+    code = re.search(r"\*(\d{6})\*", say("пригласить в семью")[0]["text"]).group(1)
+    a.handle(wife, "привет", t0, name="Айгерим")
+    a.handle(wife, "такси 1500", t0)
+    r = a.handle(wife, f"семья {code}", t0 + timedelta(hours=4))
+    check("общий бюджет" in r[0]["text"], "второй номер подключён к семье")
+    a.handle(wife, "продукты 8000", t0 + timedelta(hours=5))
+    last = a.s.last_tx(me)
+    check(last["amount"] == 8000 and last["member"] == "Айгерим", "трата жены попала в общий бюджет с подписью")
+    check(a.s.q("select count(*) c from tx where user=?", wife)[0]["c"] == 0, "личные записи жены перенесены")
+    check(a.state(wife)["name"] == "Айгерим" and a.state(wife)["family"]["shared"], "приложение жены видит семью")
+    check(a.recipients(me) == [me, wife], "напоминания идут обоим")
+    check(a.reminders(wife, t0) == [], "у жены нет отдельных напоминаний")
+
+    # подписки
+    r = say("подписка Netflix 4990 15 числа")
+    check("4 990" in r[0]["text"] and "59 880" in r[0]["text"], "подписка и сумма за год")
+    check("Netflix" in say("мои подписки")[0]["text"], "список подписок")
+    rem = a.reminders(me, datetime(2026, 12, 13, 9))
+    check(any("Netflix" in x["caption"] for x in rem), "напоминание о подписке за 2 дня")
+    for m in ("2026-09-03", "2026-10-03", "2026-11-03"):
+        a.s.add_tx(me, datetime.fromisoformat(m + "T10:00"), 2990, "exp", "Развлечения", "Spotify (Apple Pay)")
+    cand = a.sub_candidates(me, t0)
+    check(any(c["name"].lower() == "spotify" for c in cand), "найдена повторяющаяся подписка")
+    check("Убрал" in say("отключи подписку netflix")[0]["text"] and not a.subs(me), "подписка отключена")
+
+    # долги
+    r = say("дал в долг Ерлану 20000 до 25 числа")
+    check("Ерлан" in r[0]["text"] and "должен вам" in r[0]["text"], "мне должны")
+    r = say("занял у Айгуль 15000")
+    check("вы должны" in r[0]["text"] and "Айгуль" in r[0]["text"], "я должен")
+    r = say("Ерлан вернул 5000")
+    check("Осталось 15 000" in r[0]["text"], "частичный возврат")
+    r = say("вернул Айгуль 15000")
+    check("закрыт" in r[0]["text"], "свой долг закрыт")
+    check("Ерлан: 15 000" in say("мои долги")[0]["text"], "список долгов")
+    rem = a.reminders(me, datetime(2026, 12, 24, 9))
+    check(any("Ерлан" in (x.get("text") or "") for x in rem), "напоминание о долге накануне")
+    check(nlu.intent("Ерланға 20000 қарызға бердім") == "debt_add", "долг по-казахски")
+
+    # чек и выписка
+    img, pdf = os.path.join(tmp, "r.png"), os.path.join(tmp, "s.pdf")
+    make_receipt(img)
+    r = a.handle_file(me, img, "image/jpeg", datetime(2026, 12, 18, 15))
+    t = a.s.last_tx(me)
+    check(t["amount"] == 4590 and t["category"] == "Продукты" and "MAGNUM" in t["note"].upper(), f"фото чека распознано: {t['amount']} {t['note']}")
+    check(r[0]["text"].startswith("По чеку"), "ответ по чеку")
+    make_statement(pdf)
+    r = a.handle_file(me, pdf, "application/pdf", t0)
+    check("4 списаний" in r[0]["text"] and "новых записал 4" in r[0]["text"], "выписка Kaspi: 4 списания")
+    r = a.handle_file(me, pdf, "application/pdf", t0)
+    check("новых записал 0" in r[0]["text"], "повторная выписка без дублей")
+    check(any(c["name"].lower() == "netflix" for c in a.sub_candidates(me, t0)), "Netflix из выписки предложен как подписка")
+
+
 if __name__ == "__main__":
     test_nlu()
     test_month()
     test_kazakh()
     test_login_and_pay()
+    test_family_subs_debts_files()
     print("\nВсе проверки пройдены.")

@@ -9,6 +9,7 @@
   /api/poll    — GET ?user= → напоминания, накопившиеся для симулятора
   /api/profile — POST {name, avatar} → имя и аватар клиента
   /api/paykey  — POST → личный адрес для команды «Транзакция» (Apple Pay)
+  /api/upload  — POST фото чека / PDF (Content-Type image/* или application/pdf)
   /api/pay     — POST ?key= {amount, merchant} → записать оплату (присылает iPhone)
   /wa          — вебхук WhatsApp Cloud API (GET проверка, POST сообщения)
 
@@ -98,10 +99,11 @@ def reminder_loop():
                     rs = A.reminders(u["id"], now)
                 if not rs:
                     continue
-                if u["id"].isdigit() and whatsapp.enabled():
-                    whatsapp.deliver(u["id"], rs)
-                else:
-                    INBOX.setdefault(u["id"], []).extend(public(rs))
+                for to in A.recipients(u["id"]):  # в семье — всем подключённым номерам
+                    if to.isdigit() and whatsapp.enabled():
+                        whatsapp.deliver(to, rs)
+                    else:
+                        INBOX.setdefault(to, []).extend(public(rs))
         except Exception as e:  # напоминания не должны ронять сервер
             print("reminders:", e)
         time.sleep(60)
@@ -210,10 +212,10 @@ class H(BaseHTTPRequestHandler):
                 threading.Thread(target=whatsapp.deliver, args=(uid, rs), daemon=True).start()
             return self._send(200, {"ok": True, "text": rs[0]["text"].replace("*", "")})
         try:
-            data = json.loads(raw or b"{}") if u.path != "/api/voice" else {}
+            data = json.loads(raw or b"{}") if u.path not in ("/api/voice", "/api/upload") else {}
         except ValueError:
             return self._send(400, {"error": "json"})
-        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey"):
+        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload"):
             uid = self.who(qs, data)
             if not uid:
                 return self.denied()
@@ -230,6 +232,18 @@ class H(BaseHTTPRequestHandler):
                 key = A.s.new_token(uid, "pay")
             from assistant import PUBLIC_URL
             return self._send(200, {"url": f"{PUBLIC_URL}/api/pay?key={key}"})
+        if u.path == "/api/upload":  # фото чека или PDF (чек, выписка Kaspi) из приложения
+            mime = self.headers.get("Content-Type", "")
+            if not (mime.startswith("image/") or "pdf" in mime) or not raw:
+                return self._send(400, {"error": "type"})
+            with tempfile.NamedTemporaryFile(suffix=".pdf" if "pdf" in mime else ".img", delete=False) as f:
+                f.write(raw)
+            try:
+                with LOCK:
+                    rs = A.handle_file(uid, f.name, mime)
+            finally:
+                os.unlink(f.name)
+            return self._send(200, {"replies": public(rs)})
         if u.path == "/api/msg":
             text = (data.get("text") or "").strip()[:500]
             if not text:

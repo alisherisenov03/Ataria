@@ -15,7 +15,13 @@ create table if not exists goals(id integer primary key, user text, name text, t
 create table if not exists sent(user text, key text, primary key(user, key));
 create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
 create table if not exists tokens(token text primary key, user text, kind text, created text);
+create table if not exists members(id integer primary key, user text, name text, relation text, income integer, payday integer);
+create table if not exists debts(id integer primary key, user text, person text, dir text, amount integer, left_ integer, due text, created text, closed integer default 0);
 """
+
+# миграции: (таблица, колонка)
+MIGRATIONS = [("users", "lang text"), ("users", "profile text"), ("users", "household text"),
+              ("tx", "member text"), ("bills", "kind text default 'bill'")]
 
 
 class Store:
@@ -23,9 +29,9 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
-        for col in ("lang text", "profile text"):  # миграции: язык ответов (ru/kk), настройки аватара (JSON)
+        for table, col in MIGRATIONS:  # язык (ru/kk), аватар (JSON), общий бюджет, чья трата, подписки
             try:
-                self.db.execute("alter table users add column " + col)
+                self.db.execute(f"alter table {table} add column {col}")
             except sqlite3.OperationalError:
                 pass
 
@@ -48,9 +54,9 @@ class Store:
         for k, v in kw.items():
             self.x(f"update users set {k}=? where id=?", v, uid)
 
-    def add_tx(self, uid, ts, amount, kind, category, note):
-        return self.x("insert into tx(user,ts,amount,kind,category,note) values(?,?,?,?,?,?)",
-                      uid, ts.isoformat(), amount, kind, category, note)
+    def add_tx(self, uid, ts, amount, kind, category, note, member=None):
+        return self.x("insert into tx(user,ts,amount,kind,category,note,member) values(?,?,?,?,?,?,?)",
+                      uid, ts.isoformat(), amount, kind, category, note, member)
 
     def tx_between(self, uid, a, b, kind=None):
         sql = "select * from tx where user=? and ts>=? and ts<?"
