@@ -26,6 +26,7 @@ PHONE_ID = os.environ.get("QAZNA_WA_PHONE_ID", "")
 VERIFY = os.environ.get("QAZNA_WA_VERIFY", "")
 SECRET = os.environ.get("QAZNA_WA_APP_SECRET", "")
 GRAPH = "https://graph.facebook.com/v21.0"
+NUMBER = os.environ.get("QAZNA_WA_NUMBER", "77085000123")  # номер Qaz для ссылок wa.me
 
 
 def enabled():

@@ -172,6 +172,15 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 r = A.activate_plus(qs.get("who"), days)
             return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
+        if p == "/api/config":  # номер WhatsApp показываем, только когда бот реально подключён
+            return self._send(200, {"wa": whatsapp.NUMBER if whatsapp.enabled() else ""})
+        if p == "/manifest.webmanifest" and qs.get("t"):
+            # иконка на главном экране открывает приложение уже со входом (на iPhone у неё своё хранилище)
+            with open(os.path.join(SITE, "manifest.webmanifest"), encoding="utf-8") as f:
+                m = json.load(f)
+            if A.s.token_user(qs["t"], "app"):
+                m["start_url"] = "/app/?t=" + urllib.parse.quote(qs["t"])
+            return self._send(200, m, "application/manifest+json")
         if p == "/api/state":
             uid = self.who(qs)
             if not uid:

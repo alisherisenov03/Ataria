@@ -63,11 +63,11 @@
     });
   }
 
-  // Ссылка на WhatsApp появится, когда будет номер
-  const WHATSAPP = '';
-  document.querySelectorAll('[data-wa]').forEach(a => {
-    if (WHATSAPP) a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Сәлем, Qaz!');
-  });
+  // Кнопки WhatsApp ведут в чат с Qaz, как только сервер сообщит, что бот подключён
+  fetch('/api/config').then(r => r.json()).then(c => {
+    if (!c.wa) return;
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + c.wa + '?text=' + encodeURIComponent('Сәлем, Qaz!'); });
+  }).catch(() => {});
 
   if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();

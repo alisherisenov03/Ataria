@@ -65,6 +65,9 @@ HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін
            "Қателессеңіз — «қате» деп жазыңыз.")
 
 
+PLUS_INTENTS = {"today", "inst_add", "inst_list", "bill_add", "bills_list", "fam_add", "fam_invite", "fam_join", "fam_list", "sub_add", "sub_list"}
+
+
 class Assistant(SocialMixin, MoreMixin):
     fmt = staticmethod(fmt)
 
@@ -188,6 +191,11 @@ class Assistant(SocialMixin, MoreMixin):
         it = nlu.intent(text)
         self.sender = uid
         hid = u.get("household") or uid  # общий бюджет семьи
+        self.plus = self.is_plus(uid)
+        if not self.plus and (it in PLUS_INTENTS or (it == "goal_add" and self.s.q("select 1 from goals where user=? limit 1", hid))):
+            out = [self.paywall()]
+            self.s.log(uid, "out", out[0]["text"])
+            return out
         self.who = u.get("name") if self.shared(hid) else None  # подпись «кто потратил»
         out = getattr(self, "on_" + it)(hid, text, now, self.s.user(hid))
         for r in out:
@@ -251,7 +259,9 @@ class Assistant(SocialMixin, MoreMixin):
         b = self.budget(uid, now)
         where = f" · {merchant}" if merchant else ""
         msg = self.L("Записал", "Жаздым") + f": *{render.T(cat)} −{fmt(amount)}*{where}."
-        if b["has_income"]:
+        if b["has_income"] and not getattr(self, "plus", True):
+            msg += self.L("\nСколько можно тратить в день до зарплаты — в Qazna Plus.", "\nЖалақыға дейін күніне қанша жұмсауға болатыны — Qazna Plus-та.")
+        elif b["has_income"]:
             if b["available"] >= 0:
                 msg += self.L(f"\nДо зарплаты {b['days_left']} дн. Можно тратить *{fmt(b['per_day'])} в день*.",
                               f"\nЖалақыға дейін {b['days_left']} күн. Күніне *{fmt(b['per_day'])}* жұмсауға болады.")
@@ -294,7 +304,7 @@ class Assistant(SocialMixin, MoreMixin):
             return [{"text": self.L("Напишите сумму: «зарплата 350000» и день: «зарплата 10 числа».",
                                     "Соманы және күнін жазыңыз: «жалақы 350000, 10-ы».")}]
         b = self.budget(uid, now)
-        if b["has_income"]:
+        if b["has_income"] and getattr(self, "plus", True):
             out.append(self.L(f"С учётом обязательных платежей ({fmt(b['obl_sum'])}) можно тратить *{fmt(b['per_day'])} в день*.",
                               f"Міндетті төлемдерді ({fmt(b['obl_sum'])}) ескергенде күніне *{fmt(b['per_day'])}* жұмсауға болады."))
         return [{"text": "\n".join(out)}]
@@ -492,7 +502,7 @@ class Assistant(SocialMixin, MoreMixin):
         if pr["cashback"]:
             out += self.cb_reminders(uid, today)
         out += self.social_reminders(uid, now)
-        for o in ([] if not pr["bills"] else  self.obligations(uid, today, today + timedelta(days=3))):
+        for o in ([] if not (pr["bills"] and self.is_plus(uid)) else  self.obligations(uid, today, today + timedelta(days=3))):
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
                 when = (self.L("Сегодня", "Бүгін") if delta == 0 else self.L("Через 2 дня", "2 күннен кейін"))

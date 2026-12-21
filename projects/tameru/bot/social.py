@@ -65,6 +65,27 @@ class SocialMixin:
         self.extend_plus(uid, TRIAL_DAYS)  # первые 3 дня Plus бесплатно
         return uid, self.s.new_token(uid, "app")
 
+    def is_plus(self, uid):
+        """Plus действует: пробные дни или оплаченная подписка (у себя или у хозяина общего бюджета)."""
+        u = self.s.user(uid)
+        if not u.get("plus_until"):  # кто пришёл до пробного периода или из WhatsApp — тоже получает 3 дня
+            self.extend_plus(uid, TRIAL_DAYS)
+            u = self.s.user(uid)
+        ids = [u.get("plus_until")]
+        if u.get("household"):
+            ids.append(self.s.user(u["household"]).get("plus_until"))
+        today = date.today().isoformat()
+        return any(d and d >= today for d in ids)
+
+    def paywall(self):
+        price = f"{PLUS_PRICE:,}".replace(",", " ")
+        return {"text": self.L(f"Это функция Qazna Plus, а пробные 3 дня закончились. Plus — {price} ₸ в месяц: "
+                               f"сколько можно тратить в день, рассрочки и напоминания, все копилки и семейный бюджет.\n"
+                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nВ комментарии к оплате укажите код из профиля — включу Plus.",
+                               f"Бұл Qazna Plus мүмкіндігі, ал 3 тегін күн аяқталды. Plus — айына {price} ₸: "
+                               f"күніне қанша жұмсауға болады, бөліп төлеулер мен еске салулар, барлық жинақтар және отбасылық бюджет.\n"
+                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлем түсініктемесіне профильдегі кодты жазыңыз — Plus-ты қосамын.")}
+
     def activate_plus(self, who, days=30):
         """Владелец подтвердил оплату Kaspi: продлить Plus по номеру телефона или коду из профиля."""
         code = re.sub(r"[^0-9A-Fa-f]", "", str(who or ""))
@@ -136,6 +157,7 @@ class SocialMixin:
             "plus_until": u.get("plus_until"),
             "need": REF_TX,
             "pay_url": KASPI_PAY_URL,
+            "plus": self.is_plus(uid),
             "price": PLUS_PRICE,
         }
 
