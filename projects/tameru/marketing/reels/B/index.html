@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Qazna Reel B — все платежи в одном месте</title>
+<style>
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-cyrillic-800-normal.woff2)format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116,U+04D8-04D9,U+0492-0493,U+049A-049B,U+04A2-04A3,U+04AE-04AF,U+04BA-04BB,U+0456}
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-latin-800-normal.woff2)format('woff2');unicode-range:U+0000-00FF,U+20B8,U+2013-2014}
+:root{--ink:#0F1B33;--navy:#15244A;--navy2:#1D3060;--jade:#19B884;--jade50:#E3F7EF;--mist:#EEF2F8;--gold:#F2B544;--muted:#5A6478}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink)}
+body{font-family:Inter,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0}
+.dark{background:radial-gradient(1200px 900px at 50% 30%,#1D3060 0%,#15244A 40%,#0F1B33 100%);color:#fff}
+.light{background:var(--mist)}
+.abs{position:absolute}
+.bg{position:absolute;left:-40px;top:-40px;width:1160px;height:2000px;object-fit:cover;will-change:transform}
+.shade{position:absolute;inset:0}
+.chip{display:inline-block;padding:14px 30px;border-radius:40px;background:rgba(15,27,51,.55);border:2px solid rgba(255,255,255,.22);font:700 36px Inter;color:#fff;margin:0 6px;backdrop-filter:blur(8px)}
+.h{font-family:Unb,Inter,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.08}
+.c{left:0;right:0;text-align:center}
+.qaz{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.card{background:#fff;border-radius:40px;box-shadow:0 12px 48px rgba(15,27,51,.10)}
+.dream{position:absolute;width:270px;height:270px;border-radius:44px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:700 34px Inter}
+.dream svg{width:110px;height:110px}
+.coin{position:absolute;width:86px;height:86px;border-radius:50%;background:#2A3D6B;border:4px solid #3C5288;color:#C8D3E6;display:flex;align-items:center;justify-content:center;font:800 40px Inter}
+/* phone */
+.phone{position:absolute;left:140px;top:430px;width:800px;height:1180px;border-radius:84px;background:#0B1426;padding:22px;box-shadow:0 40px 90px rgba(15,27,51,.35)}
+.screen{width:100%;height:100%;border-radius:64px;background:#E9EEF5;overflow:hidden;position:relative}
+.chead{position:relative;z-index:2;height:170px;background:var(--ink);display:flex;align-items:flex-end;padding:0 36px 26px;gap:22px;color:#fff}
+.chead img{width:84px;height:84px;border-radius:50%;background:var(--jade50)}
+.chead b{font:700 36px Inter;display:block}.chead span{font:500 26px Inter;color:#9FB0CC}
+.bub{position:absolute;max-width:600px;padding:22px 28px;border-radius:32px;font:500 32px/1.3 Inter;box-shadow:0 4px 14px rgba(15,27,51,.08)}
+.me{right:28px;background:#D7F5E6;border-bottom-right-radius:10px}
+.bot{left:28px;background:#fff;border-bottom-left-radius:10px}
+.bot small{display:block;font:600 24px Inter;color:var(--muted);margin-top:4px}
+.wave{display:flex;align-items:center;gap:7px;height:50px}
+.wave i{display:block;width:8px;border-radius:4px;background:var(--jade)}
+.play{width:52px;height:52px;border-radius:50%;background:var(--jade);margin-right:12px;position:relative}
+.play:after{content:"";position:absolute;left:20px;top:14px;border-left:17px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.rcpt{width:170px;height:210px;background:#fff;border-radius:10px;padding:16px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12);transform:rotate(-4deg)}
+.rcpt i{display:block;height:9px;border-radius:5px;background:#D5DCE7;margin:10px 0}
+.pdf{display:flex;align-items:center;gap:18px}
+.pdf .f{width:70px;height:86px;border-radius:12px;background:var(--navy2);color:#fff;font:800 22px Inter;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}
+.tag{display:inline-block;padding:6px 16px;border-radius:16px;background:var(--jade50);color:#0E7A57;font:700 24px Inter;margin-top:8px}
+/* budget */
+.seg{height:70px;display:inline-block}
+.leg{display:flex;align-items:center;gap:22px;padding:22px 0;border-top:2px solid #EEF2F8;font:700 36px Inter}
+.leg:first-of-type{border-top:0}
+.leg .sw{width:34px;height:34px;border-radius:10px}
+.leg span{font:500 26px Inter;color:var(--muted);display:block}
+.leg .sum{margin-left:auto;font:800 38px Inter}
+/* goals */
+.goal{position:absolute;left:70px;right:70px;height:230px;border-radius:40px;background:rgba(15,27,51,.62);border:2px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35);padding:34px 40px;color:#fff}
+.goal .top{display:flex;align-items:center;gap:26px}
+.egg{width:74px;height:92px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 30%,#FFE4A0,#F2B544 55%,#C98A1E)}
+.goal b{font:700 40px Inter;display:block}.goal span{font:500 28px Inter;color:#9FB0CC}
+.goal .pct{margin-left:auto;font:800 48px Unb,Inter;color:#fff}
+.gbar{height:22px;border-radius:11px;background:rgba(255,255,255,.12);margin-top:26px;overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:11px;background:var(--jade)}
+.badge{display:inline-block;margin-left:12px;padding:4px 14px;border-radius:14px;background:rgba(25,184,132,.2);color:#7FE3BE;font:700 22px Inter;vertical-align:middle}
+.btn{position:absolute;left:100px;right:100px;height:150px;border-radius:75px;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;font:800 44px Unb,Inter;box-shadow:0 20px 50px rgba(25,184,132,.45)}
+.verb{display:inline-block;padding:14px 34px;border-radius:40px;background:rgba(255,255,255,.85);border:2px solid #D5E9E0;font:700 40px Inter;color:var(--ink);margin:0 8px;box-shadow:0 8px 24px rgba(15,27,51,.08)}
+
+.notif{position:absolute;left:60px;right:60px;height:150px;border-radius:40px;background:rgba(238,242,248,.92);backdrop-filter:blur(16px);display:flex;align-items:center;gap:26px;padding:0 34px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.notif .ic{width:84px;height:84px;border-radius:22px;background:var(--navy2);display:flex;align-items:center;justify-content:center}
+.notif b{font:700 34px Inter;display:block;color:var(--ink)}.notif span{font:500 30px Inter;color:var(--muted)}
+.notif em{margin-left:auto;font:600 26px Inter;color:var(--muted);font-style:normal;align-self:flex-start;margin-top:30px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:20px}
+.cal div{height:74px;border-radius:16px;background:#F3F6FA;font:600 28px Inter;color:#8E9BB5;display:flex;align-items:center;justify-content:center;position:relative}
+.cal .wd{background:none;height:40px;font:700 24px Inter;color:#A9B4C8}
+.cal .on{color:#fff}
+.row{display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid #EEF2F8;font:700 34px Inter}
+.row .sw{width:30px;height:30px;border-radius:9px}.row span{display:block;font:500 26px Inter;color:var(--muted)}
+.row .sum{margin-left:auto;font:800 34px Inter}
+.pay{position:absolute;left:70px;right:70px;border-radius:40px;background:#fff;box-shadow:0 20px 60px rgba(15,27,51,.14);padding:44px}
+.pbtn{height:120px;border-radius:60px;margin-top:34px;display:flex;align-items:center;justify-content:center;font:800 42px Unb,Inter;color:#fff;background:var(--navy2)}
+.tap{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(15,27,51,.18);border:5px solid rgba(255,255,255,.9)}
+.conf{position:absolute;width:18px;height:28px;border-radius:5px}
+</style></head>
+<body><div id="stage">
+
+<section class="scene dark" id="s1">
+  <img class="bg" id="bg1" src="ill/1_night.jpg">
+  <div class="notif" id="n1" style="top:170px"><div class="ic"><svg width="50" height="50" viewBox="0 0 50 50"><rect x="4" y="10" width="42" height="30" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M4 20H46" stroke="#19B884" stroke-width="5"/></svg></div><div><b>Платёж по рассрочке</b><span>Смартфон · 18 500 ₸</span></div><em>сейчас</em></div>
+  <div class="notif" id="n2" style="top:345px"><div class="ic"><svg width="50" height="50" viewBox="0 0 50 50"><rect x="4" y="10" width="42" height="30" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M4 20H46" stroke="#19B884" stroke-width="5"/></svg></div><div><b>Платёж по рассрочке</b><span>Холодильник · 24 000 ₸</span></div><em>сейчас</em></div>
+  <div class="notif" id="n3" style="top:520px"><div class="ic"><svg width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="17" fill="none" stroke="#fff" stroke-width="4"/><path d="M21 17 L33 25 L21 33Z" fill="#19B884"/></svg></div><div><b>Подписка продлена</b><span>Музыка · 1 490 ₸</span></div><em>сейчас</em></div>
+  <div class="abs c h" id="s1a" style="top:760px;font-size:110px;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6)">Знакомо?</div>
+</section>
+
+<section class="scene dark" id="s2">
+  <img class="bg" id="bg2" src="ill/2_chaos.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(15,27,51,.85) 0%,rgba(15,27,51,.4) 30%,rgba(15,27,51,0) 45%)"></div>
+  <div class="abs c h" id="s2a" style="top:170px;font-size:84px;color:#fff;padding:0 40px">Рассрочек много<br><span style="color:var(--jade)">— легко забыть</span></div>
+  <img class="qaz" id="s2q" src="../../../brand/qaz-concern.png" style="width:440px;left:600px;top:1420px">
+</section>
+
+<section class="scene light" id="s3">
+  <img class="bg" id="bg3" src="../A3/ill/8_waves.jpg">
+  <div class="abs c h" id="s3t" style="top:130px;font-size:78px">Все платежи —<br><span style="color:var(--jade)">в одном календаре</span></div>
+  <div class="card abs" id="calc" style="left:60px;right:60px;top:410px;padding:40px 40px 24px">
+    <div style="display:flex;align-items:center"><b style="font:800 42px Unb,Inter">Декабрь</b><span style="margin-left:auto;font:600 28px Inter;color:var(--muted)">4 платежа</span></div>
+    <div class="cal" id="cal"></div>
+    <div style="margin-top:18px" id="rows">
+      <div class="row" id="r1"><div class="sw" style="background:#1D3060"></div><div>Смартфон<span>рассрочка · 5 декабря</span></div><div class="sum">18 500 ₸</div></div>
+      <div class="row" id="r2"><div class="sw" style="background:#19B884"></div><div>Холодильник<span>рассрочка · 12 декабря</span></div><div class="sum">24 000 ₸</div></div>
+      <div class="row" id="r3"><div class="sw" style="background:#8FA3C7"></div><div>Музыка<span>подписка · 15 декабря</span></div><div class="sum">1 490 ₸</div></div>
+      <div class="row" id="r4"><div class="sw" style="background:#5A6478"></div><div>Вернуть долг<span>25 декабря</span></div><div class="sum">15 000 ₸</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene light" id="s4">
+  <img class="bg" id="bg4" src="ill/3_morning.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.9) 0%,rgba(238,242,248,.5) 22%,rgba(238,242,248,0) 36%)"></div>
+  <div class="abs c h" id="s4t" style="top:130px;font-size:78px">Напомнит <span style="color:var(--jade)">заранее</span></div>
+  <div class="notif" id="m1" style="top:420px;height:190px;background:rgba(255,255,255,.95)"><img src="../../../brand/mascot-128.png" style="width:90px;height:90px;border-radius:22px;background:var(--jade50)"><div><b>Qaz · через 2 дня</b><span>Рассрочка за холодильник —<br>24 000 ₸, 12 декабря</span></div><em>08:30</em></div>
+  <div class="notif" id="m2" style="top:650px;height:190px;background:rgba(255,255,255,.95)"><img src="../../../brand/mascot-128.png" style="width:90px;height:90px;border-radius:22px;background:var(--jade50)"><div><b>Qaz · сегодня платёж</b><span>Холодильник — 24 000 ₸.<br>Не забудьте оплатить</span></div><em>08:30</em></div>
+  <img class="qaz" id="s4q" src="../../../brand/qaz-remind.png" style="width:380px;left:60px;top:1000px">
+</section>
+
+<section class="scene light" id="s5">
+  <img class="bg" id="bg5" src="../A3/ill/5_desk.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.92) 0%,rgba(238,242,248,.6) 20%,rgba(238,242,248,0) 34%)"></div>
+  <div class="abs c h" id="s5t" style="top:130px;font-size:78px">Оплатили?<br><span style="color:var(--jade)">Одна кнопка</span></div>
+  <div class="pay" id="pay" style="top:520px">
+    <div style="font:600 30px Inter;color:var(--muted)">Рассрочка · 12 декабря</div>
+    <div style="font:800 56px Unb,Inter;margin-top:10px">Холодильник</div>
+    <div class="h" style="font-size:96px;margin-top:16px" id="psum">24 000 ₸</div>
+    <div class="pbtn" id="pbtn">Оплачено</div>
+  </div>
+  <div class="tap" id="tap"></div>
+  <div id="confs"></div>
+  <img class="qaz" id="s5q" src="../../../brand/qaz-praise.png" style="width:360px;left:660px;top:1260px">
+</section>
+
+<section class="scene light" id="s6">
+  <img class="bg" id="bg6" src="../A3/ill/7_nest.jpg">
+  <div class="abs" id="glow" style="left:240px;top:40px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(25,184,132,.30),rgba(25,184,132,0) 65%)"></div>
+  <img class="qaz" id="s6q" src="../../../brand/qaz.png" style="width:400px;left:340px;top:70px;filter:drop-shadow(0 24px 30px rgba(15,27,51,.25))">
+  <div class="abs c h" id="logo" style="top:610px;font-size:150px;color:var(--ink)">Qazna</div>
+  <div class="abs c h" id="tag" style="top:820px;font-size:56px;color:#0E7A57">Все платежи —<br>в одном месте</div>
+  <div class="btn" id="btn" style="top:1100px">Написать Qaz в WhatsApp</div>
+  <div class="abs c" id="free" style="top:1285px;font:700 40px Inter;color:#0E7A57">Начните бесплатно · ссылка в профиле</div>
+  <div class="abs c" id="disc" style="top:1850px;font:600 26px Inter;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)">Суммы в ролике — пример</div>
+</section>
+
+</div>
+<script>
+window.LINES = window.LINES || [0.35,6.32,9.76,14.18,17.47,20.56,23.78];
+window.DUR = window.DUR || 28.8;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eb=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function set(id,o,tx=0,ty=0,s=1,r=0){const e=$(id);e.style.opacity=o;e.style.transform=`translate(${tx}px,${ty}px) scale(${s}) rotate(${r}deg)`}
+function pop(id,t,at,dur=.45,dy=60){const p=seg(t,at,at+dur);set(id,eo(p),0,(1-eo(p))*dy,.9+.1*eb(p))}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+// slow camera move on background: scale s0->s1, drift dx,dy over scene a..b
+function kb(id,t,a,b,s0,s1,dx,dy){const p=eio(seg(t,a-.3,b+.3));$(id).style.transform=`translate(${dx*p}px,${dy*p}px) scale(${s0+(s1-s0)*p})`}
+
+// calendar grid for December 2026
+const cal=$('cal');['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d=>{const e=document.createElement('div');e.className='wd';e.textContent=d;cal.appendChild(e)});
+const mark={5:'#1D3060',12:'#19B884',15:'#8FA3C7',25:'#5A6478'};
+const OFF=1;for(let i=0;i<35;i++){const d=i-OFF+1;const e=document.createElement('div');e.dataset.d=(d>=1&&d<=31)?d:'';if(d>=1&&d<=31)e.id='c'+d;cal.appendChild(e)}
+[...cal.children].filter(e=>e.className!=='wd').forEach(e=>{const d=+e.dataset.d;e.textContent=d||'';if(!d)e.style.background='none'});
+const confs=$('confs');for(let i=0;i<18;i++){const c=document.createElement('div');c.className='conf';c.id='f'+i;c.style.background=['#19B884','#F2B544','#1D3060','#8FA3C7'][i%4];confs.appendChild(c)}
+function render(t){
+  const L=window.LINES, D=window.DUR;
+  const S=[['s1',0,L[1]],['s2',L[1],L[2]],['s3',L[2],L[3]],['s4',L[3],L[4]],['s5',L[4],L[5]],['s6',L[5],D]];
+  for(const [id,a,b] of S){const f=.3;const i=a===0?1:seg(t,a-f/2,a+f/2);const out=b>=D?0:seg(t,b-f/2,b+f/2);const o=cl(i*(1-out));$(id).style.opacity=o;$(id).style.display=o>0?'block':'none'}
+  // S1 notifications drop in
+  kb('bg1',t,0,L[1],1.15,1.0,0,-30);
+  [['n1',L[0]+.05],['n2',L[0]+1.45],['n3',L[0]+2.7]].forEach(([id,at],i)=>{const p=seg(t,at,at+.4);const shake=p>=1?Math.sin((t-at)*40)*Math.exp(-(t-at-.4)*6)*6:0;set(id,eo(p),shake,(1-eo(p))*-160,.92+.08*eb(p))});
+  pop('s1a',t,L[0]+3.9,.45,40);
+  // S2 chaos
+  {const a=L[1];$('bg2').style.transform=`scale(${1.05+.08*seg(t,a-.3,L[2]+.3)}) rotate(${(t-a)*1.6}deg)`;
+   pop('s2a',t,a+.1,.45,50);
+   const q=seg(t,a+.6,a+1.1);set('s2q',eo(q),(1-eo(q))*200,Math.sin(t*5)*6,1,Math.sin(t*4)*4)}
+  // S3 calendar
+  {const a=L[2];kb('bg3',t,a,L[3],1.1,1.0,0,0);
+   pop('s3t',t,a+.05,.45,50);
+   {const p=seg(t,a+.2,a+.7);set('calc',eo(p),0,(1-eo(p))*220,1)}
+   Object.entries(mark).forEach(([d,c],k)=>{const e=$('c'+d);const on=t>a+1.0+k*.55;e.style.background=on?c:'#F3F6FA';e.classList.toggle('on',on);const p=seg(t,a+1.0+k*.55,a+1.3+k*.55);e.style.transform=`scale(${on?1+.25*Math.sin(p*Math.PI):1})`});
+   ['r1','r2','r3','r4'].forEach((r,k)=>pop(r,t,a+1.0+k*.55,.35,20))}
+  // S4 reminders
+  {const a=L[3];kb('bg4',t,a,L[4],1.0,1.1,0,20);
+   pop('s4t',t,a+.05,.45,50);
+   [['m1',a+.5],['m2',a+1.6]].forEach(([id,at])=>{const p=seg(t,at,at+.4);set(id,eo(p),0,(1-eo(p))*-140,.92+.08*eb(p))});
+   const q=seg(t,a+.9,a+1.4);set('s4q',eo(q),(1-eo(q))*-200,Math.sin(t*3)*8,1,Math.sin(t*2)*3)}
+  // S5 paid button
+  {const a=L[4];kb('bg5',t,a,L[5],1.08,1.0,-20,0);
+   pop('s5t',t,a+.05,.45,50);
+   {const p=seg(t,a+.2,a+.7);set('pay',eo(p),0,(1-eo(p))*200,1)}
+   const tp=a+1.3;
+   {const p=seg(t,a+.7,tp);const pr=seg(t,tp,tp+.25);$('tap').style.opacity=p>0?(pr<1?1:1-seg(t,tp+.25,tp+.6)):0;$('tap').style.transform=`translate(${600-200*eio(p)}px,${1300-140*eio(p)}px) scale(${1-.25*Math.sin(pr*Math.PI)})`}
+   const done=t>=tp;$('pbtn').textContent=done?'Оплачено ✓':'Оплачено';$('pbtn').style.background=done?'#19B884':'#1D3060';
+   $('pbtn').style.transform=`scale(${done?1+.06*Math.sin(seg(t,tp,tp+.3)*Math.PI):1})`;
+   $('psum').style.color=done?'#0E7A57':'#0F1B33';
+   for(let i=0;i<18;i++){const p=seg(t,tp,tp+1.4);const ang=(i/18)*Math.PI*2;const r=eo(p)*(260+(i%3)*80);const x=540+Math.cos(ang)*r,y=1000+Math.sin(ang)*r*.8+p*p*300;$('f'+i).style.opacity=p>0&&p<1?1-p:0;$('f'+i).style.transform=`translate(${x}px,${y}px) rotate(${p*540+i*20}deg)`}
+   const q=seg(t,tp+.3,tp+.8);set('s5q',eo(q),(1-eo(q))*220,Math.sin(t*3)*8,1,Math.sin(t*2.2)*4)}
+  // S6 final
+  {const a=L[5];kb('bg6',t,a,D,1.0,1.08,0,-20);
+   const p=seg(t,a,a+.6);set('s6q',eo(p),0,(1-eo(p))*240+Math.sin(t*2.6)*12,.8+.2*eb(p),Math.sin(t*1.8)*3);$('glow').style.opacity=p*(.75+.25*Math.sin(t*3));
+   pop('logo',t,a+.2,.5,60); pop('tag',t,a+.9,.45,30);
+   const c=L[6];
+   {const q=seg(t,c,c+.5);const pulse=t>c+.8?1+.035*Math.sin((t-c-.8)*6):1;set('btn',eo(q),0,(1-eo(q))*80,(.9+.1*eb(q))*pulse)}
+   pop('free',t,c+.5,.45,30);
+   $('disc').style.opacity=seg(t,c+.9,c+1.3);}
+}
+window.render=render;
+render(0);
+</script>
+</body></html>
