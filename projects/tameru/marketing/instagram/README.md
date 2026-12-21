@@ -16,16 +16,16 @@
 Рус / Қаз · Начните бесплатно 👇
 ```
 
-## Ссылки в профиле
-Сайт работает: https://qazna-kz.vercel.app (проверено, отвечает).
-Ссылки с меткой utm, чтобы в статистике было видно, что человек пришёл из Instagram:
-1. **Qazna — начать бесплатно:** `https://qazna-kz.vercel.app/?utm_source=instagram&utm_medium=bio`
-2. **Qazna қазақша:** `https://qazna-kz.vercel.app/kk/?utm_source=instagram&utm_medium=bio`
+## Ссылки в профиле (бот WhatsApp отвечает с 21.12.2026)
+1. **Написать Qaz в WhatsApp** (главная): `https://qazna-kz.vercel.app/wa?utm_source=instagram&utm_medium=bio`
+   Сайт записывает переход и сразу открывает WhatsApp +7 708 500 0123. Бот присылает знакомство и личную ссылку на приложение.
+2. **Сайт Qazna:** `https://qazna-kz.vercel.app/?utm_source=instagram&utm_medium=bio`
+3. **Qazna қазақша:** `https://qazna-kz.vercel.app/kk/?utm_source=instagram&utm_medium=bio`
 
-Для ссылки в историях: `https://qazna-kz.vercel.app/?utm_source=instagram&utm_medium=stories&utm_campaign=2026-12-21`
-
-Номер WhatsApp на сайте пока не указан (кнопка «Написать в WhatsApp» не работает).
-Когда номер будет, можно добавить третью ссылку: `https://wa.me/<номер>?text=Сәлем, Qaz!`
+Стикер «Ссылка» в историях: `https://qazna-kz.vercel.app/wa?utm_source=instagram&utm_medium=stories&utm_campaign=2026-12-21`
+Платная реклама (путь: реклама → сайт → «Написать Qaz» → WhatsApp → приложение):
+`https://qazna-kz.vercel.app/?utm_source=instagram&utm_medium=paid&utm_campaign=reel_b` (для A3 — `reel_a3`).
+Сводка переходов: `qazna-kz.vercel.app/admin/stats?key=<QAZNA_ADMIN_KEY>` (ключ в чат не писать).
 
 ## Истории на сегодня (выкладывать по порядку, с интервалом 2–3 часа)
 | № | Файл | Что добавить в приложении Instagram |
