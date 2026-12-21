@@ -9,7 +9,7 @@
   /api/poll    — GET ?user= → напоминания, накопившиеся для симулятора
   /api/profile — POST {name, avatar} → имя и аватар клиента
   /api/paykey  — POST → личный адрес для команды «Транзакция» (Apple Pay)
-  /api/upload  — POST фото чека / PDF (Content-Type image/* или application/pdf)
+  /api/upload  — POST фото чека / PDF / CSV-выписка (Content-Type image/*, application/pdf, text/csv)
   /api/pay     — POST ?key= {amount, merchant} → записать оплату (присылает iPhone)
   /wa          — вебхук WhatsApp Cloud API (GET проверка, POST сообщения)
 
@@ -27,7 +27,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import render
@@ -207,7 +207,7 @@ class H(BaseHTTPRequestHandler):
             if not 0 < amount < 100_000_000:
                 return self._send(400, {"error": "amount"})
             with LOCK:
-                rs = A.add_payment(uid, amount, str(data.get("merchant") or ""))
+                rs = A.add_payment(uid, amount, str(data.get("merchant") or ""), card=str(data.get("card") or ""))
             if uid.isdigit() and whatsapp.enabled() and os.environ.get("PAY_NOTIFY") == "1":
                 threading.Thread(target=whatsapp.deliver, args=(uid, rs), daemon=True).start()
             return self._send(200, {"ok": True, "text": rs[0]["text"].replace("*", "")})
@@ -234,9 +234,9 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"url": f"{PUBLIC_URL}/api/pay?key={key}"})
         if u.path == "/api/upload":  # фото чека или PDF (чек, выписка Kaspi) из приложения
             mime = self.headers.get("Content-Type", "")
-            if not (mime.startswith("image/") or "pdf" in mime) or not raw:
+            if not (mime.startswith("image/") or "pdf" in mime or "csv" in mime) or not raw:
                 return self._send(400, {"error": "type"})
-            with tempfile.NamedTemporaryFile(suffix=".pdf" if "pdf" in mime else ".img", delete=False) as f:
+            with tempfile.NamedTemporaryFile(suffix=".pdf" if "pdf" in mime else ".csv" if "csv" in mime else ".img", delete=False) as f:
                 f.write(raw)
             try:
                 with LOCK:
@@ -248,8 +248,20 @@ class H(BaseHTTPRequestHandler):
             text = (data.get("text") or "").strip()[:500]
             if not text:
                 return self._send(400, {"error": "empty"})
+            # офлайн-очередь приложения: cid — номер записи (повтор не задвоит), ts — когда её сделали
+            cid = re.sub(r"[^\w-]", "", str(data.get("cid") or ""))[:40]
+            when = None
+            try:
+                when = datetime.fromisoformat(str(data["ts"])[:19]) if data.get("ts") else None
+            except ValueError:
+                pass
+            now = datetime.now()
+            if when and not (now - timedelta(days=7) <= when <= now + timedelta(minutes=5)):
+                when = None
             with LOCK:
-                rs = A.handle(uid, text)
+                if cid and not A.s.once(uid, "cid:" + cid):
+                    return self._send(200, {"replies": [], "dup": True})
+                rs = A.handle(uid, text, when) if when else A.handle(uid, text)
             return self._send(200, {"replies": public(rs)})
         if u.path == "/api/voice":
             import voice

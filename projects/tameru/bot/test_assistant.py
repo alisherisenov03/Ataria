@@ -270,10 +270,65 @@ def test_family_subs_debts_files():
     check(any(c["name"].lower() == "netflix" for c in a.sub_candidates(me, t0)), "Netflix из выписки предложен как подписка")
 
 
+
+def test_cashback_jars_banks_offline():
+    import receipt, tempfile, json, threading, urllib.request
+    a = Assistant(Store(tempfile.mktemp()))
+    me, now = "app-cb", datetime(2026, 12, 21, 12)
+    a.handle(me, "зарплата 400000, 10 числа", now)
+    a.handle(me, "добавь в семью Ерлан муж", now)
+    check(nlu.strip_noise("копилка машина 3000000 к 1 мая") == "машина", "«машина» — не месяц «мая»")
+    r = a.handle(me, "семейная копилка отпуск 600000 к 1 июня", now)
+    check("семейную копилку *Отпуск*" in r[0]["text"], "семейная копилка создана")
+    a.handle(me, "Ерлан отложил 50000 на отпуск", now)
+    a.handle(me, "отложила 30000 на отпуск", now)
+    st = a.state(me, now)
+    check({b["name"]: b["sum"] for b in st["family"]["goals"][0]["by"]} == {"Ерлан": 50000, "Я": 30000}, "вклады в копилку по людям")
+    r = a.handle(me, "кешбэк Freedom такси 10%, кафе 5%, всё остальное 1%", now)
+    check("Транспорт 10%" in r[0]["text"] and "Все покупки 1%" in r[0]["text"], "кешбэк Freedom записан")
+    a.handle(me, "кешбэк Halyk постоянно на все 1,5%", now)
+    check(a.cb_best(me, now, "Одежда")["bank"] == "Halyk", "1,5% на всё — Halyk лучше для одежды")
+    r = a.handle(me, "такси 2000", now)
+    check("Freedom* — 10%" in r[0]["text"], "подсказка по кешбэку после траты")
+    check("Freedom" in a.handle(me, "какой картой платить в кафе", now)[0]["text"], "какой картой платить")
+    check(nlu.category("какой картой платить") != "Подарки", "«какой» — не «той»")
+    rem = a.reminders(me, datetime(2027, 1, 1, 10))
+    check(any("кешбэк" in (x.get("text") or "").lower() for x in rem), "1-го числа — напомнить обновить кешбэк")
+
+    halyk = """АО Народный Банк Казахстана (Halyk Bank)
+05.12.2024  06.12.2024  Оплата  SMALL ALMATY KZ          -3 450,00    KZT
+06.12.2024  07.12.2024  Зачисление заработной платы      400 000,00   KZT
+07.12.2024  08.12.2024  Оплата  YANDEX.GO                -1 890,00    KZT"""
+    rows = receipt.parse_statement(halyk)
+    check([(x["bank"], x["amount"]) for x in rows] == [("Halyk", 3450), ("Halyk", 1890)], "выписка Halyk: только списания")
+    freedom = "Freedom Bank\nДата;Описание;Сумма;Валюта\n10.12.2024 14:22;Покупка STARBUCKS;-2 100,00;KZT\n11.12.2024 09:01;Кешбэк за ноябрь;+1 250,00;KZT\n12.12.2024 18:40;Перевод между своими счетами;-50 000,00;KZT"
+    rows = receipt.parse_statement(freedom)
+    check(len(rows) == 1 and rows[0]["amount"] == 2100, "CSV Freedom: кешбэк и свои переводы пропущены")
+    p = tempfile.mktemp(suffix=".csv"); open(p, "w").write(freedom)
+    r = a.handle_file(me, p, "text/csv", now)
+    check("Выписка Freedom" in r[0]["text"], "CSV-выписка принята")
+
+    # офлайн: повтор с тем же cid не задваивает, ts ставит время записи
+    import server
+    server.A = a
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H) if hasattr(server, "H") else None
+    if srv:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_port}/api/msg"
+        ts = (datetime.now() - timedelta(hours=3)).replace(microsecond=0)
+        body = json.dumps({"user": me, "text": "хлеб 350", "cid": "abc123", "ts": ts.isoformat()}).encode()
+        for _ in range(2):
+            urllib.request.urlopen(urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}))
+        n = a.s.q("select count(*) c, max(ts) t from tx where user=? and amount=350", me)[0]
+        check(n["c"] == 1 and n["t"].startswith(ts.isoformat()[:16]), "офлайн-запись: без дублей и со своим временем")
+        srv.shutdown()
+
+
 if __name__ == "__main__":
     test_nlu()
     test_month()
     test_kazakh()
     test_login_and_pay()
     test_family_subs_debts_files()
+    test_cashback_jars_banks_offline()
     print("\nВсе проверки пройдены.")

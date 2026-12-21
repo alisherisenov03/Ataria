@@ -113,11 +113,11 @@ def process(payload, assistant, lock):
                         heard = text = voice.transcribe(path)
                     finally:
                         os.unlink(path)
-                elif m.get("type") in ("image", "document"):  # фото чека, PDF-чек, выписка Kaspi
+                elif m.get("type") in ("image", "document"):  # фото чека, PDF-чек, выписка любого банка
                     media = m[m["type"]]
                     mime = media.get("mime_type", "")
-                    if not (mime.startswith("image/") or "pdf" in mime):
-                        deliver(frm, [{"text": "Пришлите фото чека или PDF (чек или выписку Kaspi)."}])
+                    if not (mime.startswith("image/") or "pdf" in mime or "csv" in mime):
+                        deliver(frm, [{"text": "Пришлите фото чека или выписку банка (PDF или CSV): Kaspi, Halyk, Freedom, Jusan и другие."}])
                         continue
                     path = download_media(media["id"])
                     try:

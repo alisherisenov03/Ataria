@@ -30,7 +30,141 @@ def stem(name):
     return n[:max(3, len(n) - 1)] if len(n) > 4 else n
 
 
-class MoreMixin:
+# ------------------------------------------------------------------ кешбэк и семейные копилки
+ALL_CAT = "Все покупки"
+CB_ALL = r"(все покупки|всё|все\b|везде|на все|остальн|любые|барлық|бәріне)"
+
+
+class CashbackMixin:
+    """Кешбэк по своим картам. Ставки клиент вписывает сам (из приложения банка): банки меняют
+    категории каждый месяц, поэтому Qaz ничего не выдумывает и раз в месяц просит обновить."""
+
+    def cb_rows(self, hid, now):
+        mon = now.strftime("%Y-%m")
+        return self.s.q("select * from cashback where user=? and (month is null or month=?) order by pct desc", hid, mon)
+
+    def cb_best(self, hid, now, cat):
+        rows = self.cb_rows(hid, now)
+        own = [r for r in rows if r["category"] == cat]
+        alls = [r for r in rows if r["category"] == ALL_CAT]
+        best = max(own + alls, key=lambda r: r["pct"], default=None)
+        return best
+
+    def on_cb_add(self, uid, text, now, u):
+        bank = receipt.bank_of(text) or (re.search(r"(?i)(?:кешб\w*|кэшб\w*|cashback)\s+(?:в|у|по|от)?\s*([A-Za-zА-Яа-яЁё]+)", text) or [None, ""])[1]
+        if not bank or "%" in bank:
+            return [{"text": self.L("Какой банк? Например: «кешбэк Freedom такси 10%, кафе 5%».",
+                                    "Қай банк? Мысалы: «Freedom кешбэк такси 10%, кафе 5%».")}]
+        bank = bank[:1].upper() + bank[1:]
+        forever = bool(re.search(r"(постоянн|всегда|каждый месяц|тұрақты)", nlu.norm(text)))
+        mon = None if forever else now.strftime("%Y-%m")
+        body = re.sub(r"(?i)^.*?(кешб\w*|кэшб\w*|cashback)", "", text)
+        added = []
+        for seg in re.split(r",(?!\d)|[;\n]+|\s+и\s+", body):
+            m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", seg)
+            if not m:
+                continue
+            pct = float(m.group(1).replace(",", "."))
+            if not 0 < pct <= 50:
+                continue
+            words = nlu.norm(seg.replace(m.group(0), " "))
+            cat = ALL_CAT if re.search(CB_ALL, words) else nlu.category(words)
+            if cat == "Другое":
+                continue
+            self.s.x("delete from cashback where user=? and bank=? and category=? and (month is ? or month=?)", uid, bank, cat, mon, mon)
+            self.s.x("insert into cashback(user,bank,category,pct,month) values(?,?,?,?,?)", uid, bank, cat, pct, mon)
+            added.append(f"{cat} {pct:g}%")
+        if not added:
+            return [{"text": self.L("Не понял категории. Напишите так: «кешбэк Freedom такси 10%, кафе 5%, всё остальное 1%».",
+                                    "Санаттарды түсінбедім. Былай жазыңыз: «Freedom кешбэк такси 10%, кафе 5%».")}]
+        msg = self.L(f"Записал кешбэк *{bank}*: " + ", ".join(added) + ".",
+                     f"*{bank}* кешбэгі жазылды: " + ", ".join(added) + ".")
+        msg += self.L(" Действует до конца месяца — 1-го числа напомню обновить." if mon else " Постоянный — не сбрасываю.",
+                      " Ай соңына дейін — 1-інде жаңартуды еске салам." if mon else " Тұрақты.")
+        return [{"text": msg + self.L("\nКакой картой платить: «кешбэк».", "\nҚай картамен төлеу: «кешбэк».")}]
+
+    def on_cb_del(self, uid, text, now, u):
+        bank = receipt.bank_of(text)
+        rows = [r for r in self.cb_rows(uid, now) if not bank or r["bank"].lower() == bank.lower()]
+        if not rows:
+            return [{"text": self.L("Не нашёл такой кешбэк. Список: «кешбэк».", "Мұндай кешбэк жоқ. Тізім: «кешбэк».")}]
+        for r in rows:
+            self.s.x("delete from cashback where id=?", r["id"])
+        return [{"text": self.L(f"Убрал кешбэк{' ' + bank if bank else ''}.", f"{bank + ' ' if bank else ''}кешбэгі өшірілді.")}]
+
+    def cb_state(self, hid, now):
+        rows = self.cb_rows(hid, now)
+        cats = sorted({r["category"] for r in rows if r["category"] != ALL_CAT})
+        best = {c: self.cb_best(hid, now, c) for c in cats}
+        if any(r["category"] == ALL_CAT for r in rows):
+            best[ALL_CAT] = self.cb_best(hid, now, ALL_CAT)
+        start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        txs = self.s.q("select * from tx where user=? and kind='exp' and ts>=?", hid, start.isoformat())
+        potential = got = 0.0
+        for t in txs:
+            b = self.cb_best(hid, now, t["category"])
+            if not b:
+                continue
+            potential += t["amount"] * b["pct"] / 100
+            if t.get("card"):  # карта известна (Apple Pay): считаем, сколько реально пришло по её ставке
+                own = [r for r in rows if r["bank"].lower() in t["card"].lower() and r["category"] in (t["category"], ALL_CAT)]
+                got += t["amount"] * max((r["pct"] for r in own), default=0) / 100
+        return {"cards": rows, "best": {k: {"bank": v["bank"], "pct": v["pct"]} for k, v in best.items() if v},
+                "potential": round(potential), "got": round(got), "month": now.strftime("%Y-%m")}
+
+    def on_cb_list(self, uid, text, now, u):
+        st = self.cb_state(uid, now)
+        if not st["cards"]:
+            return [{"text": self.L("Кешбэк ещё не записан. Откройте приложение банка, посмотрите категории этого месяца и пришлите, например: "
+                                    "«кешбэк Freedom такси 10%, кафе 5%» и «кешбэк Kaspi продукты 5%». Подскажу, какой картой платить.",
+                                    "Кешбэк әлі жазылмаған. Банк қосымшасынан осы айдың санаттарын қарап, жіберіңіз: «Freedom кешбэк такси 10%, кафе 5%».")}]
+        cat = nlu.category(text)
+        if cat != "Другое" and cat in st["best"]:
+            b = st["best"][cat]
+            return [{"text": self.L(f"За «{cat}» выгоднее всего *{b['bank']}* — {b['pct']:g}%.", f"«{cat}» үшін ең тиімдісі *{b['bank']}* — {b['pct']:g}%.")}]
+        lines = [f"{c}: *{b['bank']}* {b['pct']:g}%" for c, b in st["best"].items()]
+        msg = self.L("*Какой картой платить в этом месяце:*\n", "*Осы айда қай картамен төлеу керек:*\n") + "\n".join(lines)
+        if st["potential"]:
+            msg += self.L(f"\n\nЕсли платить лучшей картой, с трат этого месяца кешбэк ≈ {self.fmt(st['potential'])}.",
+                          f"\n\nЕң тиімді картамен төлесеңіз, осы айдағы кешбэк ≈ {self.fmt(st['potential'])}.")
+        return [{"text": msg + self.L("\nСтавки — из ваших слов; банк считает сам, сверяйте в его приложении.",
+                                      "\nМөлшерлер — сіздің айтқаныңыздан; нақтысын банк қосымшасынан тексеріңіз.")}]
+
+    def cb_hint(self, hid, now, cat, amount, card=None):
+        """Короткая подсказка после траты: какой картой было бы выгоднее. Не чаще раза в день на категорию."""
+        b = self.cb_best(hid, now, cat)
+        if not b or not amount:
+            return ""
+        if card and b["bank"].lower() in card.lower():
+            return ""
+        if not self.s.once(hid, f"cbhint:{cat}:{now:%Y-%m-%d}"):
+            return ""
+        gain = amount * b["pct"] / 100
+        return self.L(f"\nКешбэк: за «{cat}» выгоднее платить *{b['bank']}* — {b['pct']:g}% (≈ {self.fmt(gain)} с такой траты).",
+                      f"\nКешбэк: «{cat}» үшін *{b['bank']}* тиімді — {b['pct']:g}% (≈ {self.fmt(gain)}).")
+
+    def cb_reminders(self, hid, today):
+        if today.day != 1 or not self.s.q("select 1 from cashback where user=? and month is not null", hid):
+            return []
+        if not self.s.once(hid, f"cbmonth:{today:%Y-%m}"):
+            return []
+        return [{"text": self.L("Новый месяц — у многих банков новые категории кешбэка. Загляните в приложения банков и пришлите: "
+                                "«кешбэк Freedom такси 10%, кафе 5%». Тогда подскажу, какой картой платить.",
+                                "Жаңа ай — көп банкте кешбэк санаттары жаңарды. Банк қосымшаларын қарап, жіберіңіз: «Freedom кешбэк такси 10%».")}]
+
+    # ------------------------------------------------------------- копилки с вкладами
+    def goals_full(self, hid, me=None):
+        owner = self.s.user(hid).get("name") or self.L("Я", "Мен")
+        out = []
+        for g in self.s.q("select * from goals where user=?", hid):
+            by = self.s.q("select member, sum(amount) s from tx where user=? and kind='save' and note=? group by member order by s desc", hid, g["name"])
+            g = dict(g)
+            g["by"] = [{"name": r["member"] or owner, "sum": r["s"]} for r in by]
+            out.append(g)
+        return out
+
+
+class MoreMixin(CashbackMixin):
     # ------------------------------------------------------------- хозяйство
     def hid(self, uid):
         u = self.s.user(uid)
@@ -154,7 +288,8 @@ class MoreMixin:
         for m in self.members(hid):
             people.append({**m, "spent": spent.pop(m["name"], 0)})
         common = spent.pop("", 0) + sum(spent.values())
-        return {"people": people, "common": common, "shared": shared}
+        return {"people": people, "common": common, "shared": shared,
+                "goals": [g for g in self.goals_full(hid) if g.get("family")]}
 
     def on_fam_list(self, uid, text, now, u):
         f = self.family(uid, now)
@@ -335,30 +470,37 @@ class MoreMixin:
 
     # ------------------------------------------------------------- чеки и выписки
     def handle_file(self, uid, path, mime, now=None, name=None):
-        """Фото чека, PDF-чек или PDF-выписка Kaspi из чата/приложения."""
+        """Фото чека, PDF-чек или выписка любого банка (PDF/CSV) из чата/приложения."""
         now = now or datetime.now()
         self.s.user(uid, name)
         self.sender, hid = uid, self.hid(uid)
         self.set_lang(self.s.user(uid).get("lang"))
         member = self.s.user(uid).get("name") if self.shared(hid) else None
-        text = receipt.pdf_text(path) if "pdf" in (mime or "") else receipt.ocr_image(path)
+        mime = mime or ""
+        if "pdf" in mime:
+            text = receipt.pdf_text(path)
+        elif "csv" in mime or mime.startswith("text/"):
+            text = open(path, encoding="utf-8", errors="replace").read()
+        else:
+            text = receipt.ocr_image(path)
         self.s.log(uid, "in", f"[файл {mime}]")
         rows = receipt.parse_statement(text) if text else []
         if rows:
             added = 0
             for r in rows:
-                note = f"{r['details'][:60]} (выписка)"
+                note = f"{r['details'][:60]} (выписка{' ' + r['bank'] if r['bank'] else ''})"
                 if self.s.q("select 1 from tx where user=? and ts like ? and amount=? and note=?", hid, r["date"].strftime("%Y-%m-%d") + "%", r["amount"], note):
                     continue  # повторная загрузка той же выписки — без дублей
                 cat = nlu.category(r["details"])
-                if cat == "Другое" and r["op"].lower().startswith(("перевод", "аудар")):
+                if cat == "Другое" and re.search(r"перевод|аудар|transfer", (r["op"] + " " + r["details"]).lower()):
                     cat = "Переводы"
                 self.s.add_tx(hid, r["date"], r["amount"], "exp", cat, note, member)
                 added += 1
             total = sum(r["amount"] for r in rows)
-            out = [{"text": self.L(f"Выписка загружена: {len(rows)} списаний на {self.fmt(total)}, новых записал {added}. "
+            bank = rows[0]["bank"]
+            out = [{"text": self.L(f"Выписка{' ' + bank if bank else ''} загружена: {len(rows)} списаний на {self.fmt(total)}, новых записал {added}. "
                                    f"Повторы пропустил. Пополнения и поступления не трогаю — доход пишите отдельно.",
-                                   f"Үзінді жүктелді: {len(rows)} шығын, {self.fmt(total)}, жаңасы {added}. "
+                                   f"{bank + ' ' if bank else ''}Үзінді жүктелді: {len(rows)} шығын, {self.fmt(total)}, жаңасы {added}. "
                                    f"Қайталанғандары өткізілді. Түсімдерді жазбаймын — табысты бөлек жазыңыз.")}]
         else:
             r = receipt.parse_receipt(text, now) if text else {"total": None}
@@ -375,3 +517,5 @@ class MoreMixin:
         for o in out:
             self.s.log(uid, "out", o["text"])
         return out
+
+

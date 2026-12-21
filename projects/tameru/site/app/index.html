@@ -124,13 +124,13 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .ico svg{width:20px;height:20px}
 .i-jade{background:var(--jade-soft);color:#0B7A57}.i-gold{background:var(--gold-soft);color:#8A5D00}.i-navy{background:#E4EAF6;color:var(--ink2)}.i-rose{background:#FBE7E4;color:#A8432F}.i-sky{background:#E2F0FB;color:#24689B}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tile{position:relative;overflow:hidden;border:0;text-align:left;border-radius:20px;padding:12px 12px 10px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font:800 14px Inter,sans-serif;color:#fff;cursor:pointer;box-shadow:var(--shadow)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;overflow:hidden;border:0;text-align:left;border-radius:20px;padding:12px 12px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font:800 14px Inter,sans-serif;color:#fff;cursor:pointer;box-shadow:var(--shadow)}
 .tile small{font:500 11.5px Inter,sans-serif;opacity:.85}
 .tile .ti{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
 .tile .ti svg{width:20px;height:20px}
 .tile::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.1)}
-.t-fam{background:linear-gradient(135deg,#1D3060,#2E4A86)}.t-rcp{background:linear-gradient(135deg,#0E8F66,#19B884)}.t-ap{background:linear-gradient(135deg,#0F1B33,#3A4C72)}
+.t-fam{background:linear-gradient(135deg,#1D3060,#2E4A86)}.t-rcp{background:linear-gradient(135deg,#0E8F66,#19B884)}.t-ap{background:linear-gradient(135deg,#0F1B33,#3A4C72)}.t-cb{background:linear-gradient(135deg,#B57A0E,#F2B544)}
 .ill{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 18px;background:#fff;border-radius:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .ill::before{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:radial-gradient(120px 60px at 50% 100%,var(--jade-soft),transparent)}
 .ill img{position:relative;height:130px}.ill b{font:700 17px Unbounded,sans-serif}.ill p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
@@ -145,6 +145,18 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;f
 .sug{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--gold-soft)}
 .sug .n{flex:1;font-size:14px}
 .sub-r{display:flex;align-items:center;gap:10px}.sub-r .n{flex:1;min-width:0}.sub-r .n b{display:block}
+.offbar{padding:10px 14px;border-radius:14px;background:#FFF4DC;color:#7A5200;font-size:13.5px;line-height:1.4;box-shadow:var(--shadow)}
+.m small.q{font-style:normal;opacity:.7}
+.cbrow{display:flex;gap:8px;align-items:flex-end}
+.fld select{width:100%;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 10px;font:600 15px Inter,sans-serif;color:var(--ink);background:#fff}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)}.chk input{width:20px;height:20px;accent-color:#19B884}
+.bank{white-space:nowrap;color:var(--muted)}.bank b{color:#0B7A57}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pc{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--mist,#EEF2F8);font-size:13px}
+.pc .dot{width:8px;height:8px;border-radius:50%}
+.fg{display:flex;flex-direction:column;gap:8px;padding-top:4px}.fg+.fg{border-top:1px solid #E6EBF3;padding-top:14px}
+.split{display:flex;height:12px;border-radius:8px;background:#E6EBF3;overflow:hidden}.split i{height:100%}
+.fam-tag{font-size:11px;font-weight:700;color:#8A5D00;background:var(--gold-soft);padding:2px 8px;border-radius:999px}
+.mini.ghosty{background:transparent;color:var(--muted);border:1px solid #D5DCE8}
 .lab{margin:4px 0 -2px;font-size:13px;font-weight:600;color:var(--muted)}
 .fam-link{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .m.wait{opacity:.65;font-style:italic}.m.me img{max-width:180px;border-radius:12px;display:block;margin-bottom:6px}
@@ -261,11 +273,37 @@ function setAv(k, v) {
   clearTimeout(saveT); saveT = setTimeout(() => api('/api/profile', {avatar: AV}).catch(() => {}), 500);
 }
 
+let OFF = false;
+const OUTQ = () => JSON.parse(localStorage.qaznaOut || '[]');
+const setOut = q => { localStorage.qaznaOut = JSON.stringify(q); };
 async function load() {
-  try { S = await api('/api/state'); LOGIN = false; if (S.profile && Object.keys(S.profile).length) { Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); } }
-  catch (e) { if (!LOGIN) S = null; }
+  try {
+    S = await api('/api/state'); LOGIN = false; OFF = false;
+    try { localStorage.qaznaState = JSON.stringify(S); } catch (e) {}
+    if (S.profile && Object.keys(S.profile).length) { Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); }
+  } catch (e) {
+    if (!LOGIN) { OFF = true; S = S || JSON.parse(localStorage.qaznaState || 'null'); }
+  }
   render();
 }
+// записи без сети ждут в телефоне и уходят сами, когда связь вернётся (с временем, когда их сделали)
+let flushing = false;
+async function flush() {
+  if (flushing || !OUTQ().length) return; flushing = true;
+  let sent = 0;
+  try {
+    for (const m of OUTQ()) {
+      const r = await api('/api/msg', m);
+      setOut(OUTQ().filter(x => x.cid !== m.cid)); sent++;
+      chatLog.forEach(c => { if (c.cid === m.cid) c.wait = 0; });
+      (r.replies || []).forEach(x => chatLog.push({text: x.text || x.caption, image: x.image}));
+    }
+  } catch (e) {}
+  flushing = false;
+  if (sent) { toast(`Связь есть: отправил ${sent} ${sent === 1 ? 'запись' : 'записи'}, сохранённые без интернета.`); await load(); }
+}
+addEventListener('online', flush);
+setInterval(() => { if (navigator.onLine) flush(); }, 30000);
 
 // ---------- всплывающая подсказка и нижний лист
 let toastT;
@@ -315,18 +353,18 @@ function addBill(sub) {
   if (sub) billKind($('.sheet-bg'), 'Подписка');
 }
 window.goalKind = (bg, v) => { const dep = v === 'Пополнить'; bg.querySelector('[data-k=new]').hidden = dep; bg.querySelector('[data-k=dep]').hidden = !dep; bg.querySelector('[name=name]').required = !dep; };
-function addGoal(dep) {
-  const has = S && S.goals.length;
+function addGoal(dep, pick, fam) {
+  const has = S && S.goals.length, fn = famNames(), gi = has && pick ? Math.max(0, S.goals.findIndex(g => g.name === pick)) : 0;
   sheet('Копилка', (has ? chips(['Новая', 'Пополнить'], 'goalKind', dep ? 1 : 0) : '')
-    + `<div data-k="new" ${dep && has ? 'hidden' : ''} class="stack">${field('На что копим', 'name', 'placeholder="отпуск" maxlength="40"' + (dep && has ? '' : ' required'))}${money('Сколько нужно', 'target').replace(' required', '')}${field('К какой дате (необязательно)', 'when', 'type="date"')}</div>`
-    + (has ? `<div data-k="dep" ${dep ? '' : 'hidden'} class="stack"><div class="chips">${S.goals.map((g, i) => `<button type="button" class="chip" data-v="${esc(g.name)}" aria-pressed="${i === 0}">${esc(g.name)}</button>`).join('')}</div>${money('Сколько отложили', 'dep').replace(' required', '')}</div>` : ''),
+    + `<div data-k="new" ${dep && has ? 'hidden' : ''} class="stack">${fn.length ? `<p class="lab">Чья копилка</p>${chips(['Моя', 'Семейная'], '', fam ? 1 : 0, 'own')}` : ''}${field('На что копим', 'name', 'placeholder="отпуск" maxlength="40"' + (dep && has ? '' : ' required'))}${money('Сколько нужно', 'target').replace(' required', '')}${field('К какой дате (необязательно)', 'when', 'type="date"')}</div>`
+    + (has ? `<div data-k="dep" ${dep ? '' : 'hidden'} class="stack"><div class="chips" data-g="goal">${S.goals.map((g, i) => `<button type="button" class="chip" data-v="${esc(g.name)}" aria-pressed="${i === gi}">${esc(g.name)}</button>`).join('')}</div>${money('Сколько отложили', 'dep').replace(' required', '')}${fn.length ? `<p class="lab">Кто положил</p>${chips(['Я', ...fn], '', 0, 'gwho')}` : ''}</div>` : ''),
     bg => {
       const isDep = has && bg.querySelector('[data-k=dep]').hidden === false;
-      if (isDep) { const s = num(bg, 'dep'), g = [...bg.querySelectorAll('[data-k=dep] .chip')].find(b => b.getAttribute('aria-pressed') === 'true'); return s > 0 && g && `отложила ${s} на ${g.dataset.v}`; }
+      if (isDep) { const s = num(bg, 'dep'), g = picked(bg, 'goal'), w = picked(bg, 'gwho'); return s > 0 && g && (w && w !== 'Я' ? `${w} отложил ${s} на ${g}` : `отложила ${s} на ${g}`); }
       const n = val(bg, 'name').replace(/\d/g, '').trim(), t = num(bg, 'target'), w = val(bg, 'when');
       if (!n || !(t > 0)) return '';
       const d = w ? new Date(w + 'T12:00') : null;
-      return `копилка ${n} ${t}` + (d && !isNaN(d) ? ` к ${d.getDate()} ${MONG[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` : '');
+      return `${picked(bg, 'own') === 'Семейная' ? 'семейная ' : ''}копилка ${n} ${t}` + (d && !isNaN(d) ? ` к ${d.getDate()} ${MONG[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` : '');
     }, 'Сохранить');
   // у «Пополнить» свой ряд чипов: отдельный обработчик выбора
 }
@@ -345,6 +383,7 @@ const IC = {
   clip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>',
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
 };
+IC.goal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="7" ry="8"/><path d="M12 9v9M9.5 11.5c0-1.2 1.1-2 2.5-2s2.5.7 2.5 1.8c0 2.6-5 1.4-5 4 0 1.1 1.1 1.9 2.5 1.9s2.5-.8 2.5-2"/></svg>';
 const sec = (ico, cls, title, extra = '') => `<div class="sec"><span class="ico ${cls}">${IC[ico]}</span><h2>${title}</h2>${extra}</div>`;
 const dshort = s => { const d = new Date(s + 'T12:00'); return `${d.getDate()} ${MON[d.getMonth()]}`; };
 const q = s => esc(s).replace(/'/g, '');
@@ -380,6 +419,7 @@ function family() {
   });
   if (f.common) h += `<div class="row" style="font-size:14px;color:var(--muted)"><span>Общие траты (без имени)</span><b style="color:var(--ink)">${fmt(f.common)}</b></div>`;
   h += `</div><button class="go" onclick="addMember()">Добавить человека</button></div>`;
+  h += famGoals();
   h += `<div class="card">${sec('rcp', 'i-jade', 'Траты на человека')}<p class="note" style="margin:0">При записи траты выберите «Для кого» — или напишите в чат: «кроссовки 25000 для ${esc(others[0] ? others[0].name : 'Алии')}».</p><button class="ghost" style="height:48px" onclick="addExpense()">Записать трату</button></div>`;
   h += `<div class="card">${sec('fam', 'i-gold', 'Общий бюджет с другим телефоном')}<p class="note" style="margin:0">Если муж или жена тоже пишет Qaz в WhatsApp, объедините бюджеты: оба видят одни и те же траты, а в записи видно, кто потратил.</p>
     ${famMsg ? `<div class="tip" style="background:var(--jade-soft);color:var(--ink)">${esc(famMsg)}</div>` : ''}<button class="ghost" style="height:48px" onclick="invite()">${famMsg ? 'Новый код' : 'Получить код приглашения'}</button></div>`;
@@ -420,13 +460,15 @@ function subsCard() {
 
 // чек: фото или PDF из галереи/файлов → /api/upload
 function pickReceipt() {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf';
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf,.csv,text/csv';
   i.onchange = () => i.files[0] && sendFile(i.files[0]); i.click();
 }
 async function sendFile(f) {
+  if (!f.type && /\.csv$/i.test(f.name)) f = new File([f], f.name, {type: 'text/csv'});
+  if (!navigator.onLine) return toast('Нет интернета. Чек отправьте, когда появится связь — или запишите трату текстом, она сохранится.');
   if (f.size > 12e6) return toast('Файл больше 12 МБ — сожмите фото или пришлите скриншот.');
-  const pdf = /pdf/.test(f.type);
-  chatLog.push({me: 1, text: pdf ? 'PDF: ' + f.name : 'Фото чека', image: pdf ? '' : URL.createObjectURL(f)});
+  const pdf = /pdf|csv/.test(f.type);
+  chatLog.push({me: 1, text: pdf ? 'Файл: ' + f.name : 'Фото чека', image: pdf ? '' : URL.createObjectURL(f)});
   chatLog.push({text: 'Читаю…', wait: 1});
   if (tab !== 'chat') go('chat'); else render();
   try {
@@ -454,15 +496,74 @@ async function connectAP() {
 }
 let apCopied = false;
 
+
+// ---------- кешбэк: ставки клиент вписывает сам из приложений банков (банки меняют их каждый месяц)
+const BANKS = ['Kaspi', 'Halyk', 'Freedom', 'Jusan', 'Forte', 'ЦентрКредит', 'Home Credit', 'Bereke', 'Другой'];
+const CBCATS = ['Все покупки', 'Продукты', 'Кафе и доставка', 'Транспорт', 'Дом и связь', 'Дети', 'Здоровье', 'Одежда', 'Развлечения', 'Красота', 'Подарки'];
+IC.cb = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M7 15h3"/><path d="M16 15.5l1.2-1.2 1.3 1.2"/></svg>';
+function addCashback(bank) {
+  const row = i => `<div class="cbrow"><label class="fld" style="flex:1;min-width:0">Категория<select name="c${i}"><option value="">—</option>${CBCATS.map(c => `<option>${c}</option>`).join('')}</select></label><label class="fld" style="width:92px;flex:none">%<input name="p${i}" inputmode="decimal" placeholder="5" autocomplete="off"></label></div>`;
+  const bi = bank ? Math.max(0, BANKS.indexOf(bank)) : 0;
+  sheet('Кешбэк по карте', `<p class="lab">Банк</p>` + chips(BANKS, 'cbBank', bi, 'bank') + `<div data-k="other" hidden>${field('Название банка', 'other', 'maxlength="20" autocomplete="off"')}</div>`
+    + `<p class="note" style="margin:0">Откройте приложение банка → «Кешбэк» и перепишите категории этого месяца.</p>` + row(0) + row(1) + row(2) + row(3)
+    + `<label class="chk"><input type="checkbox" name="forever"> Ставки постоянные (не меняются каждый месяц)</label>`,
+    bg => {
+      let b = picked(bg, 'bank'); if (b === 'Другой') b = val(bg, 'other').replace(/[%\d]/g, '').trim();
+      const parts = [0, 1, 2, 3].map(i => { const c = val(bg, 'c' + i), p = parseFloat(val(bg, 'p' + i).replace(',', '.')); return c && p > 0 && p <= 50 ? `${c.toLowerCase()} ${String(p).replace('.', ',')}%` : ''; }).filter(Boolean);
+      if (!b || !parts.length) return '';
+      return `кешбэк ${b}${bg.querySelector('[name=forever]').checked ? ' постоянно' : ''} ${parts.join('; ')}`;
+    }, 'Сохранить');
+}
+window.cbBank = (bg, v) => { const o = bg.querySelector('[data-k=other]'); o.hidden = v !== 'Другой'; o.querySelector('input').required = v === 'Другой'; };
+function cashback() {
+  if (LOGIN) return loginCard();
+  if (!S) return '';
+  const cb = S.cashback || {cards: [], best: {}}, banks = {};
+  cb.cards.forEach(r => (banks[r.bank] = banks[r.bank] || []).push(r));
+  const M = MON[new Date().getMonth()];
+  let h = `<div class="ill"><img src="/brand/qaz-praise.png" alt=""><b>Какой картой платить</b><p>${cb.cards.length ? 'Qaz сравнил ваши карты: за каждую категорию — самый большой кешбэк.' : 'Впишите кешбэк своих карт — Kaspi, Halyk, Freedom, Jusan и других. Qaz подскажет, какой картой платить в магазине, кафе или такси.'}</p></div>`;
+  if (cb.cards.length) {
+    h += `<div class="two"><div class="card" style="gap:2px"><span class="note">Можно получить в ${M}</span><b style="font:700 18px Unbounded,sans-serif;color:#0B7A57">≈ ${fmt(cb.potential || 0)}</b><span class="note" style="margin:0">если платить лучшей картой</span></div>
+      <div class="card" style="gap:2px"><span class="note">Пришло по Apple Pay</span><b style="font:700 18px Unbounded,sans-serif">≈ ${fmt(cb.got || 0)}</b><span class="note" style="margin:0">где известна карта</span></div></div>`;
+    h += `<div class="card">${sec('cb', 'i-jade', 'Лучшая карта')}`;
+    Object.entries(cb.best).forEach(([c, b]) => { h += `<div class="row" style="font-size:14px;align-items:center"><span>${esc(c)}</span><span class="bank">${esc(b.bank)} <b>${String(b.pct).replace('.', ',')}%</b></span></div>`; });
+    h += `</div>`;
+    Object.entries(banks).forEach(([b, rows]) => {
+      h += `<div class="card">${sec('cb', 'i-navy', esc(b), `<button class="mini" onclick="addCashback('${q(b)}')">Изменить</button>`)}<div class="pills">${rows.map(r => `<span class="pc">${esc(r.category)} · ${String(r.pct).replace('.', ',')}%</span>`).join('')}</div>
+        <div class="row" style="align-items:center"><span class="note" style="margin:0">${rows.some(r => r.month) ? 'на ' + M + '; 1-го числа напомню обновить' : 'постоянные ставки'}</span><button class="mini ghosty" onclick="if(confirm('Убрать кешбэк ${q(b)}?'))say('удали кешбэк ${q(b)}')">Убрать</button></div></div>`;
+    });
+  }
+  h += `<button class="go" onclick="addCashback()">${cb.cards.length ? 'Добавить карту' : 'Вписать кешбэк карты'}</button>
+    <p class="note">Ставки и категории берутся из ваших слов — банки не дают их забрать автоматически. Сумма кешбэка примерная: точную считает банк.</p>`;
+  return h;
+}
+function famGoals() {
+  const gs = S.family && S.family.goals || [];
+  let h = `<div class="card">${sec('goal', 'i-gold', 'Общие копилки', `<button class="mini" onclick="addGoal(0, '', 1)">+ Копилка</button>`)}`;
+  if (!gs.length) return h + `<p class="note" style="margin:0">Копите вместе на отпуск, машину или той: каждый кладёт сколько может, а Qaz показывает, кто сколько вложил.</p></div>`;
+  gs.forEach(g => {
+    const p = Math.min(100, Math.round(g.saved * 100 / g.target)), tot = g.by.reduce((a, b) => a + b.sum, 0) || 1;
+    h += `<div class="fg"><div class="row" style="align-items:center"><b>${esc(g.name)}</b><span class="note" style="margin:0">${fmt(g.saved)} из ${fmt(g.target)} · ${p}%</span></div>
+      <div class="split">${g.by.map((b, i) => `<i style="width:${b.sum / tot * p}%;background:${INIC[i % INIC.length]}" title="${esc(b.name)}"></i>`).join('')}</div>
+      <div class="pills">${g.by.map((b, i) => `<span class="pc"><span class="dot" style="background:${INIC[i % INIC.length]}"></span>${esc(b.name)} · ${fmt(b.sum)}</span>`).join('') || '<span class="note" style="margin:0">Пока никто не пополнял</span>'}</div>
+      <button class="ghost" style="height:44px" onclick="addGoal(1, '${q(g.name)}')">Пополнить</button></div>`;
+  });
+  return h + '</div>';
+}
+
 async function say(text, quiet) {
-  chatLog.push({me: 1, text});
+  const msg = {text, cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ts: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19)};
+  chatLog.push({me: 1, text, cid: msg.cid});
+  const queue = () => { setOut([...OUTQ(), msg]); chatLog[chatLog.length - 1].wait = 1; OFF = true;
+    toast('Нет интернета. Запись сохранена в телефоне и отправится сама, когда появится связь.'); render(); return {replies: [], queued: true}; };
+  if (!navigator.onLine) return queue();
   try {
-    const r = await api('/api/msg', {text});
+    const r = await api('/api/msg', msg);
     (r.replies || []).forEach(x => chatLog.push({text: x.text || x.caption, image: x.image}));
     const first = (r.replies || [])[0]; if (!quiet && first) toast(first.text || first.caption);
     await load();
     return r;
-  } catch (e) { if (!LOGIN) toast('Нет связи. Попробуйте ещё раз.'); }
+  } catch (e) { if (!LOGIN) return queue(); }
 }
 const paid = n => say('оплатила ' + n);
 
@@ -474,7 +575,8 @@ function loginCard() {
 const ACTS = `<div class="acts"><button class="act" onclick="addExpense()"><i>−</i>Трата</button><button class="act inc" onclick="addIncome()"><i>+</i>Доход</button><button class="act bill" onclick="addBill()"><i>₸</i>Платёж</button><button class="act goal" onclick="addGoal()"><i>◎</i>Копилка</button><button class="act debt" onclick="addDebt()"><i>${IC.debt.replace('<svg ', '<svg width="20" height="20" ')}</i>Долг</button></div>`;
 const TILES = () => `<div class="tiles"><button class="tile t-fam" onclick="go('family')"><span class="ti">${IC.fam}</span>Семья<small>${S && S.family && S.family.people.length > 1 ? S.family.people.length + ' чел.' : 'общий бюджет'}</small></button>
   <button class="tile t-rcp" onclick="pickReceipt()"><span class="ti">${IC.rcp}</span>Чек<small>фото или PDF</small></button>
-  <button class="tile t-ap" onclick="connectAP()"><span class="ti">${IC.ap}</span>Apple Pay<small>${S && S.has_pay ? 'подключён' : 'подключить'}</small></button></div>`;
+  <button class="tile t-ap" onclick="connectAP()"><span class="ti">${IC.ap}</span>Apple Pay<small>${S && S.has_pay ? 'подключён' : 'подключить'}</small></button>
+  <button class="tile t-cb" onclick="go('cashback')"><span class="ti">${IC.cb}</span>Кешбэк<small>${S && S.cashback && S.cashback.cards.length ? 'какой картой платить' : 'вписать карты'}</small></button></div>`;
 const payRow = o => { const d = new Date(o.date); return `<div class="pay"><div class="date">${d.getDate()}<small>${MON[d.getMonth()]}</small></div><div class="n"><b>${esc(o.name)}</b><span>${esc(o.note)}</span></div><div class="s">${fmt(o.sum)}</div></div>`; };
 
 function home() {
@@ -535,7 +637,7 @@ function goals() {
   if (!S) return '';
   if (!S.goals.length) return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Копилок пока нет. На что хотите накопить?</div></div><button class="go" onclick="addGoal()">Создать копилку</button>`;
   let h = '<div class="jars">';
-  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b><span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
+  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
   const done = S.goals.some(g => g.saved >= g.target);
   return h + `</div><div class="two"><button class="go" onclick="addGoal(1)">Пополнить</button><button class="ghost" style="height:52px" onclick="addGoal()">Новая копилка</button></div>
     <div class="card pose-card"><img src="/brand/${done ? 'qaz-joy' : 'qaz-praise'}.png" alt=""><div>${done ? 'Цель достигнута — вы молодец!' : 'Хорошо идёте! Даже небольшие суммы каждую неделю двигают цель.'}</div></div>`;
@@ -575,17 +677,18 @@ function me() {
     <div class="card"><h2>Аксессуар</h2>${seg(ACC, 'acc')}</div>
     <div class="card"><h2>Цвет фона</h2><div class="sw">${sw}</div></div>
     <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
+    <button class="card fam-link" onclick="go('cashback')">${sec('cb', 'i-gold', 'Кешбэк', '<span class="note" style="margin:0">' + (S && S.cashback && S.cashback.cards.length ? 'карт: ' + new Set(S.cashback.cards.map(c => c.bank)).size : 'вписать') + ' ›</span>')}</button>
     <div class="card"><h2>WhatsApp</h2>${wa}</div>
     <div class="card" id="ap"><h2>Apple Pay</h2><p class="note">Каждая оплата iPhone или Apple Watch сама запишется в расходы — с магазином и категорией. Нужен iPhone с iOS 17 или новее.</p>${ap}</div>`;
 }
 
 function chat(prefill) {
-  const sug = ['Сколько можно тратить', 'Отчёт за неделю', 'Мои подписки', 'Мои долги', 'Семья', 'Отменить последнее'];
+  const sug = ['Сколько можно тратить', 'Отчёт за неделю', 'Мои подписки', 'Мои долги', 'Кешбэк', 'Семья', 'Отменить последнее'];
   return `<div id="log">${chatLog.map(bubble).join('')}</div>
   <div class="send" style="flex-direction:column;gap:8px"><div class="chips">${sug.map(t => `<button type="button" class="chip" onclick="sendMsg('${t}')">${t}</button>`).join('')}</div>
   <form style="display:flex;gap:8px" onsubmit="event.preventDefault();sendMsg()"><label for="t" style="position:absolute;left:-9999px">Сообщение</label><input id="t" autocomplete="off" value="${esc(prefill || '')}" placeholder="продукты 4500" style="flex:1;min-width:0;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)"><button class="round" type="button" aria-label="Прислать чек: фото или PDF" onclick="pickReceipt()">${IC.clip}</button><button class="round" type="button" id="mic" aria-label="Голосовое" onclick="voice()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="round" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`;
 }
-function bubble(m) { return `<div class="m ${m.me ? 'me' : 'bot'}${m.wait ? ' wait' : ''}">${m.image ? '<img src="' + esc(m.image) + '" alt="' + (m.me ? 'Чек' : 'Отчёт') + '">' : ''}${esc((m.text || '').replace(/\*/g, ''))}</div>`; }
+function bubble(m) { return `<div class="m ${m.me ? 'me' : 'bot'}${m.wait ? ' wait' : ''}">${m.me && m.wait && m.cid ? '<small class="q">ждёт связи · </small>' : ''}${m.image ? '<img src="' + esc(m.image) + '" alt="' + (m.me ? 'Чек' : 'Отчёт') + '">' : ''}${esc((m.text || '').replace(/\*/g, ''))}</div>`; }
 async function sendMsg(text) {
   const t = $('#t'); text = text || (t && t.value.trim()); if (!text) return;
   chatLog.push({me: 1, text}); render('');
@@ -606,18 +709,20 @@ async function voice() {
   } catch (e) { chatLog.push({text: 'Нет доступа к микрофону — напишите текстом.'}); render(); }
 }
 
-const TABS = ['home', 'chat', 'inst', 'goals', 'me', 'family'];
-const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки, подписки и долги'], family: ['Семья', 'Общий бюджет и траты на каждого'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Имя, аватар и подключения']};
+const TABS = ['home', 'chat', 'inst', 'goals', 'me', 'family', 'cashback'];
+const TITLE = {chat: ['Qaz', 'Пишите или говорите траты'], inst: ['Платежи', 'Рассрочки, подписки и долги'], family: ['Семья', 'Общий бюджет, копилки и траты на каждого'], cashback: ['Кешбэк', 'Какой картой выгоднее платить'], goals: ['Цели', 'Ваши копилки'], me: ['Профиль', 'Имя, аватар и подключения']};
 function head() {
   if (tab === 'home') return `${avatar(48)}<div><h1>${S && S.name ? 'Привет, ' + esc(S.name) + '!' : 'Привет!'}</h1><p>Qaz следит за вашим бюджетом</p></div>`;
   const [t, sub] = TITLE[tab];
-  return `${tab === 'family' ? `<button class="back" onclick="go('home')" aria-label="Назад">${IC.back}</button>` : ''}${tab === 'chat' ? '<img class="logo" src="/brand/mascot-128.png" alt="">' : ''}<div><h1>${t}</h1><p>${sub}</p></div><span class="sp"></span>${tab === 'me' ? '' : `<button onclick="go('me')" aria-label="Профиль" style="border:0;background:none;padding:0;cursor:pointer">${avatar(36)}</button>`}`;
+  return `${tab === 'family' || tab === 'cashback' ? `<button class="back" onclick="go('home')" aria-label="Назад">${IC.back}</button>` : ''}${tab === 'chat' ? '<img class="logo" src="/brand/mascot-128.png" alt="">' : ''}<div><h1>${t}</h1><p>${sub}</p></div><span class="sp"></span>${tab === 'me' ? '' : `<button onclick="go('me')" aria-label="Профиль" style="border:0;background:none;padding:0;cursor:pointer">${avatar(36)}</button>`}`;
 }
 function render(prefill) {
-  const v = {home, chat: () => chat(typeof prefill === 'string' ? prefill : ''), inst, goals, me, family}[tab]();
+  const v = {home, chat: () => chat(typeof prefill === 'string' ? prefill : ''), inst, goals, me, family, cashback}[tab]();
   $('#head').innerHTML = head();
+  const off = OFF || OUTQ().length ? `<div class="offbar" role="status">${OFF ? 'Нет интернета — показываю последние данные.' : 'Отправляю сохранённые записи…'}${OUTQ().length ? ' Ждут отправки: ' + OUTQ().length + '.' : ''}</div>` : '';
   const m = $('#main'), keep = m.scrollTop;
-  m.innerHTML = v;
+  m.innerHTML = (tab === 'chat' ? '' : off) + v;
+  if (tab === 'chat' && off) m.querySelector('#log')?.insertAdjacentHTML('afterbegin', off);
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
   const pi = TABS.indexOf(tab), pill = $('nav.tabs .pill'); pill.style.opacity = pi < 5 ? 1 : 0; if (pi < 5) pill.style.transform = `translateX(${pi * 100}%)`;
   m.scrollTop = tab === 'chat' ? m.scrollHeight : keep;
@@ -626,7 +731,7 @@ function go(t, prefill) {
   if (t === tab && typeof prefill !== 'string') return;
   const back = TABS.indexOf(t) < TABS.indexOf(tab), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const swap = () => { tab = t; render(prefill); $('#main').scrollTop = tab === 'chat' ? $('#main').scrollHeight : 0; };
-  if (document.startViewTransition && !calm) {
+  if (document.startViewTransition && !calm && !OFF && navigator.onLine) {
     document.documentElement.classList.toggle('back', back);
     const vt = document.startViewTransition(swap);
     vt.ready.catch(() => {}); vt.finished.catch(() => {});
@@ -642,7 +747,7 @@ if (TABS.includes(want)) tab = want;
 addEventListener('hashchange', () => { const w = location.hash.slice(1); if (TABS.includes(w)) go(w); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
-load().then(() => { if (!chatLog.length) chatLog.push({text: `Сәлем${S && S.name ? ', ' + S.name : ''}! Я Qaz. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».`}); });
+load().then(() => { flush(); if (!chatLog.length) chatLog.push({text: `Сәлем${S && S.name ? ', ' + S.name : ''}! Я Qaz. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».`}); });
 if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>

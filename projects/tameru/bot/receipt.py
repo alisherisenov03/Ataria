@@ -1,4 +1,5 @@
-"""Чеки и выписки: фото чека (OCR Tesseract, рус+каз+англ), PDF-чек, PDF-выписка Kaspi.
+"""Чеки и выписки: фото чека (OCR Tesseract, рус+каз+англ), PDF-чек, PDF/CSV-выписки банков
+(Kaspi, Halyk, Freedom, Jusan, Forte, ЦентрКредит, Home Credit, Bereke, Евразийский и др.).
 
 Нужно в системе: tesseract-ocr с языками rus, kaz (apt: tesseract-ocr tesseract-ocr-rus tesseract-ocr-kaz)
 и pdftotext (poppler-utils). Без них функции возвращают пустой результат, бот просит написать сумму.
@@ -90,21 +91,65 @@ KASPI_ROW = re.compile(r"^\s*(\d{2}\.\d{2}\.\d{2,4})\s+([+-])\s*(" + NUM + r")\s
 SPEND_OPS = ("покупк", "сатып", "перевод", "аудар", "снятие", "шешу", "разное")
 
 
+BANKS = [("Kaspi", r"kaspi"), ("Halyk", r"halyk|народн\w* банк|homebank"), ("Freedom", r"freedom"),
+         ("Jusan", r"jusan|жусан"), ("Forte", r"forte"), ("ЦентрКредит", r"центркредит|bcc|bank\s*center\s*credit"),
+         ("Home Credit", r"home\s*credit|хоум кредит"), ("Bereke", r"bereke|береке"), ("Евразийский", r"евразийск|eurasian"),
+         ("RBK", r"\brbk\b|bank rbk"), ("Altyn", r"altyn|алтын банк"), ("Отбасы", r"отбасы банк|otbasy")]
+INCOME_OPS = r"пополнен|зачислен|поступлен|возврат|кешб[эе]к|cashback|refund|салым|толықтыр|түсім|қайтар|заработн|зарплат"
+SKIP_OPS = r"между своими|своих счет|на свой|own account|өз шот|депозит.{0,12}(пополн|перевод)"
+DATE = r"(\d{2})[./-](\d{2})[./-](\d{2,4})"
+AMT = re.compile(r"([+\-−–]?)\s*(" + NUM + r")\s*(?:₸|kzt|тг|тенге)?(?=\s|$)", re.I)
+
+
+def bank_of(text):
+    head = text[:3000].lower()
+    return next((name for name, pat in BANKS if re.search(pat, head)), "")
+
+
+def _row(l):
+    """Одна строка выписки любого банка: дата в начале, сумма, описание. None — не строка операции."""
+    l = l.replace("\u00a0", " ").replace("\t", "  ")
+    m = re.match(r"^\s*" + DATE + r"(?:[ ,]+\d{1,2}:\d{2}(?::\d{2})?)?[\s;,]+(.*)$", l)
+    if not m:
+        return None
+    dd, mm, yy, rest = m.groups()
+    y = int(yy) + 2000 if len(yy) == 2 else int(yy)
+    try:
+        dt = datetime(y, int(mm), int(dd), 12)
+    except ValueError:
+        return None
+    rest = re.sub(r"^" + DATE + r"\s+", "", rest)  # вторая дата (дата обработки) — пропустить
+    rest = rest.replace(";", "  ")
+    amts = [a for a in AMT.finditer(rest) if re.search(r"[.,]\d{2}\b|\s\d{3}\b|₸|kzt|тг", a.group(0), re.I) or a.group(1)]
+    if not amts:
+        return None
+    a = next((x for x in amts if x.group(1)), amts[0])  # сумма со знаком важнее (баланс и комиссия — без знака)
+    amount = to_num(a.group(2))
+    sign = a.group(1)
+    text = (rest[:a.start()] + "  " + rest[a.end():])
+    text = AMT.sub(" ", text)
+    text = re.sub(r"\b(kzt|тг|тенге|₸)\b", " ", text, flags=re.I)
+    words = re.sub(r"\s{2,}", "  ", text).strip(" -|;,")
+    parts = [p.strip() for p in re.split(r"\s{2,}", words) if p.strip()]
+    op = parts[0] if parts else ""
+    details = " ".join(parts[1:]) if len(parts) > 1 else op
+    low = (op + " " + details).lower()
+    income = sign == "+" or (not sign and re.search(INCOME_OPS, low))
+    return {"date": dt, "amount": amount, "op": op, "details": details or op, "income": bool(income),
+            "skip": bool(re.search(SKIP_OPS, low))}
+
+
 def parse_statement(text):
-    """Строки выписки → [{'date', 'amount', 'op', 'details'}] (только списания). Пусто — не выписка."""
-    rows = []
-    for l in text.splitlines():
-        m = KASPI_ROW.match(l)
-        if not m or m.group(2) != "-":
+    """Строки выписки → [{'date', 'amount', 'op', 'details', 'bank'}] — только списания.
+    Пусто — это не выписка (а, например, чек). Понимает формат «дата · сумма · операция · детали»
+    в любом порядке колонок, суммы со знаком или без, «₸»/«KZT», CSV через «;»."""
+    bank = bank_of(text)
+    rows = [r for r in (_row(l) for l in text.splitlines()) if r]
+    if len(rows) < 2 and not bank:  # один «датированный» ряд — скорее чек, а не выписка
+        return []
+    out = []
+    for r in rows:
+        if r["income"] or r["skip"] or not 0 < r["amount"] < 50_000_000:
             continue
-        op = m.group(4).lower()
-        if not any(op.startswith(k) for k in SPEND_OPS):
-            continue
-        dd, mm, yy = m.group(1).split(".")
-        y = int(yy) + 2000 if len(yy) == 2 else int(yy)
-        try:
-            dt = datetime(y, int(mm), int(dd), 12)
-        except ValueError:
-            continue
-        rows.append({"date": dt, "amount": to_num(m.group(3)), "op": m.group(4), "details": m.group(5).strip()})
-    return rows
+        out.append({"date": r["date"], "amount": r["amount"], "op": r["op"], "details": r["details"], "bank": bank})
+    return out

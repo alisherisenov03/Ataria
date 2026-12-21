@@ -16,12 +16,14 @@ create table if not exists sent(user text, key text, primary key(user, key));
 create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
 create table if not exists tokens(token text primary key, user text, kind text, created text);
 create table if not exists members(id integer primary key, user text, name text, relation text, income integer, payday integer);
+create table if not exists cashback(id integer primary key, user text, bank text, category text, pct real, month text);
 create table if not exists debts(id integer primary key, user text, person text, dir text, amount integer, left_ integer, due text, created text, closed integer default 0);
 """
 
 # миграции: (таблица, колонка)
 MIGRATIONS = [("users", "lang text"), ("users", "profile text"), ("users", "household text"),
-              ("tx", "member text"), ("bills", "kind text default 'bill'")]
+              ("tx", "member text"), ("bills", "kind text default 'bill'"),
+              ("goals", "family integer default 0"), ("tx", "card text")]
 
 
 class Store:
@@ -54,9 +56,9 @@ class Store:
         for k, v in kw.items():
             self.x(f"update users set {k}=? where id=?", v, uid)
 
-    def add_tx(self, uid, ts, amount, kind, category, note, member=None):
-        return self.x("insert into tx(user,ts,amount,kind,category,note,member) values(?,?,?,?,?,?,?)",
-                      uid, ts.isoformat(), amount, kind, category, note, member)
+    def add_tx(self, uid, ts, amount, kind, category, note, member=None, card=None):
+        return self.x("insert into tx(user,ts,amount,kind,category,note,member,card) values(?,?,?,?,?,?,?,?)",
+                      uid, ts.isoformat(), amount, kind, category, note, member, card)
 
     def tx_between(self, uid, a, b, kind=None):
         sql = "select * from tx where user=? and ts>=? and ts<?"

@@ -2,6 +2,7 @@
 [{"text": ...} | {"image": путь, "caption": ...}]. Используется WhatsApp-вебхуком, Telegram, симулятором и приложением.
 """
 import calendar
+import re
 import json
 import os
 from datetime import date, datetime, timedelta
@@ -198,7 +199,7 @@ class Assistant(MoreMixin):
         return [{"text": self.L(f"Ваша личная ссылка на приложение:\n{link}\n\nТраты из WhatsApp и из приложения — в одном месте. Не пересылайте ссылку: по ней видны ваши траты.",
                                 f"Қосымшаға жеке сілтемеңіз:\n{link}\n\nWhatsApp пен қосымшадағы шығындар бір жерде. Сілтемені ешкімге жібермеңіз: ол арқылы шығындарыңыз көрінеді.")}]
 
-    def add_payment(self, uid, amount, merchant, now=None, source="Apple Pay"):
+    def add_payment(self, uid, amount, merchant, now=None, source="Apple Pay", card=""):
         """Оплата, пришедшая автоматически (команда «Транзакция» на iPhone)."""
         now = now or datetime.now()
         u = self.s.user(uid)
@@ -206,9 +207,10 @@ class Assistant(MoreMixin):
         hid = u.get("household") or uid
         merchant = (merchant or "").strip()[:80]
         cat = nlu.category(merchant) if merchant else "Другое"
+        card = (card or "").strip()[:40] or None
         self.s.add_tx(hid, now, amount, "exp", cat, f"{merchant} ({source})" if merchant else source,
-                      u.get("name") if self.shared(hid) else None)
-        msg = self._spent(hid, now, cat, amount, merchant)
+                      u.get("name") if self.shared(hid) else None, card)
+        msg = self._spent(hid, now, cat, amount, merchant) + self.cb_hint(hid, now, cat, amount, card)
         self.s.log(uid, "out", msg)
         return [{"text": msg}]
 
@@ -220,7 +222,7 @@ class Assistant(MoreMixin):
         msg = self._spent(uid, now, cat, amount)
         if m:
             msg = msg.replace("*.", f"* · {m['name']}.", 1)
-        return [{"text": msg}]
+        return [{"text": msg + self.cb_hint(uid, now, cat, amount)}]
 
     def _spent(self, uid, now, cat, amount, merchant=""):
         b = self.budget(uid, now)
@@ -315,9 +317,17 @@ class Assistant(MoreMixin):
         if not target:
             return [{"text": self.L("Напишите цель и сумму: «копилка iPhone 500000 к 1 марта».",
                                     "Мақсат пен соманы жазыңыз: «iPhone-ға жинаймын 500000 1 наурызға дейін».")}]
-        self.s.x("insert into goals(user,name,target,saved,deadline) values(?,?,?,?,?)", uid, name, target, 0,
-                 dl.isoformat() if dl else None)
-        msg = self.L(f"Создал копилку *{name}* на {fmt(target)}.", f"*{name}* жинағы ашылды: {fmt(target)}.")
+        fam = bool(re.search(r"(семейн|общ|для семьи|всей семьей|отбасы|ортақ)", nlu.norm(text)))
+        if fam:
+            name = re.sub(r"(?i)(?<!\w)(семейн\w*|общ\w*|для семьи|всей семь[её]й|отбасы\w*|ортақ)(?!\w)", " ", name)
+            name = re.sub(r"\s+", " ", name).strip() or "Семья"
+            name = name[:1].upper() + name[1:]
+        self.s.x("insert into goals(user,name,target,saved,deadline,family) values(?,?,?,?,?,?)", uid, name, target, 0,
+                 dl.isoformat() if dl else None, 1 if fam else 0)
+        msg = self.L(f"Создал {'семейную ' if fam else ''}копилку *{name}* на {fmt(target)}.", f"{'Отбасылық ' if fam else ''}*{name}* жинағы ашылды: {fmt(target)}.")
+        if fam:
+            msg += self.L("\nПополнять может каждый: «Ерлан отложил 20000 на " + name + "». Покажу, кто сколько вложил.",
+                          "\nӘркім сала алады: «Ерлан " + name + " жинағына 20000 салды». Кім қанша салғанын көрсетемін.")
         if dl:
             weeks = max(1, (dl - now.date()).days / 7)
             msg += self.L(f"\nЧтобы успеть к {dl:%d.%m.%Y}, откладывайте *{fmt(target / weeks)} в неделю*.",
@@ -350,8 +360,9 @@ class Assistant(MoreMixin):
         if not g:
             return [{"text": self.L("Не нашёл копилку. Создайте: «копилка отпуск 300000 к 1 июня».",
                                     "Жинақ табылмады. Ашыңыз: «демалысқа жинаймын 300000 1 маусымға дейін».")}]
+        m = self.find_member(uid, text)
         self.s.x("update goals set saved=saved+? where id=?", amount, g["id"])
-        self.s.add_tx(uid, now, amount, "save", "Копилка", g["name"])
+        self.s.add_tx(uid, now, amount, "save", "Копилка", g["name"], m["name"] if m else self.who)
         g = self.s.q("select * from goals where id=?", g["id"])[0]
         pct = min(100, int(g["saved"] * 100 / g["target"]))
         out = [{"text": self.L(f"В копилке *{g['name']}*: {fmt(g['saved'])} из {fmt(g['target'])} — *{pct}%*.",
@@ -454,6 +465,7 @@ class Assistant(MoreMixin):
             return []
         self.set_lang(self.s.user(uid).get("lang"))
         out += self.debt_reminders(uid, today)
+        out += self.cb_reminders(uid, today)
         for o in self.obligations(uid, today, today + timedelta(days=3)):
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
@@ -497,6 +509,7 @@ class Assistant(MoreMixin):
             "upcoming": [{**o, "date": o["date"].isoformat()} for o in b["obligations"]],
             "week": w,
             "installments": self.s.q("select * from inst where user=? and active=1", uid),
-            "goals": self.s.q("select * from goals where user=?", uid),
+            "goals": self.goals_full(uid, me),
+            "cashback": self.cb_state(uid, now),
             "recent": self.s.q("select * from tx where user=? order by id desc limit 20", uid),
         }
