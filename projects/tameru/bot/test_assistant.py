@@ -66,7 +66,37 @@ def test_month():
     return a, u
 
 
+def test_kazakh():
+    """Тот же месяц, но пользователь пишет по-казахски."""
+    tmp = tempfile.mkdtemp()
+    a = Assistant(Store(os.path.join(tmp, "t.sqlite3")), out_dir=os.path.join(tmp, "img"))
+    u = "77020000000"
+    t0 = datetime(2026, 12, 10, 9, 0)
+    say = lambda txt, t: a.handle(u, txt, t)
+    check(nlu.money("төрт мың бес жүз дүкенге") == 4500, "казахская сумма словами")
+    check(nlu.money("екі жарым мың кофе") == 2500, "«жарым» = половина")
+    check(nlu.intent("он пришёл домой") == "unknown", "русское «он» не число")
+    say("сәлем", t0)
+    r = say("жалақы 350000, 10-ы", t0)
+    check("10 числа" in r[0]["text"], "казахская зарплата и день")
+    say("телефон бөліп төлеу 12400 ай сайын 21-і, 12 айға, 3 ай қалды", t0)
+    say("балабақша 25000 әр айдың 24-і еске сал", t0)
+    say("iPhone-ға жинаймын 500000 1 наурызға дейін", t0)
+    r = say("Азық түлікке 4500 тенге жұмсадым", t0 + timedelta(hours=2))
+    check(a.s.last_tx(u) and a.s.last_tx(u)["amount"] == 4500 and a.s.last_tx(u)["category"] == "Продукты", "казахская трата записана")
+    b = a.budget(u, t0 + timedelta(hours=3))
+    check(b["obl_sum"] == 37400, f"казахские обязательные платежи: {b['obl_sum']}")
+    r = say("телефон төледім", datetime(2026, 12, 21, 12))
+    check("Осталось 2 из 12" in r[0]["text"], "казахская оплата рассрочки")
+    r = say("iPhone-ға 16000 салдым", datetime(2026, 12, 21, 13))
+    check("3%" in r[0]["text"], "казахское пополнение копилки")
+    for q in ("бүгін қанша жұмсауға болады", "апталық есеп", "бөліп төлеулерім", "мақсаттарым", "төлемдерім"):
+        r = say(q, datetime(2026, 12, 21, 14))
+        check(r and ("image" in r[0] or "text" in r[0]), f"ответ на «{q}»")
+
+
 if __name__ == "__main__":
     test_nlu()
     test_month()
+    test_kazakh()
     print("\nВсе проверки пройдены.")
