@@ -8,7 +8,7 @@
   /api/state   — GET ?user= → данные для приложения
   /api/poll    — GET ?user= → напоминания, накопившиеся для симулятора
   /api/profile — POST {name, avatar} → имя и аватар клиента
-  /api/photo   — POST image/jpeg → своё фото на аватар; POST {"remove": true} → удалить фото
+  /api/photo   — POST image/jpeg → своё фото на аватар (?ai=1 — нарисовать по нему 3D-героя); POST {"remove": true} → удалить
   /api/paykey  — POST → личный адрес для команды «Транзакция» (Apple Pay)
   /api/upload  — POST фото чека / PDF / CSV-выписка (Content-Type image/*, application/pdf, text/csv)
   /api/pay     — POST ?key= {amount, merchant} → записать оплату (присылает iPhone)
@@ -33,6 +33,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import avatar3d
 import render
 import whatsapp
 from assistant import Assistant
@@ -77,7 +78,9 @@ def parse_amount(v):
 
 
 AV_KEYS = {"id": 6, "bg": 9, "skin": 9, "glasses": 9, "acc": 9, "ph": 1}  # ph=1 — показывать своё фото
-PHOTO_RE = re.compile(r"p-[0-9a-f]{24}\.jpg")  # поле аватара → наибольшее значение
+PHOTO_RE = re.compile(r"p-[0-9a-f]{24}\.jpg")
+SERVER_KEYS = ("photo", "ai", "ai_n", "ai_m")  # поля профиля, которые пишет только сервер
+AI_DAY = {}  # дата → сколько 3D-героев нарисовано за сутки (общий предел расхода)  # поле аватара → наибольшее значение
 
 
 def clean_profile(av):
@@ -101,6 +104,35 @@ def old_profile(uid):
         return json.loads(u[0]["profile"] or "{}") if u else {}
     except ValueError:
         return {}
+
+
+def save_photo(data):
+    name = f"p-{secrets.token_hex(12)}.jpg"
+    os.makedirs(render.OUT, exist_ok=True)
+    with open(os.path.join(render.OUT, name), "wb") as f:
+        f.write(data)
+    return name
+
+
+def draw_hero(uid, photo):
+    """В фоне: фото → 3D-герой. Фото человека нигде не сохраняем, только готового героя."""
+    try:
+        hero = avatar3d.make(photo)
+        err = None
+    except Exception as e:  # noqa: BLE001 — любая ошибка: вернуть попытку и сказать клиенту
+        detail = e.read().decode("utf-8", "replace")[:300] if hasattr(e, "read") else ""
+        print("Avatar3D error:", e, detail, flush=True)
+        hero, err = None, e
+    with LOCK:
+        prof = old_profile(uid)
+        if hero:
+            drop_photo(prof)
+            prof.update(photo=save_photo(hero), ph=1)
+            prof.pop("ai", None)
+        else:
+            prof["ai"] = "fail"
+            prof["ai_n"] = max(0, int(prof.get("ai_n") or 0) - 1)
+        A.s.set_user(uid, profile=json.dumps(prof))
 
 
 def drop_photo(prof):
@@ -218,7 +250,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
         if p == "/api/config":  # номер WhatsApp показываем, только когда бот реально подключён
             A.s.visit(qs.get("from") or "site", qs)
-            return self._send(200, {"wa": whatsapp.NUMBER if whatsapp.enabled() else ""})
+            return self._send(200, {"wa": whatsapp.NUMBER if whatsapp.enabled() else "", "hero3d": avatar3d.enabled()})
         if p == "/manifest.webmanifest" and qs.get("t"):
             # иконка на главном экране открывает приложение уже со входом (на iPhone у неё своё хранилище)
             with open(os.path.join(SITE, "manifest.webmanifest"), encoding="utf-8") as f:
@@ -337,9 +369,8 @@ class H(BaseHTTPRequestHandler):
                 if "avatar" in data:
                     prof = clean_profile(data["avatar"])
                     old = old_profile(uid)
-                    if PHOTO_RE.fullmatch(old.get("photo") or ""):  # фото меняется только через /api/photo
-                        prof["photo"] = old["photo"]
-                    else:
+                    prof.update({k: old[k] for k in SERVER_KEYS if k in old})  # фото меняется только через /api/photo
+                    if not PHOTO_RE.fullmatch(prof.get("photo") or ""):
                         prof.pop("ph", None)
                     A.s.set_user(uid, profile=json.dumps(prof))
                 return self._send(200, A.state(uid))
@@ -351,16 +382,30 @@ class H(BaseHTTPRequestHandler):
                 if mime.startswith("image/jpeg"):
                     if not raw.startswith(b"\xff\xd8") or len(raw) > 400 * 1024:
                         return self._send(400, {"error": "photo", "text": "Не получилось загрузить фото. Попробуйте другое."})
+                    if qs.get("ai") and avatar3d.enabled():
+                        month, day = datetime.now().strftime("%Y-%m"), datetime.now().strftime("%Y-%m-%d")
+                        used = int(prof.get("ai_n") or 0) if prof.get("ai_m") == month else 0
+                        if prof.get("ai") == "wait":
+                            return self._send(409, {"error": "wait", "text": "Qaz уже рисует вашего героя — подождите минуту."})
+                        if not A.is_plus(uid):
+                            return self._send(402, {"error": "plus", "text": "3D-герой из фото — в Qazna Plus. Пока можно поставить фото как есть."})
+                        if used >= avatar3d.AI_PER_MONTH:
+                            return self._send(429, {"error": "month", "text": f"В этом месяце вы уже сделали {used} героя из фото. Новые — в следующем месяце."})
+                        if AI_DAY.get(day, 0) >= avatar3d.DAILY:
+                            return self._send(429, {"error": "day", "text": "Сегодня рисуем слишком много героев. Попробуйте завтра."})
+                        if day not in AI_DAY:
+                            AI_DAY.clear()
+                        AI_DAY[day] = AI_DAY.get(day, 0) + 1
+                        prof.update(ai="wait", ai_n=used + 1, ai_m=month)
+                        A.s.set_user(uid, profile=json.dumps(prof))
+                        threading.Thread(target=draw_hero, args=(uid, raw), daemon=True).start()
+                        return self._send(200, A.state(uid))
                     drop_photo(prof)
-                    name = f"p-{secrets.token_hex(12)}.jpg"
-                    os.makedirs(render.OUT, exist_ok=True)
-                    with open(os.path.join(render.OUT, name), "wb") as f:
-                        f.write(raw)
-                    prof.update(photo=name, ph=1)
+                    prof.update(photo=save_photo(raw), ph=1)
                 elif data.get("remove"):
                     drop_photo(prof)
-                    prof.pop("photo", None)
-                    prof.pop("ph", None)
+                    for k in ("photo", "ph", "ai"):
+                        prof.pop(k, None)
                 else:
                     return self._send(400, {"error": "type"})
                 A.s.set_user(uid, profile=json.dumps(prof))

@@ -88,6 +88,10 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 .av .ph{width:100%;height:100%;object-fit:cover;display:block}
 .gal .addph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed #B9C4D8;border-radius:50%;background:#F4F7FB;color:var(--navy);font:600 12px Inter,sans-serif;aspect-ratio:1;cursor:pointer}
 .gal .addph span{font:700 26px Unbounded,sans-serif;line-height:1}
+.gal .addph.wait{border-style:solid;border-color:var(--jade);color:var(--jade)}
+.spin{width:24px;height:24px;border:3px solid #CDEFE2;border-top-color:var(--jade);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .linkbtn{border:0;background:none;padding:0;color:#C2413A;font:inherit;text-decoration:underline;cursor:pointer}
 .av .fig{position:relative;width:92%;aspect-ratio:1;display:block}.av .fig img,.av .fig svg{position:absolute;inset:0;width:100%;height:100%}
 /* быстрые действия */
@@ -223,7 +227,7 @@ let TOK = (() => {
 const uid = qs.get('user') || localStorage.tameruUser || (localStorage.tameruUser = 'app-' + Math.random().toString(36).slice(2, 8));
 localStorage.tameruUser = uid;
 let WA_NUMBER = ''; // номер Qaz в WhatsApp: сервер отдаёт его, только когда бот подключён
-fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { if (c.wa) { WA_NUMBER = c.wa; render(); } }).catch(() => {});
+fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { HERO3D = !!c.hero3d; if (c.wa) WA_NUMBER = c.wa; if (c.wa || HERO3D) render(); }).catch(() => {});
 // иконка на главном экране (на iPhone у неё своё хранилище) открывает приложение сразу со входом
 const setManifest = () => { const l = document.querySelector('link[rel=manifest]'); if (l && TOK) l.href = '/manifest.webmanifest?t=' + encodeURIComponent(TOK); };
 setManifest();
@@ -314,7 +318,26 @@ function setAv(k, v) {
 }
 
 // своё фото на аватар: режем по центру в квадрат 384 px прямо в телефоне — на сервер уходит маленький JPEG
-function pickPhoto() { $('#avfile').click(); }
+let HERO3D = false, heroT;
+const heroWait = () => !!(S && S.profile && S.profile.ai === 'wait');
+function pickPhoto() { if (heroWait()) return toast('Qaz ещё рисует вашего героя'); $('#avfile').click(); }
+// пока Qaz рисует героя (около минуты) — раз в 5 секунд спрашиваем, готов ли
+function heroPoll() {
+  clearTimeout(heroT);
+  if (!heroWait()) return;
+  heroT = setTimeout(async () => {
+    try {
+      S = await api('/api/state');
+      const pr = S.profile || {};
+      if (pr.ai !== 'wait') {
+        Object.assign(AV, pr); if (!pr.ai) delete AV.ai; localStorage.qaznaAv = JSON.stringify(AV); render();
+        toast(pr.ai === 'fail' ? 'Не получилось нарисовать героя. Попробуйте другое фото — лицо крупно и при хорошем свете.' : 'Ваш 3D-герой готов!');
+        return;
+      }
+    } catch (e) {}
+    heroPoll();
+  }, 5000);
+}
 async function upPhoto(inp) {
   const f = inp.files && inp.files[0]; inp.value = '';
   if (!f) return;
@@ -324,9 +347,11 @@ async function upPhoto(inp) {
     const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 384, 384);
     cx.drawImage(img, (img.width - n) / 2, (img.height - n) / 2, n, n, 0, 0, 384, 384);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-    const st = await api('/api/photo', blob);
+    let st = await api('/api/photo' + (HERO3D ? '?ai=1' : ''), blob), note = '';
+    if (!st.profile && st.error === 'plus') { note = st.text; st = await api('/api/photo', blob); }
     if (!st.profile) return toast(st.text || 'Не получилось загрузить фото');
-    S = st; Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); render(); toast('Фото на аватаре');
+    S = st; Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); render();
+    if (heroWait()) { toast('Qaz рисует вашего героя — это около минуты'); heroPoll(); } else toast(note || 'Фото на аватаре');
   } catch (e) { if (e.message !== 'login') toast('Не получилось открыть фото. Попробуйте другое.'); }
 }
 async function delPhoto() {
@@ -341,6 +366,7 @@ async function load() {
     S = await api('/api/state'); LOGIN = false; OFF = false;
     try { localStorage.qaznaState = JSON.stringify(S); } catch (e) {}
     if (S.profile && Object.keys(S.profile).length) { Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); }
+    heroPoll();
   } catch (e) {
     if (!LOGIN) { OFF = true; S = S || JSON.parse(localStorage.qaznaState || 'null'); }
   }
@@ -862,7 +888,8 @@ function me() {
   const a = ANCH[AV.id];
   const seg = (list, k, dis) => `<div class="seg">${list.map((n, i) => `<button type="button" aria-pressed="${(AV[k] || 0) === i}" ${dis && i ? 'disabled' : ''} onclick="setAv('${k}',${i})">${n}</button>`).join('')}</div>`;
   const gal = (AV.photo ? `<button type="button" aria-label="Своё фото" aria-pressed="${!!AV.ph}" onclick="setAv('ph',1)">${avatar(0, {...AV, ph: 1})}</button>` : '')
-    + `<button type="button" class="addph" aria-label="${AV.photo ? 'Другое фото' : 'Своё фото'}" onclick="pickPhoto()"><span>+</span>${AV.photo ? 'Другое фото' : 'Своё фото'}</button>`
+    + (heroWait() ? `<button type="button" class="addph wait" aria-label="Qaz рисует героя" onclick="pickPhoto()"><span class="spin"></span>Рисуем…</button>`
+      : `<button type="button" class="addph" aria-label="${HERO3D ? 'Герой из фото' : 'Своё фото'}" onclick="pickPhoto()"><span>+</span>${HERO3D ? 'Герой из фото' : AV.photo ? 'Другое фото' : 'Своё фото'}</button>`)
     + [1, 2, 3, 4, 5, 6].map(i => `<button type="button" aria-label="Герой ${i}" aria-pressed="${!AV.ph && AV.id === i}" onclick="setAv('id',${i})">${avatar(0, {...AV, ph: 0, id: i, glasses: ANCH[i].g ? 0 : AV.glasses})}</button>`).join('');
   const sk = SKIN.map((c, i) => `<button type="button" aria-label="${SKIN_N[i]}" title="${SKIN_N[i]}" aria-pressed="${(AV.skin || 0) === i}" style="background:${c}" onclick="setAv('skin',${i})"></button>`).join('');
   const sw = AVBG.map((c, i) => `<button type="button" aria-label="Фон ${i + 1}" aria-pressed="${AV.bg === i}" style="background:${c}" onclick="setAv('bg',${i})"></button>`).join('');
@@ -905,7 +932,8 @@ function me() {
     <form class="card" onsubmit="saveName(event)"><h2>Как вас зовут</h2><div style="display:flex;gap:8px"><label for="nm" style="position:absolute;left:-9999px">Имя</label><input id="nm" style="flex:1;min-width:0;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 14px;font:600 16px Inter,sans-serif;color:var(--ink)" maxlength="40" autocomplete="given-name" placeholder="Имя" value="${esc(S && S.name || '')}"><button class="ghost" style="height:48px;flex:none">Сохранить</button></div><p class="note">Так Qaz будет обращаться к вам в приложении и в чате.</p></form>
     <details class="card"><summary style="cursor:pointer;font:700 16px Unbounded,sans-serif;color:var(--ink)">Внешность героя</summary>
       <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><input id="avfile" type="file" accept="image/*" hidden onchange="upPhoto(this)">
-      ${AV.photo ? `<p class="note" style="margin:0">Фото видите только вы и ваша семья в Qazna. <button type="button" class="linkbtn" onclick="delPhoto()">Удалить фото</button></p>` : '<p class="note" style="margin:0">Можно поставить своё фото — оно хранится только в вашем аккаунте.</p>'}
+      <p class="note" style="margin:0">${HERO3D ? 'Загрузите селфи — Qaz нарисует вас 3D-героем в стиле Qazna (в Plus, 2 раза в месяц). Фото передаётся OpenAI только для рисования, у нас хранится лишь готовый герой.' : 'Можно поставить своё фото — оно хранится только в вашем аккаунте.'}
+      ${AV.photo ? ` <button type="button" class="linkbtn" onclick="delPhoto()">${HERO3D ? 'Удалить героя из фото' : 'Удалить фото'}</button>` : ''}</p>
       ${AV.ph && AV.photo ? '' : `<h2>Тон кожи</h2><div class="sw">${sk}</div>
       <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}`}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
     <div class="card"><h2>Qazna Plus</h2>
