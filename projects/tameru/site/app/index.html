@@ -53,6 +53,9 @@ h1{font-size:22px}h2{font-size:16px}
 .jar .lid{width:44px;height:10px;border-radius:4px;background:var(--ink)}
 .jar .body{position:relative;width:70px;height:96px;border:3px solid var(--ink);border-radius:18px;background:#EEF7F3;overflow:hidden}
 .jar .body i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:12px;background:var(--jade)}
+.jar .art{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:-4px 0 2px}
+.jar .art~.lid,.jar .art~.lid+.body{display:none}
+.jar .bar{width:100%;height:10px;border-radius:6px;background:#EEF2F8;overflow:hidden}.jar .bar i{display:block;height:100%;border-radius:6px}
 .jar b{font-size:14px}.jar span{font-size:12px;color:var(--muted)}
 .jar .pct{font-family:Unbounded,sans-serif;font-size:18px;color:var(--ink)}
 nav.tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid #E3E8F1;padding:6px 4px calc(8px + env(safe-area-inset-bottom));view-transition-name:app-tabs}
@@ -82,6 +85,10 @@ nav.tabs button[aria-current="page"] svg{stroke:var(--jade)}
 .opt button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:700 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
 
 /* аватар: слой с очками/аксессуарами поверх картинки */
+.av .ph{width:100%;height:100%;object-fit:cover;display:block}
+.gal .addph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed #B9C4D8;border-radius:50%;background:#F4F7FB;color:var(--navy);font:600 12px Inter,sans-serif;aspect-ratio:1;cursor:pointer}
+.gal .addph span{font:700 26px Unbounded,sans-serif;line-height:1}
+.linkbtn{border:0;background:none;padding:0;color:#C2413A;font:inherit;text-decoration:underline;cursor:pointer}
 .av .fig{position:relative;width:92%;aspect-ratio:1;display:block}.av .fig img,.av .fig svg{position:absolute;inset:0;width:100%;height:100%}
 /* быстрые действия */
 .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -295,13 +302,35 @@ function accessory(a, ac) {
 }
 function avatar(size, o = AV) {
   const wh = size ? `width:${size}px;height:${size}px;` : '', a = ANCH[o.id] || ANCH[1];
+  if (o.ph && o.photo) return `<span class="av" style="${wh}background:${AVBG[o.bg] || AVBG[0]}"><img class="ph" src="/img/${o.photo}" alt=""></span>`;
   const over = glasses(a, o.glasses) + accessory(a, o.acc);
   return `<span class="av" style="${wh}background:${AVBG[o.bg] || AVBG[0]}"><span class="fig"><img src="/brand/avatars/a${o.id}-t${o.skin || 0}.webp" alt="">${over ? `<svg viewBox="0 0 512 512" aria-hidden="true">${over}</svg>` : ''}</span></span>`;
 }
 let saveT;
 function setAv(k, v) {
+  if (k === 'id') AV.ph = 0;
   AV[k] = v; localStorage.qaznaAv = JSON.stringify(AV); render();
   clearTimeout(saveT); saveT = setTimeout(() => api('/api/profile', {avatar: AV}).catch(() => {}), 500);
+}
+
+// своё фото на аватар: режем по центру в квадрат 384 px прямо в телефоне — на сервер уходит маленький JPEG
+function pickPhoto() { $('#avfile').click(); }
+async function upPhoto(inp) {
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  try {
+    const img = await createImageBitmap(f), n = Math.min(img.width, img.height), c = document.createElement('canvas');
+    c.width = c.height = 384;
+    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 384, 384);
+    cx.drawImage(img, (img.width - n) / 2, (img.height - n) / 2, n, n, 0, 0, 384, 384);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    const st = await api('/api/photo', blob);
+    if (!st.profile) return toast(st.text || 'Не получилось загрузить фото');
+    S = st; Object.assign(AV, S.profile); localStorage.qaznaAv = JSON.stringify(AV); render(); toast('Фото на аватаре');
+  } catch (e) { if (e.message !== 'login') toast('Не получилось открыть фото. Попробуйте другое.'); }
+}
+async function delPhoto() {
+  try { S = await api('/api/photo', {remove: true}); AV.ph = 0; delete AV.photo; localStorage.qaznaAv = JSON.stringify(AV); render(); toast('Фото удалено'); } catch (e) {}
 }
 
 let OFF = false;
@@ -781,15 +810,39 @@ function addDeposit(move) {
   sheet('Депозит', field('Банк или название', 'name', 'placeholder="Kaspi"') + field('Сколько лежит, ₸', 'sum', 'inputmode="numeric" placeholder="500 000"') + field('Ставка, % годовых (необязательно)', 'rate', 'inputmode="decimal" placeholder="14"'),
     bg => { const n = val(bg, 'name').replace(/\d/g, '').trim(), s = num(bg, 'sum'), r = val(bg, 'rate').replace(',', '.'); return n && s > 0 && `депозит ${n} ${s}${parseFloat(r) > 0 ? ' ' + parseFloat(r) + '%' : ''}`; }, 'Сохранить');
 }
+// картинка копилки по её названию: «айфон 16» → телефон, «Турция» → Турция, «отпуск» → пляж.
+// Порядок важен: страна и город раньше общего «отпуска».
+const GOAL_ART = [
+  ['turkey', /турц|стамбул|анталь|алань|türk|turkey/], ['uae', /оаэ|дубай|эмират|абу.?даби|dubai/],
+  ['thailand', /таиланд|тайланд|пхукет|бангкок|паттай|thai/], ['georgia', /грузи|батуми|тбилиси/],
+  ['egypt', /егип|шарм|хургад/], ['japan', /япони|токио|japan/], ['korea', /коре|сеул|korea/],
+  ['china', /китай|пекин|шанха|қытай|china/], ['italy', /итали|рим\b|венеци|милан|italy/], ['france', /франц|париж|paris/],
+  ['maldives', /мальдив/], ['bali', /бали|индонез/], ['vietnam', /вьетнам|нячанг|фукуок/],
+  ['usa', /сша|америк|нью.?йорк|usa/], ['uk', /англи|лондон|британ|london/], ['kz', /бурабай|боровое|алаколь|чарын|шымбулак|медеу/],
+  ['iphone', /айфон|iphone|ифон/], ['phone', /телефон|смартфон|самсунг|samsung|xiaomi|сяоми|redmi/],
+  ['laptop', /ноут|макбук|macbook|компьютер|\bпк\b|ipad|айпад|планшет/], ['console', /playstation|плейстейшн|ps ?5|приставк|xbox/],
+  ['car', /машин|авто|тачк|көлік|toyota|камри|кредит на авто/], ['home', /квартир|дом\b|дом |ипотек|жиль|үй|первоначальн/],
+  ['wedding', /свадьб|үйлену|той\b|кыз узату|қыз ұзату/], ['study', /учёб|учеб|универ|курс|оқу|образован|контракт/],
+  ['baby', /ребён|ребен|детск|малыш|бала|роды/], ['health', /зуб|лечен|операц|здоров|брекет/], ['gift', /подар|сыйлық/],
+  ['plane', /самол|билет|перел|авиа/], ['beach', /путешеств|отпуск|отдых|поездк|тур\b|море|пляж|саяхат|демалыс/],
+];
+const ART_READY = new Set([]); // ключи, для которых уже нарисованы картинки в /brand/goals/
+function goalArt(name) {
+  const n = String(name || '').toLowerCase();
+  const hit = GOAL_ART.find(([, re]) => re.test(n));
+  return hit && ART_READY.has(hit[0]) ? hit[0] : '';
+}
+const artImg = (name, p, c) => { const k = goalArt(name); return k ? `<img class="art" src="/brand/goals/${k}.webp" alt=""><div class="bar"><i style="width:${p}%;background:${c}"></i></div>` : ''; };
+
 function goalsMain() {
   if (!S.goals.length) {
-    const jar = (n, sv, tg, c, dl) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${c}"></i></div><div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
+    const jar = (n, sv, tg, c, dl) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar">${artImg(n, p, c)}<div class="lid"></div><div class="body"><i style="height:${p}%;background:${c}"></i></div><div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
     return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Так будут выглядеть ваши копилки. Начните свою — на что хотите накопить?</div></div>
       <div class="ex" style="padding:10px">${EXT}<div class="jars">${jar('iPhone 16', 210000, 600000, CATC[0], 'к маю')}${jar('Отпуск', 90000, 400000, CATC[1], 'к июлю')}</div></div>
       ${exStart('Начать свою копилку', 'addGoal()')}<p class="note" style="text-align:center">Примеры исчезнут, когда создадите первую копилку.</p>`;
   }
   let h = '<div class="jars">';
-  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
+  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar">${artImg(g.name, p, [CATC[0], CATC[1], CATC[2]][k % 3])}<div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
   const done = S.goals.some(g => g.saved >= g.target);
   return h + `</div><div class="two"><button class="go" onclick="addGoal(1)">Пополнить</button><button class="ghost" style="height:52px" onclick="addGoal()">Новая копилка</button></div>
     <div class="card pose-card"><img src="/brand/${done ? 'qaz-joy' : 'qaz-praise'}.png" alt=""><div>${done ? 'Цель достигнута — вы молодец!' : 'Хорошо идёте! Даже небольшие суммы каждую неделю двигают цель.'}</div></div>`;
@@ -808,7 +861,9 @@ function me() {
   if (LOGIN) return loginCard();
   const a = ANCH[AV.id];
   const seg = (list, k, dis) => `<div class="seg">${list.map((n, i) => `<button type="button" aria-pressed="${(AV[k] || 0) === i}" ${dis && i ? 'disabled' : ''} onclick="setAv('${k}',${i})">${n}</button>`).join('')}</div>`;
-  const gal = [1, 2, 3, 4, 5, 6].map(i => `<button type="button" aria-label="Герой ${i}" aria-pressed="${AV.id === i}" onclick="setAv('id',${i})">${avatar(0, {...AV, id: i, glasses: ANCH[i].g ? 0 : AV.glasses})}</button>`).join('');
+  const gal = (AV.photo ? `<button type="button" aria-label="Своё фото" aria-pressed="${!!AV.ph}" onclick="setAv('ph',1)">${avatar(0, {...AV, ph: 1})}</button>` : '')
+    + `<button type="button" class="addph" aria-label="${AV.photo ? 'Другое фото' : 'Своё фото'}" onclick="pickPhoto()"><span>+</span>${AV.photo ? 'Другое фото' : 'Своё фото'}</button>`
+    + [1, 2, 3, 4, 5, 6].map(i => `<button type="button" aria-label="Герой ${i}" aria-pressed="${!AV.ph && AV.id === i}" onclick="setAv('id',${i})">${avatar(0, {...AV, ph: 0, id: i, glasses: ANCH[i].g ? 0 : AV.glasses})}</button>`).join('');
   const sk = SKIN.map((c, i) => `<button type="button" aria-label="${SKIN_N[i]}" title="${SKIN_N[i]}" aria-pressed="${(AV.skin || 0) === i}" style="background:${c}" onclick="setAv('skin',${i})"></button>`).join('');
   const sw = AVBG.map((c, i) => `<button type="button" aria-label="Фон ${i + 1}" aria-pressed="${AV.bg === i}" style="background:${c}" onclick="setAv('bg',${i})"></button>`).join('');
   const wa = S && S.whatsapp
@@ -849,8 +904,10 @@ function me() {
       ${notifBtn}</div>
     <form class="card" onsubmit="saveName(event)"><h2>Как вас зовут</h2><div style="display:flex;gap:8px"><label for="nm" style="position:absolute;left:-9999px">Имя</label><input id="nm" style="flex:1;min-width:0;height:48px;border:1.5px solid #D5DCE8;border-radius:14px;padding:0 14px;font:600 16px Inter,sans-serif;color:var(--ink)" maxlength="40" autocomplete="given-name" placeholder="Имя" value="${esc(S && S.name || '')}"><button class="ghost" style="height:48px;flex:none">Сохранить</button></div><p class="note">Так Qaz будет обращаться к вам в приложении и в чате.</p></form>
     <details class="card"><summary style="cursor:pointer;font:700 16px Unbounded,sans-serif;color:var(--ink)">Внешность героя</summary>
-      <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><h2>Тон кожи</h2><div class="sw">${sk}</div>
-      <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
+      <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><input id="avfile" type="file" accept="image/*" hidden onchange="upPhoto(this)">
+      ${AV.photo ? `<p class="note" style="margin:0">Фото видите только вы и ваша семья в Qazna. <button type="button" class="linkbtn" onclick="delPhoto()">Удалить фото</button></p>` : '<p class="note" style="margin:0">Можно поставить своё фото — оно хранится только в вашем аккаунте.</p>'}
+      ${AV.ph && AV.photo ? '' : `<h2>Тон кожи</h2><div class="sw">${sk}</div>
+      <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}`}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
     <div class="card"><h2>Qazna Plus</h2>
       <p class="note" style="margin:0">${plusTill ? `Plus работает до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}${I.plan && I.plan !== 'plus' ? ' — ' + esc((PLANS.find(x => x.id === I.plan) || {}).name || '') : ''}.` : 'Пробные дни закончились.'} Оплата через Kaspi.</p>
       ${planList()}

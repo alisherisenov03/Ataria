@@ -8,6 +8,7 @@
   /api/state   — GET ?user= → данные для приложения
   /api/poll    — GET ?user= → напоминания, накопившиеся для симулятора
   /api/profile — POST {name, avatar} → имя и аватар клиента
+  /api/photo   — POST image/jpeg → своё фото на аватар; POST {"remove": true} → удалить фото
   /api/paykey  — POST → личный адрес для команды «Транзакция» (Apple Pay)
   /api/upload  — POST фото чека / PDF / CSV-выписка (Content-Type image/*, application/pdf, text/csv)
   /api/pay     — POST ?key= {amount, merchant} → записать оплату (присылает iPhone)
@@ -24,6 +25,7 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import tempfile
 import threading
 import time
@@ -74,7 +76,8 @@ def parse_amount(v):
         return 0.0
 
 
-AV_KEYS = {"id": 6, "bg": 9, "skin": 9, "glasses": 9, "acc": 9}  # поле аватара → наибольшее значение
+AV_KEYS = {"id": 6, "bg": 9, "skin": 9, "glasses": 9, "acc": 9, "ph": 1}  # ph=1 — показывать своё фото
+PHOTO_RE = re.compile(r"p-[0-9a-f]{24}\.jpg")  # поле аватара → наибольшее значение
 
 
 def clean_profile(av):
@@ -90,6 +93,24 @@ def clean_profile(av):
         if 0 <= n <= top:
             out[k] = n
     return out
+
+
+def old_profile(uid):
+    u = A.s.q("select profile from users where id=?", uid)
+    try:
+        return json.loads(u[0]["profile"] or "{}") if u else {}
+    except ValueError:
+        return {}
+
+
+def drop_photo(prof):
+    """Удалить файл своего фото (имя проверяем, чтобы не тронуть чужие файлы)."""
+    name = prof.get("photo") or ""
+    if PHOTO_RE.fullmatch(name):
+        try:
+            os.unlink(os.path.join(render.OUT, name))
+        except OSError:
+            pass
 
 
 def reminder_loop():
@@ -225,6 +246,8 @@ class H(BaseHTTPRequestHandler):
             return self._file(os.path.join(HERE, "sim.html"))
         if p.startswith("/img/"):
             return self._file(os.path.join(render.OUT, os.path.basename(p)))
+        if p.startswith("/brand/goals/"):
+            return self._file(os.path.join(BRAND, "goals", os.path.basename(p)))
         if p.startswith("/brand/avatars/"):
             return self._file(os.path.join(BRAND, "avatars", os.path.basename(p)))
         if p.startswith("/brand/"):
@@ -266,7 +289,7 @@ class H(BaseHTTPRequestHandler):
                 threading.Thread(target=whatsapp.deliver, args=(uid, rs), daemon=True).start()
             return self._send(200, {"ok": True, "text": rs[0]["text"].replace("*", "")})
         try:
-            data = json.loads(raw or b"{}") if u.path not in ("/api/voice", "/api/upload") else {}
+            data = json.loads(raw or b"{}") if u.path not in ("/api/voice", "/api/upload") and not (u.path == "/api/photo" and self.headers.get("Content-Type", "").startswith("image/")) else {}
         except ValueError:
             return self._send(400, {"error": "json"})
         if u.path == "/admin/api":  # страница /admin: оплата Plus, проверка пробного периода, статистика
@@ -302,7 +325,7 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 uid, tok = A.signup(data.get("name"), data.get("ref"), bool(data.get("had")))
                 return self._send(200, {"token": tok, "state": A.state(uid)})
-        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink", "/api/delete"):
+        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/photo", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink", "/api/delete"):
             uid = self.who(qs, data)
             if not uid:
                 return self.denied()
@@ -312,7 +335,35 @@ class H(BaseHTTPRequestHandler):
                 if "name" in data:
                     A.s.set_user(uid, name=re.sub(r"\s+", " ", str(data["name"])).strip()[:40] or None)
                 if "avatar" in data:
-                    A.s.set_user(uid, profile=json.dumps(clean_profile(data["avatar"])))
+                    prof = clean_profile(data["avatar"])
+                    old = old_profile(uid)
+                    if PHOTO_RE.fullmatch(old.get("photo") or ""):  # фото меняется только через /api/photo
+                        prof["photo"] = old["photo"]
+                    else:
+                        prof.pop("ph", None)
+                    A.s.set_user(uid, profile=json.dumps(prof))
+                return self._send(200, A.state(uid))
+        if u.path == "/api/photo":  # своё фото на аватар: приложение уже обрезало его до квадрата ~384 px
+            mime = self.headers.get("Content-Type", "")
+            with LOCK:
+                A.s.user(uid)
+                prof = old_profile(uid)
+                if mime.startswith("image/jpeg"):
+                    if not raw.startswith(b"\xff\xd8") or len(raw) > 400 * 1024:
+                        return self._send(400, {"error": "photo", "text": "Не получилось загрузить фото. Попробуйте другое."})
+                    drop_photo(prof)
+                    name = f"p-{secrets.token_hex(12)}.jpg"
+                    os.makedirs(render.OUT, exist_ok=True)
+                    with open(os.path.join(render.OUT, name), "wb") as f:
+                        f.write(raw)
+                    prof.update(photo=name, ph=1)
+                elif data.get("remove"):
+                    drop_photo(prof)
+                    prof.pop("photo", None)
+                    prof.pop("ph", None)
+                else:
+                    return self._send(400, {"error": "type"})
+                A.s.set_user(uid, profile=json.dumps(prof))
                 return self._send(200, A.state(uid))
         if u.path == "/api/prefs":
             with LOCK:
@@ -322,6 +373,7 @@ class H(BaseHTTPRequestHandler):
             if data.get("confirm") != "delete":
                 return self._send(400, {"error": "confirm"})
             with LOCK:
+                drop_photo(old_profile(uid))
                 A.s.wipe(uid)
             return self._send(200, {"ok": True})
         if u.path == "/api/phone":
