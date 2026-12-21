@@ -156,6 +156,19 @@ class Assistant(SocialMixin, MoreMixin):
 
     # ------------------------------------------------------------------ диалог
     def handle(self, uid, text, now=None, name=None):
+        # первое сообщение нового человека в WhatsApp: к ответу добавляем личную ссылку на приложение с меткой,
+        # чтобы в аналитике было видно, сколько людей дошли из чата до приложения
+        fresh = uid.isdigit() and not self.s.q("select 1 from log where user=? limit 1", uid)
+        out = self._handle(uid, text, now, name)
+        if fresh and self.s.q("select 1 from users where id=?", uid):
+            link = f"{PUBLIC_URL}/app/?t={self.s.new_token(uid, 'app')}&utm_source=whatsapp&utm_medium=bot"
+            extra = {"text": self.L(f"Всё, что вы пишете здесь, видно и в приложении: {link}\nНе пересылайте ссылку — по ней видны ваши траты.",
+                                    f"Мұнда жазғаныңыздың бәрі қосымшада да көрінеді: {link}\nСілтемені ешкімге жібермеңіз — ол арқылы шығындарыңыз көрінеді.")}
+            self.s.log(uid, "out", extra["text"])
+            out = list(out) + [extra]
+        return out
+
+    def _handle(self, uid, text, now=None, name=None):
         now = now or datetime.now()
         u = self.s.user(uid, name)
         if name and not u.get("name"):  # имя из профиля WhatsApp, если клиент ещё не задал своё

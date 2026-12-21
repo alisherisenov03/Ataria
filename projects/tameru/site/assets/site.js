@@ -64,7 +64,8 @@
   }
 
   // Кнопки WhatsApp ведут в чат с Qaz, как только сервер сообщит, что бот подключён
-  fetch('/api/config').then(r => r.json()).then(c => {
+  const sq = new URLSearchParams(location.search);
+  fetch('/api/config?from=site' + (sq.get('utm_source') ? '&' + ['utm_source', 'utm_medium', 'utm_campaign'].map(k => k + '=' + encodeURIComponent(sq.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => {
     if (!c.wa) return;
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + c.wa + '?text=' + encodeURIComponent('Сәлем, Qaz!'); });
   }).catch(() => {});

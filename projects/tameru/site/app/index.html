@@ -216,7 +216,7 @@ let TOK = (() => {
 const uid = qs.get('user') || localStorage.tameruUser || (localStorage.tameruUser = 'app-' + Math.random().toString(36).slice(2, 8));
 localStorage.tameruUser = uid;
 let WA_NUMBER = ''; // номер Qaz в WhatsApp: сервер отдаёт его, только когда бот подключён
-fetch('/api/config').then(r => r.json()).then(c => { if (c.wa) { WA_NUMBER = c.wa; render(); } }).catch(() => {});
+fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { if (c.wa) { WA_NUMBER = c.wa; render(); } }).catch(() => {});
 // иконка на главном экране (на iPhone у неё своё хранилище) открывает приложение сразу со входом
 const setManifest = () => { const l = document.querySelector('link[rel=manifest]'); if (l && TOK) l.href = '/manifest.webmanifest?t=' + encodeURIComponent(TOK); };
 setManifest();

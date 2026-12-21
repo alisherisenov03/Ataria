@@ -158,9 +158,25 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         qs = dict(urllib.parse.parse_qsl(u.query))
         p = u.path
-        if p == "/wa":
+        if p == "/wa" and "hub.mode" in qs:  # проверка вебхука от Meta
             ok, body = whatsapp.verify(qs)
             return self._send(200 if ok else 403, body, "text/plain")
+        if p == "/wa":  # ссылка для Instagram и рекламы: считаем переход по utm и открываем чат с Qaz
+            A.s.visit("wa", qs)
+            to = ("https://wa.me/" + whatsapp.NUMBER + "?text=" + urllib.parse.quote("Сәлем, Qaz!")) if whatsapp.enabled() else "/"
+            self.send_response(302)
+            self.send_header("Location", to)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if p == "/admin/stats":  # сколько переходов по меткам и сколько людей
+            key = os.environ.get("QAZNA_ADMIN_KEY", "")
+            if not key or not hmac.compare_digest(qs.get("key", ""), key):
+                return self._send(404, {"error": "not found"})
+            rows = A.s.q("select kind, source, medium, campaign, count(*) n from visits group by 1,2,3,4 order by n desc")
+            users = A.s.q("select coalesce(sum(id glob '[0-9]*'),0) wa, coalesce(sum(id like 'w%'),0) web from users")[0]
+            return self._send(200, {"visits": rows, "users": users})
         if p == "/admin/plus":  # владелец включает Plus после оплаты в Kaspi: ?key=…&who=номер или код&days=30
             key = os.environ.get("QAZNA_ADMIN_KEY", "")
             if not key or not hmac.compare_digest(qs.get("key", ""), key):
@@ -173,6 +189,7 @@ class H(BaseHTTPRequestHandler):
                 r = A.activate_plus(qs.get("who"), days)
             return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
         if p == "/api/config":  # номер WhatsApp показываем, только когда бот реально подключён
+            A.s.visit(qs.get("from") or "site", qs)
             return self._send(200, {"wa": whatsapp.NUMBER if whatsapp.enabled() else ""})
         if p == "/manifest.webmanifest" and qs.get("t"):
             # иконка на главном экране открывает приложение уже со входом (на iPhone у неё своё хранилище)
