@@ -332,11 +332,15 @@ def test_social():
     u2, _ = a.signup("Ерлан", a.ref_code(u1).lower())
     for x in ["продукты 4500", "такси 1200"]:
         a.handle(u2, x)
-    assert a.state(u1)["invite"]["joined"] == 0  # 2 записи — ещё рано
     a.handle(u2, "кафе 3000")
+    assert a.state(u1)["invite"]["joined"] == 0  # записи друга не дают награду — только его оплата
+    before = a.s.user(u1)["plus_until"]
+    a.activate_plus(a.ref_code(u2), 30)
     s1 = a.state(u1)
-    assert s1["invite"]["joined"] == 1 and s1["invite"]["plus_until"]
-    assert any("Plus" in m["text"] for m in a.take_inbox(u1)) and not a.take_inbox(u1)
+    assert s1["invite"]["joined"] == 1 and s1["invite"]["plus_until"] > before
+    assert any("неделя Plus" in m["text"] for m in a.take_inbox(u1)) and not a.take_inbox(u1)
+    a.activate_plus(a.ref_code(u2), 30)  # повторная оплата друга награду не повторяет
+    assert a.s.user(u1)["plus_until"] == s1["invite"]["plus_until"]
     assert a.state(u2)["streak"] == 1 and a.state(u2)["badges"][0]["got"]
     a.set_prefs(u1, {"bills": False, "channel": "bad", "x": True})
     assert a.prefs(u1)["bills"] is False and a.prefs(u1)["channel"] == "app"

@@ -5,8 +5,8 @@ import re
 import secrets
 from datetime import date, datetime, timedelta
 
-REF_TX = 3          # друг считается пришедшим, когда сделал столько записей
-REF_DAYS = 30       # награда: месяц Plus обоим
+REF_TX = 3          # (старое правило, больше не используется)
+REF_DAYS = 7        # награда пригласившему: неделя Plus — только когда друг сам оплатил подписку
 PREFS = {           # рассылки по умолчанию
     "bills": True,      # напоминания о платежах
     "weekly": True,     # воскресный отчёт
@@ -50,11 +50,13 @@ def clean_phone(v):
 
 TRIAL_DAYS = 3
 PLUS_PRICE = 1999
+# тарифы: цена в месяц и сколько человек (отдельных аккаунтов) получают Plus в одном общем бюджете
+PLANS = {"plus": (1999, 1, "Plus"), "fam2": (3990, 2, "Семья до 2 человек"), "fam5": (5990, 5, "Семья до 5 человек")}
 KASPI_PAY_URL = "https://pay.kaspi.kz/pay/7qfmunyh"
 
 class SocialMixin:
     # ------------------------------------------------------------------ регистрация
-    def signup(self, name, ref=None):
+    def signup(self, name, ref=None, had_trial=False):
         uid = "w" + secrets.token_hex(6)
         name = re.sub(r"\s+", " ", str(name or "")).strip()[:40] or None
         self.s.user(uid, name)
@@ -62,29 +64,53 @@ class SocialMixin:
         friend_of = self.by_code(ref)
         if friend_of:
             self.s.x("insert into referrals(user,friend,created,rewarded) values(?,?,?,0)", friend_of, uid, datetime.now().isoformat())
-        self.extend_plus(uid, TRIAL_DAYS)  # первые 3 дня Plus бесплатно
+        if had_trial:  # в этом браузере уже был аккаунт с пробными днями — второй раз не даём
+            self.s.set_user(uid, plus_until=(date.today() - timedelta(days=1)).isoformat())
+        else:
+            self.extend_plus(uid, TRIAL_DAYS)  # первые 3 дня Plus бесплатно
         return uid, self.s.new_token(uid, "app")
 
+    def persons(self, hid):
+        """Люди в общем бюджете по порядку вступления (хозяин первый). Привязанный WhatsApp того же человека — не отдельное место."""
+        rows = self.s.q("select id, phone from users where id=? or household=? order by (id<>?), rowid", hid, hid, hid)
+        mirrors = {r["phone"] for r in rows if r["phone"]}
+        return [r["id"] for r in rows if r["id"] not in mirrors]
+
+    def seat_of(self, uid):
+        """Чьё место занимает uid: сам аккаунт или аккаунт сайта, к которому привязан этот WhatsApp."""
+        r = self.s.q("select id from users where phone=? and id<>?", uid, uid)
+        return r[0]["id"] if r else uid
+
     def is_plus(self, uid):
-        """Plus действует: пробные дни или оплаченная подписка (у себя или у хозяина общего бюджета)."""
+        """Plus действует: свои пробные дни или подписка; в общем бюджете — если в семейном тарифе хозяина есть место."""
         u = self.s.user(uid)
         if not u.get("plus_until"):  # кто пришёл до пробного периода или из WhatsApp — тоже получает 3 дня
             self.extend_plus(uid, TRIAL_DAYS)
             u = self.s.user(uid)
-        ids = [u.get("plus_until")]
-        if u.get("household"):
-            ids.append(self.s.user(u["household"]).get("plus_until"))
         today = date.today().isoformat()
-        return any(d and d >= today for d in ids)
+        me = self.seat_of(uid)
+        mine = [u.get("plus_until"), self.s.user(me).get("plus_until") if me != uid else None]
+        if any(d and d >= today for d in mine):
+            return True
+        hid = u.get("household") or self.s.user(me).get("household")
+        if not hid or hid in (uid, me):
+            return False
+        owner = self.s.user(hid)
+        if not (owner.get("plus_until") and owner["plus_until"] >= today):
+            return False
+        seats = PLANS.get(owner.get("plan") or "plus", PLANS["plus"])[1]
+        ppl = self.persons(hid)
+        return me in ppl[:seats]
 
     def paywall(self):
-        price = f"{PLUS_PRICE:,}".replace(",", " ")
-        return {"text": self.L(f"Это функция Qazna Plus, а пробные 3 дня закончились. Plus — {price} ₸ в месяц: "
-                               f"сколько можно тратить в день, рассрочки и напоминания, все копилки и семейный бюджет.\n"
-                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nВ комментарии к оплате укажите код из профиля — включу Plus.",
-                               f"Бұл Qazna Plus мүмкіндігі, ал 3 тегін күн аяқталды. Plus — айына {price} ₸: "
-                               f"күніне қанша жұмсауға болады, бөліп төлеулер мен еске салулар, барлық жинақтар және отбасылық бюджет.\n"
-                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлем түсініктемесіне профильдегі кодты жазыңыз — Plus-ты қосамын.")}
+        f = lambda n: f"{n:,}".replace(",", " ")
+        return {"text": self.L(f"Это функция Qazna Plus, а пробные 3 дня закончились.\n"
+                               f"• Plus — {f(PLANS['plus'][0])} ₸ в месяц\n• Семья до 2 человек — {f(PLANS['fam2'][0])} ₸\n• Семья до 5 человек — {f(PLANS['fam5'][0])} ₸\n"
+                               f"В Plus: сколько можно тратить в день, рассрочки и напоминания, все копилки и общий бюджет.\n"
+                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nВ комментарии к оплате укажите код из профиля ({self.ref_code(self.sender or '') if self.sender else 'профиль'}) — включу Plus.",
+                               f"Бұл Qazna Plus мүмкіндігі, ал 3 тегін күн аяқталды.\n"
+                               f"• Plus — айына {f(PLANS['plus'][0])} ₸\n• Отбасы 2 адамға дейін — {f(PLANS['fam2'][0])} ₸\n• Отбасы 5 адамға дейін — {f(PLANS['fam5'][0])} ₸\n"
+                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлем түсініктемесіне профильдегі кодты жазыңыз ({self.ref_code(self.sender or '') if self.sender else 'профиль'}) — Plus-ты қосамын.")}
 
     def find_client(self, who):
         """Клиент по номеру телефона или коду из профиля."""
@@ -105,15 +131,41 @@ class SocialMixin:
         self.s.x("update users set plus_until=? where id=?", y, uid)
         return {"user": uid, "plus_until": y}
 
-    def activate_plus(self, who, days=30):
-        """Владелец подтвердил оплату Kaspi: продлить Plus по номеру телефона или коду из профиля."""
+    def activate_plus(self, who, days=30, plan="plus"):
+        """Владелец подтвердил оплату Kaspi. Семейный тариф ставится на хозяина общего бюджета —
+        Plus получают первые N человек семьи. За первую оплату приглашённого друга пригласившему — неделя Plus."""
         uid = self.find_client(who)
         if not uid:
             return None
-        self.extend_plus(uid, days)
-        until = self.s.user(uid)["plus_until"]
-        self.notify(uid, f"Оплата получена, спасибо! Qazna Plus работает до {until[8:10]}.{until[5:7]}.{until[:4]}.", "plus")
-        return {"user": uid, "plus_until": until}
+        plan = plan if plan in PLANS else "plus"
+        payer = self.seat_of(uid)
+        target = payer
+        if plan != "plus":
+            target = self.s.user(payer).get("household") or self.s.user(uid).get("household") or payer
+        self.extend_plus(target, days)
+        self.s.set_user(target, plan=plan)
+        self.s.x("update users set paid_count=coalesce(paid_count,0)+1 where id=?", payer)
+        until = self.s.user(target)["plus_until"]
+        text = f"Оплата получена, спасибо! {PLANS[plan][2]} работает до {until[8:10]}.{until[5:7]}.{until[:4]}."
+        if plan != "plus":
+            text += f" Plus есть у {PLANS[plan][1]} человек в вашем общем бюджете."
+        self.notify(uid, text, "plus")
+        bonus = self.ref_reward(payer)
+        return {"user": uid, "plus_until": until, "plan": plan, "text": text, "bonus": bonus}
+
+    def ref_reward(self, friend):
+        """Друг впервые оплатил подписку сам → пригласившему неделя Plus. Один друг — одна награда."""
+        r = self.s.q("select user from referrals where friend=? and rewarded=0", friend)
+        if not r or (self.s.user(friend).get("paid_count") or 0) != 1:
+            return None
+        inviter = r[0]["user"]
+        if inviter == friend or self.s.user(friend).get("household") == inviter:
+            return None
+        self.s.x("update referrals set rewarded=1 where friend=?", friend)
+        self.extend_plus(inviter, REF_DAYS)
+        fname = self.s.user(friend).get("name") or "Друг"
+        self.notify(inviter, f"🎉 {fname} оформил Qazna Plus по вашей ссылке — вам неделя Plus бесплатно.")
+        return inviter
 
     def _new_code(self):
         while True:
@@ -139,18 +191,8 @@ class SocialMixin:
         self.s.set_user(uid, plus_until=(start + timedelta(days=days)).isoformat())
 
     def ref_check(self, uid):
-        """Друг сделал REF_TX записей → обоим по месяцу Plus. Возвращает текст новости для пригласившего."""
-        news = []
-        for r in self.s.q("select * from referrals where (user=? or friend=?) and rewarded=0", uid, uid):
-            n = self.s.q("select count(*) c from tx where user=?", r["friend"])[0]["c"]
-            if n >= REF_TX:
-                self.s.x("update referrals set rewarded=1 where rowid=(select rowid from referrals where user=? and friend=?)", r["user"], r["friend"])
-                self.extend_plus(r["user"], REF_DAYS)
-                self.extend_plus(r["friend"], REF_DAYS)
-                fname = self.s.user(r["friend"]).get("name") or "Друг"
-                self.notify(r["user"], f"🎉 {fname} теперь ведёт бюджет с Qaz по вашей ссылке. Вам и другу — месяц Plus бесплатно.")
-                self.notify(r["friend"], "🎉 Вы сделали первые записи — вам и другу, который пригласил, месяц Plus бесплатно.")
-        return news
+        """Раньше награда давалась за записи друга — это легко обмануть фейковыми номерами. Теперь только за оплату (ref_reward)."""
+        return []
 
     def link_wa(self, wa_uid, code):
         web = self.by_code(code)
@@ -169,10 +211,12 @@ class SocialMixin:
             "invited": len(rows),
             "joined": sum(1 for r in rows if r["rewarded"]),
             "plus_until": u.get("plus_until"),
-            "need": REF_TX,
             "pay_url": KASPI_PAY_URL,
             "plus": self.is_plus(uid),
             "price": PLUS_PRICE,
+            "plan": u.get("plan") or "",
+            "plans": [{"id": k, "price": v[0], "seats": v[1], "name": v[2]} for k, v in PLANS.items()],
+            "ref_days": REF_DAYS,
         }
 
     # ------------------------------------------------------------------ рассылки и уведомления

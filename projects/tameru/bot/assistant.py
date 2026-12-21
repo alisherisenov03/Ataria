@@ -65,7 +65,7 @@ HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін
            "Қателессеңіз — «қате» деп жазыңыз.")
 
 
-PLUS_INTENTS = {"today", "inst_add", "inst_list", "bill_add", "bills_list", "fam_add", "fam_invite", "fam_join", "fam_list", "sub_add", "sub_list"}
+PLUS_INTENTS = {"today", "inst_add", "inst_list", "bill_add", "bills_list", "fam_add", "fam_invite", "fam_list", "sub_add", "sub_list"}
 
 
 class Assistant(SocialMixin, MoreMixin):

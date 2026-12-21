@@ -283,15 +283,15 @@ class H(BaseHTTPRequestHandler):
                          "Переходы по меткам:"] + [f"• {r['kind']}: {r['source']} / {r['medium'] or '—'}{' / ' + r['campaign'] if r['campaign'] else ''} — {r['n']}" for r in rows]
                 return self._send(200, {"text": "\n".join(lines if rows else lines[:2] + ["Переходов по меткам пока нет."])})
             with LOCK:
-                r = A.end_plus(who) if act == "end" else A.activate_plus(who, 30) if act == "plus" else None
+                r = A.end_plus(who) if act == "end" else A.activate_plus(who, 30, str(data.get("plan") or "plus")) if act == "plus" else None
             if not r:
                 return self._send(404, {"text": "Клиент не найден. Проверьте номер (так, как он пишет в WhatsApp) или код из профиля. Клиент должен хотя бы раз написать Qaz."})
             d = r["plus_until"]
             if act == "plus" and r["user"].isdigit() and whatsapp.enabled():  # клиенту из WhatsApp — сообщение в чат
-                msg = f"Оплата получена, спасибо! Qazna Plus работает до {d[8:10]}.{d[5:7]}.{d[:4]}."
+                msg = r["text"]
                 threading.Thread(target=whatsapp.deliver, args=(r["user"], [{"text": msg}]), daemon=True).start()
             return self._send(200, {"text": (f"Пробный период закончен для {r['user']}. Теперь напишите боту «сколько можно тратить» — он предложит Plus."
-                                             if act == "end" else f"Plus включён для {r['user']} до {d[8:10]}.{d[5:7]}.{d[:4]}. Клиенту отправлено сообщение.")})
+                                             if act == "end" else f"{r['text']}\nКлиент: {r['user']}. Сообщение отправлено." + (f"\nПригласившему ({r['bonus']}) — неделя Plus за друга." if r.get("bonus") else ""))})
         if u.path == "/api/signup":
             ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
             now_t = time.time()
@@ -300,7 +300,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(429, {"error": "slow", "text": "Слишком много регистраций с этого адреса. Попробуйте через час."})
             SIGNUPS[ip] = recent + [now_t]
             with LOCK:
-                uid, tok = A.signup(data.get("name"), data.get("ref"))
+                uid, tok = A.signup(data.get("name"), data.get("ref"), bool(data.get("had")))
                 return self._send(200, {"token": tok, "state": A.state(uid)})
         if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey", "/api/upload", "/api/prefs", "/api/phone", "/api/loginlink", "/api/delete"):
             uid = self.who(qs, data)

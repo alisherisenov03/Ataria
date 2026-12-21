@@ -220,9 +220,12 @@ fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_
 // иконка на главном экране (на iPhone у неё своё хранилище) открывает приложение сразу со входом
 const setManifest = () => { const l = document.querySelector('link[rel=manifest]'); if (l && TOK) l.href = '/manifest.webmanifest?t=' + encodeURIComponent(TOK); };
 setManifest();
+if (TOK) localStorage.qaznaHad = '1'; // этот браузер уже пользовался Qazna: новый аккаунт — без пробных дней
+const PLANS = [{id: 'plus', name: 'Plus', price: 1999, seats: 1}, {id: 'fam2', name: 'Семья до 2 человек', price: 3990, seats: 2}, {id: 'fam5', name: 'Семья до 5 человек', price: 5990, seats: 5}];
+const planList = () => `<div class="planlist">${((S && S.invite && S.invite.plans) || PLANS).map(p => `<div class="row" style="font-size:15px;align-items:center"><span>${esc(p.name)}</span><b>${p.price.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₸</b></div>`).join('')}</div>`;
 const LOCKED = () => !!(S && S.invite && S.invite.plus === false);
 const plusWall = (title, text) => `<div class="hero"><div class="hh"><div><div class="lbl">Qazna Plus</div><div style="font-size:19px;line-height:1.35">${title}</div></div><img src="/brand/qaz-remind.png" alt=""></div>
-  <div class="tip">${text} Пробные 3 дня закончились, подписка — ${((S.invite && S.invite.price) || 1999).toLocaleString('ru-RU')} ₸ в месяц. В комментарии к оплате укажите код <b>${esc(S.invite ? S.invite.code : '')}</b>.</div>
+  <div class="tip">${text} Пробные 3 дня закончились. В комментарии к оплате укажите код <b>${esc(S.invite ? S.invite.code : '')}</b>.</div><div class="tip">${planList()}</div>
   <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc((S.invite && S.invite.pay_url) || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">Оплатить в Kaspi</a></div>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -661,19 +664,19 @@ function loginCard() {
   const ref = localStorage.qaznaRef;
   return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Добро пожаловать</div><div style="font-size:21px;line-height:1.3;font-family:Unbounded,sans-serif">Я Qaz — помогу вести бюджет</div></div><img src="/brand/qaz-joy.png" alt=""></div>
     <div class="tip">Пишите траты как сообщение: «продукты 4500». Я посчитаю, сколько можно тратить в день до зарплаты, напомню о платежах и подскажу, какой картой платить.</div>
-    ${ref ? '<p class="note" style="color:#A6E9CF;margin:0">Вас пригласил друг: после трёх записей вам обоим — месяц Plus бесплатно.</p>' : ''}
+    ${ref ? '<p class="note" style="color:#A6E9CF;margin:0">Вас пригласил друг. Первые 3 дня всё бесплатно.</p>' : ''}
     <label for="sn" style="font-weight:700;font-size:14px">Как вас зовут?</label>
     <input id="sn" required maxlength="40" autocomplete="given-name" placeholder="Имя" style="height:52px;border:0;border-radius:14px;padding:0 16px;font:600 17px Inter,sans-serif;color:var(--ink)">
     <button class="go" id="sgo">Начать</button>
-    <p class="note" style="color:#C9D3E6;margin:0">Первые 3 дня всё бесплатно, дальше Plus — 1&nbsp;999&nbsp;₸ в&nbsp;месяц. Ни банк, ни карты подключать не нужно. Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».</p>
+    <p class="note" style="color:#C9D3E6;margin:0">Первые 3 дня всё бесплатно, дальше Plus от 1&nbsp;999&nbsp;₸ в&nbsp;месяц, для семьи — от 3&nbsp;990&nbsp;₸. Ни банк, ни карты подключать не нужно. Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».</p>
     ${WA_NUMBER ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('вход')}">Войти через WhatsApp</a>` : ''}</form>`;
 }
 async function signup(e) {
   e.preventDefault(); const b = $('#sgo'); b.disabled = true; b.textContent = 'Секунду…';
   try {
-    const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: $('#sn').value.trim(), ref: localStorage.qaznaRef || ''})});
+    const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: $('#sn').value.trim(), ref: localStorage.qaznaRef || '', had: localStorage.qaznaHad ? 1 : 0})});
     const j = await r.json(); if (!j.token) throw new Error(j.text || 'Не получилось');
-    TOK = localStorage.qaznaToken = j.token; setManifest(); localStorage.removeItem('qaznaRef'); LOGIN = false; S = j.state;
+    TOK = localStorage.qaznaToken = j.token; localStorage.qaznaHad = '1'; setManifest(); localStorage.removeItem('qaznaRef'); LOGIN = false; S = j.state;
     chatLog = [{text: `Сәлем, ${S.name || 'друг'}! Я Qaz. Напишите первую трату, например «продукты 4500», или спросите «сколько можно тратить».`}];
     go('chat');
   } catch (err) { b.disabled = false; b.textContent = 'Начать'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
@@ -822,7 +825,7 @@ function me() {
   const I = S && S.invite || {}, P = S && S.prefs || {}, st = S && S.streak || 0;
   const SITE_URL = location.origin;
   const invUrl = I.code ? `${SITE_URL}/?r=${I.code}` : '';
-  const invText = `Веду бюджет с Qaz — пишешь траты как сообщение, а он считает, сколько можно тратить до зарплаты. По моей ссылке тебе месяц Plus бесплатно: ${invUrl}`;
+  const invText = `Веду бюджет с Qaz — пишешь траты как сообщение, а он считает, сколько можно тратить до зарплаты. Первые 3 дня бесплатно: ${invUrl}`;
   const plusTill = I.plus_until && new Date(I.plus_until) >= new Date(new Date().toDateString()) ? new Date(I.plus_until) : null;
   const since = S && S.since ? new Date(S.since) : null;
   const days = since ? Math.max(1, Math.round((Date.now() - since) / 864e5) + 1) : 0;
@@ -835,11 +838,11 @@ function me() {
       ${plusTill ? `<span class="plus">Plus до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}</span>` : ''}
       <div class="stat3"><div><b>${st}</b><span>${plw(st, 'день', 'дня', 'дней')} подряд</span></div><div><b>${days}</b><span>${plw(days, 'день', 'дня', 'дней')} с Qaz</span></div><div><b>${got}</b><span>${plw(got, 'награда', 'награды', 'наград')}</span></div></div>
       <p class="note" style="margin:0;text-align:center">${st ? 'Запишите что-нибудь сегодня, чтобы не прервать серию.' : 'Запишите трату сегодня — начнётся серия дней.'}</p></div>
-    ${I.code ? `<div class="inv"><img src="/brand/qaz-praise.png" alt=""><h2 style="max-width:68%">Месяц Plus вам и другу</h2>
-      <p>Друг открывает вашу ссылку и делает ${I.need || 3} записи. Тогда вам и ему — месяц Plus бесплатно. Друзей можно звать сколько угодно.</p>
+    ${I.code ? `<div class="inv"><img src="/brand/qaz-praise.png" alt=""><h2 style="max-width:68%">Неделя Plus за друга</h2>
+      <p>Друг открывает вашу ссылку, пробует Qaz 3 дня бесплатно и, если понравится, оформляет подписку. Тогда вам — неделя Plus бесплатно. Считается только первая оплата друга.</p>
       <div class="link">${esc(invUrl)}</div>
       <div class="share3"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(invText)}" target="_blank" rel="noopener">WhatsApp</a><button class="cp" type="button" onclick="copyText(${esc(JSON.stringify(invUrl))}, 'Ссылка скопирована')">Копировать</button><button class="sh" type="button" onclick="shareInv()">Поделиться</button></div>
-      <p>Приглашено: <b style="color:#fff">${I.invited || 0}</b> · Уже ведут бюджет: <b style="color:#fff">${I.joined || 0}</b></p></div>` : ''}
+      <p>Приглашено: <b style="color:#fff">${I.invited || 0}</b> · Оформили подписку: <b style="color:#fff">${I.joined || 0}</b></p></div>` : ''}
     ${badges ? `<div class="card"><h2>Награды</h2><div class="bdg">${badges}</div></div>` : ''}
     <div class="card"><h2>Рассылки от Qaz</h2><p class="note" style="margin:0">Что присылать вам. Сообщения появляются в чате с Qaz${S && S.whatsapp ? ' и в WhatsApp' : ''}.</p>
       ${tg('bills', 'Платежи и рассрочки', 'за 2 дня и в день оплаты')}${tg('weekly', 'Отчёт за неделю', 'по воскресеньям вечером')}${tg('daily', 'Итог дня', 'в 21:00 — сколько потратили')}${tg('cashback', 'Кешбэк', 'в начале месяца — обновить категории')}${tg('tips', 'Совет недели', 'по средам, коротко')}
@@ -849,10 +852,11 @@ function me() {
       <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><h2>Тон кожи</h2><div class="sw">${sk}</div>
       <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
     <div class="card"><h2>Qazna Plus</h2>
-      <p class="note" style="margin:0">${plusTill ? `Plus работает до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}.` : 'Пробные дни закончились.'} Подписка — ${(I.price || 1999).toLocaleString('ru-RU')} ₸ в месяц, оплата через Kaspi.</p>
-      ${I.code ? `<p class="note" style="margin:0">При оплате укажите в комментарии ваш код <b style="font-family:Unbounded,sans-serif;letter-spacing:1px">${esc(I.code)}</b> — так мы поймём, кому включить Plus.</p>` : ''}
-      <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(I.pay_url || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">${plusTill ? 'Продлить' : 'Оплатить'} в Kaspi — ${(I.price || 1999).toLocaleString('ru-RU')} ₸</a>
-      <p class="note" style="margin:0">После оплаты Plus продлится на 30 дней, Qaz пришлёт сообщение.</p></div>
+      <p class="note" style="margin:0">${plusTill ? `Plus работает до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}${I.plan && I.plan !== 'plus' ? ' — ' + esc((PLANS.find(x => x.id === I.plan) || {}).name || '') : ''}.` : 'Пробные дни закончились.'} Оплата через Kaspi.</p>
+      ${planList()}
+      ${I.code ? `<p class="note" style="margin:0">Переведите сумму выбранного тарифа и укажите в комментарии код <b style="font-family:Unbounded,sans-serif;letter-spacing:1px">${esc(I.code)}</b> — так мы поймём, кому включить.</p>` : ''}
+      <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(I.pay_url || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">${plusTill ? 'Продлить' : 'Оплатить'} в Kaspi</a>
+      <p class="note" style="margin:0">После оплаты подписка продлится на 30 дней, Qaz пришлёт сообщение. В семейном тарифе Plus получают все, кто в вашем общем бюджете (до 2 или до 5 человек).</p></div>
     <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
     <button class="card fam-link" onclick="go('cashback')">${sec('cb', 'i-gold', 'Кешбэк', '<span class="note" style="margin:0">' + (S && S.cashback && S.cashback.cards.length ? 'карт: ' + new Set(S.cashback.cards.map(c => c.bank)).size : 'вписать') + ' ›</span>')}</button>
     <form class="card" onsubmit="savePhone(event)"><h2>WhatsApp</h2>${wa}
@@ -870,7 +874,7 @@ let loginUrl = '';
 async function wipeMe() {
   if (!confirm('Удалить все ваши данные в Qazna навсегда? Восстановить их будет нельзя.')) return;
   try { await api('/api/delete', {confirm: 'delete'}); } catch (e) { toast('Нет связи. Данные не удалены, попробуйте ещё раз.'); return; }
-  localStorage.clear(); location.href = '/?site=1';
+  localStorage.clear(); localStorage.qaznaHad = '1'; location.href = '/?site=1';
 }
 function plw(n, a, b, c) { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; }
 async function getLoginLink() { try { loginUrl = (await api('/api/loginlink', {})).url; render(); } catch (e) { toast('Нет связи. Попробуйте ещё раз.'); } }
