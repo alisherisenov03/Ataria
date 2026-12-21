@@ -1,7 +1,8 @@
 """Своё фото → 3D-герой в стиле Qazna (OpenAI Images, правка по двум картинкам). Только stdlib.
 
 Ключ — тот же OPENAI_API_KEY, что и для голосовых. Включается переменной QAZNA_AVATAR3D=1.
-Цена — одна картинка 1024×1024 в среднем качестве (по прайсу OpenAI для gpt-image-1 около $0.04).
+Цена — одна картинка 1024×1024 в среднем качестве; OpenAI берёт за токены (картинки: $8 за 1M на входе, $30 за 1M на выходе),
+точную сумму за одного героя видно в кабинете OpenAI → Usage.
 Фото человека уходит в OpenAI только для рисования; у нас сохраняется лишь готовый герой.
 Лимиты: AI_PER_MONTH на человека и DAILY на весь сервис в сутки — чтобы расход был предсказуемым.
 """
@@ -13,7 +14,7 @@ import uuid
 
 KEY = os.environ.get("OPENAI_API_KEY", "").strip().strip("\"'")
 ON = os.environ.get("QAZNA_AVATAR3D") == "1"
-MODEL = os.environ.get("QAZNA_AVATAR_MODEL", "gpt-image-1")
+MODEL = os.environ.get("QAZNA_AVATAR_MODEL", "gpt-image-2.6-flare")  # gpt-image-1 OpenAI отключил в октябре 2026
 QUALITY = os.environ.get("QAZNA_AVATAR_QUALITY", "medium")
 AI_PER_MONTH = int(os.environ.get("QAZNA_AVATAR_MONTH", "2"))
 DAILY = int(os.environ.get("QAZNA_AVATAR_DAILY", "30"))
