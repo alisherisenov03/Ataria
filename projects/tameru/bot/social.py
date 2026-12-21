@@ -1,7 +1,9 @@
 """Живой профиль: регистрация на сайте, приглашения друзей, рассылки, номер WhatsApp,
 уведомления в приложении, серия дней и награды, история переписки."""
 import json
+import os
 import re
+import threading
 import secrets
 from datetime import date, datetime, timedelta
 
@@ -53,6 +55,18 @@ PLUS_PRICE = 1999
 # тарифы: цена в месяц и сколько человек (отдельных аккаунтов) получают Plus в одном общем бюджете
 PLANS = {"plus": (1999, 1, "Plus"), "fam2": (3990, 2, "Семья до 2 человек"), "fam5": (5990, 5, "Семья до 5 человек")}
 KASPI_PAY_URL = "https://pay.kaspi.kz/pay/7qfmunyh"
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://qazna-kz.vercel.app").rstrip("/")
+OWNER_WA = re.sub(r"\D", "", os.environ.get("QAZNA_OWNER_WA", ""))  # номер владельца: сюда — «клиент оплатил»
+
+
+def notify_owner(text):
+    """Сообщение владельцу в WhatsApp. Дойдёт, если владелец писал боту за последние 24 часа (правило WhatsApp);
+    иначе заявка всё равно ждёт на странице /admin."""
+    if not OWNER_WA:
+        return
+    import whatsapp
+    if whatsapp.enabled():
+        threading.Thread(target=whatsapp.deliver, args=(OWNER_WA, [{"text": text}]), daemon=True).start()
 
 class SocialMixin:
     # ------------------------------------------------------------------ регистрация
@@ -107,14 +121,43 @@ class SocialMixin:
         return {"text": self.L(f"Это функция Qazna Plus, а пробные 3 дня закончились.\n"
                                f"• Plus — {f(PLANS['plus'][0])} ₸ в месяц\n• Семья до 2 человек — {f(PLANS['fam2'][0])} ₸\n• Семья до 5 человек — {f(PLANS['fam5'][0])} ₸\n"
                                f"В Plus: сколько можно тратить в день, рассрочки и напоминания, все копилки и общий бюджет.\n"
-                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nВ комментарии к оплате укажите код из профиля ({self.ref_code(self.sender or '') if self.sender else 'профиль'}) — включу Plus.",
+                               f"Оплатить в Kaspi: {KASPI_PAY_URL}\nПосле оплаты напишите сюда «оплатил Plus» (или «оплатил семья», «оплатил семья до 5») — проверим перевод и включим.",
                                f"Бұл Qazna Plus мүмкіндігі, ал 3 тегін күн аяқталды.\n"
                                f"• Plus — айына {f(PLANS['plus'][0])} ₸\n• Отбасы 2 адамға дейін — {f(PLANS['fam2'][0])} ₸\n• Отбасы 5 адамға дейін — {f(PLANS['fam5'][0])} ₸\n"
-                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлем түсініктемесіне профильдегі кодты жазыңыз ({self.ref_code(self.sender or '') if self.sender else 'профиль'}) — Plus-ты қосамын.")}
+                               f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлегеннен кейін осында «Plus төледім» (немесе «отбасы төледім») деп жазыңыз — аударымды тексеріп, қосамыз.")}
+
+    def plan_from(self, text):
+        t = (text or "").lower()
+        if re.search(r"5 ?990|до 5|5 человек|5 адам|бес", t):
+            return "fam5"
+        if re.search(r"3 ?990|семь|отбасы", t):
+            return "fam2"
+        return "plus"
+
+    def on_plus_paid(self, hid, text, now, u):
+        """Клиент написал «оплатил Plus» или нажал «Я оплатил» в приложении: заявка ждёт, пока владелец
+        увидит перевод в Kaspi и подтвердит на /admin. Код в комментарии к переводу не нужен."""
+        uid = self.sender or hid
+        plan = self.plan_from(text)
+        old = self.s.q("select id from payreq where user=? and status='wait'", uid)
+        if old:
+            self.s.x("update payreq set plan=?, ts=? where id=?", plan, now.isoformat(timespec="seconds"), old[0]["id"])
+        else:
+            self.s.x("insert into payreq(ts,user,plan) values(?,?,?)", now.isoformat(timespec="seconds"), uid, plan)
+        price, _, name = PLANS[plan]
+        sum_ = f"{price:,}".replace(",", " ")
+        notify_owner(f"Qazna: клиент {self.s.user(uid).get('name') or uid} пишет, что оплатил «{name}» ({price} ₸). "
+                     f"Проверьте перевод в Kaspi и подтвердите: {PUBLIC_URL}/admin")
+        return [{"text": self.L(f"Спасибо! Записал: вы оплатили «{name}» — {sum_} ₸.\nКак только увидим перевод в Kaspi, включим подписку и пришлём сообщение. "
+                                f"Если выбрали другой тариф — напишите, например, «оплатил семья до 5».",
+                                f"Рахмет! Жазып алдым: «{name}» төленді — {sum_} ₸.\nKaspi-де аударымды көргенде жазылымды қосып, хабарлама жібереміз.")}]
 
     def find_client(self, who):
         """Клиент по номеру телефона или коду из профиля."""
-        code = re.sub(r"[^0-9A-Fa-f]", "", str(who or ""))
+        who = str(who or "").strip()
+        if re.fullmatch(r"w[0-9a-f]{6,}", who) and self.s.q("select 1 from users where id=?", who):
+            return who  # точный id из списка заявок в /admin
+        code = re.sub(r"[^0-9A-Fa-f]", "", who)
         uid = self.by_code(code) if len(code) == 6 else None
         if not uid:
             ph = clean_phone(who)
@@ -144,6 +187,7 @@ class SocialMixin:
             target = self.s.user(payer).get("household") or self.s.user(uid).get("household") or payer
         self.extend_plus(target, days)
         self.s.set_user(target, plan=plan)
+        self.s.x("update payreq set status='done' where status='wait' and user in (?,?,?)", uid, payer, target)
         self.s.x("update users set paid_count=coalesce(paid_count,0)+1 where id=?", payer)
         until = self.s.user(target)["plus_until"]
         text = f"Оплата получена, спасибо! {PLANS[plan][2]} работает до {until[8:10]}.{until[5:7]}.{until[:4]}."

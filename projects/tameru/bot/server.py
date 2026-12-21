@@ -338,6 +338,15 @@ class H(BaseHTTPRequestHandler):
                 lines = [f"Клиентов: WhatsApp {us['wa']}, сайт {us['web']}. С активным Plus или пробным периодом: {us['plus']}.", "",
                          "Переходы по меткам:"] + [f"• {r['kind']}: {r['source']} / {r['medium'] or '—'}{' / ' + r['campaign'] if r['campaign'] else ''} — {r['n']}" for r in rows]
                 return self._send(200, {"text": "\n".join(lines if rows else lines[:2] + ["Переходов по меткам пока нет."])})
+            if act == "pending":  # клиенты написали «оплатил», ждут подтверждения
+                rows = A.s.q("select p.user, p.plan, p.ts, u.name, u.ref_code code from payreq p left join users u on u.id=p.user "
+                             "where p.status='wait' order by p.ts desc limit 50")
+                return self._send(200, {"pending": [dict(r) for r in rows],
+                                        "text": "" if rows else "Новых заявок об оплате нет."})
+            if act == "reject":
+                with LOCK:
+                    A.s.x("update payreq set status='no' where status='wait' and user=?", who)
+                return self._send(200, {"text": f"Заявка {who} убрана. Plus не включён."})
             with LOCK:
                 r = A.end_plus(who) if act == "end" else A.activate_plus(who, 30, str(data.get("plan") or "plus")) if act == "plus" else None
             if not r:

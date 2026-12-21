@@ -236,8 +236,16 @@ const PLANS = [{id: 'plus', name: 'Plus', price: 1999, seats: 1}, {id: 'fam2', n
 const planList = () => `<div class="planlist">${((S && S.invite && S.invite.plans) || PLANS).map(p => `<div class="row" style="font-size:15px;align-items:center"><span>${esc(p.name)}</span><b>${p.price.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₸</b></div>`).join('')}</div>`;
 const LOCKED = () => !!(S && S.invite && S.invite.plus === false);
 const plusWall = (title, text) => `<div class="hero"><div class="hh"><div><div class="lbl">Qazna Plus</div><div style="font-size:19px;line-height:1.35">${title}</div></div><img src="/brand/qaz-remind.png" alt=""></div>
-  <div class="tip">${text} Пробные 3 дня закончились. В комментарии к оплате укажите код <b>${esc(S.invite ? S.invite.code : '')}</b>.</div><div class="tip">${planList()}</div>
-  <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc((S.invite && S.invite.pay_url) || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">Оплатить в Kaspi</a></div>`;
+  <div class="tip">${text} Пробные 3 дня закончились.</div><div class="tip">${planList()}</div>
+  <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc((S.invite && S.invite.pay_url) || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">Оплатить в Kaspi</a>
+  <button class="ghost" type="button" onclick="paidSheet()">Я оплатил</button></div>`;
+function paidSheet() {
+  const L = (S && S.invite && S.invite.plans) || PLANS;
+  sheet('Что вы оплатили?', `<p class="note" style="margin:0">Мы сверим перевод в Kaspi и включим Plus на 30 дней — обычно в течение дня. Qaz пришлёт сообщение.</p>`
+    + chips(L.map(p => `${p.name} · ${p.price.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₸`), '', 0, 'plan').replace('class="chips"', 'class="chips" style="flex-wrap:wrap;overflow:visible"'),
+    bg => { const i = [...bg.querySelectorAll('[data-g="plan"] .chip')].findIndex(c => c.getAttribute('aria-pressed') === 'true');
+            return ['оплатил Plus', 'оплатил семья до 2', 'оплатил семья до 5'][(L[i] && ['plus', 'fam2', 'fam5'].indexOf(L[i].id)) ?? 0] || 'оплатил Plus'; }, 'Отправить');
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₸';
@@ -939,8 +947,9 @@ function me() {
     <div class="card"><h2>Qazna Plus</h2>
       <p class="note" style="margin:0">${plusTill ? `Plus работает до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}${I.plan && I.plan !== 'plus' ? ' — ' + esc((PLANS.find(x => x.id === I.plan) || {}).name || '') : ''}.` : 'Пробные дни закончились.'} Оплата через Kaspi.</p>
       ${planList()}
-      ${I.code ? `<p class="note" style="margin:0">Переведите сумму выбранного тарифа и укажите в комментарии код <b style="font-family:Unbounded,sans-serif;letter-spacing:1px">${esc(I.code)}</b> — так мы поймём, кому включить.</p>` : ''}
+      <p class="note" style="margin:0">Переведите сумму выбранного тарифа в Kaspi, вернитесь сюда и нажмите «Я оплатил». Код или номер в комментарии вводить не нужно.</p>
       <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(I.pay_url || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">${plusTill ? 'Продлить' : 'Оплатить'} в Kaspi</a>
+      <button class="ghost" type="button" onclick="paidSheet()" style="margin:0">Я оплатил</button>
       <p class="note" style="margin:0">После оплаты подписка продлится на 30 дней, Qaz пришлёт сообщение. В семейном тарифе Plus получают все, кто в вашем общем бюджете (до 2 или до 5 человек).</p></div>
     <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
     <button class="card fam-link" onclick="go('cashback')">${sec('cb', 'i-gold', 'Кешбэк', '<span class="note" style="margin:0">' + (S && S.cashback && S.cashback.cards.length ? 'карт: ' + new Set(S.cashback.cards.map(c => c.bank)).size : 'вписать') + ' ›</span>')}</button>

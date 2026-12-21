@@ -16,6 +16,7 @@ create table if not exists sent(user text, key text, primary key(user, key));
 create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
 create table if not exists deposits(id integer primary key, user text, name text, amount integer, rate real, opened text);
 create table if not exists visits(id integer primary key, ts text, kind text, source text, medium text, campaign text);
+create table if not exists payreq(id integer primary key, ts text, user text, plan text, status text default 'wait');
 create table if not exists tokens(token text primary key, user text, kind text, created text);
 create table if not exists members(id integer primary key, user text, name text, relation text, income integer, payday integer);
 create table if not exists cashback(id integer primary key, user text, bank text, category text, pct real, month text);

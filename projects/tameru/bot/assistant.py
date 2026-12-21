@@ -270,6 +270,13 @@ class Assistant(SocialMixin, MoreMixin):
         if not t:
             return [{"text": self.L("Пока нечего отменять.", "Әзірге болдырмайтын ештеңе жоқ.")}]
         self.s.del_tx(t["id"])
+        if t["kind"] == "save":  # пополнение копилки или вклада: вернуть сумму обратно
+            table = "deposits" if t["category"] == "Депозит" else "goals" if t["category"] == "Копилка" else None
+            if table:
+                col = "amount" if table == "deposits" else "saved"
+                r = self.s.q(f"select id from {table} where user=? and name=? order by id desc limit 1", uid, t["note"])
+                if r:
+                    self.s.x(f"update {table} set {col}=max(0,{col}-?) where id=?", t["amount"], r[0]["id"])
         return [{"text": self.L("Удалил", "Өшірдім") + f": {t['note'] or render.T(t['category'])} {fmt(t['amount'])}."}]
 
     def on_login(self, uid, text, now, u):

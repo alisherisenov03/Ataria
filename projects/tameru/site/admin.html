@@ -11,14 +11,18 @@ button{height:52px;border:0;border-radius:14px;font:700 16px Inter,system-ui,san
 button.alt{background:#1D3060;color:#fff;border:1px solid #3A4C72}
 button:focus-visible,input:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
 #out{background:#15244A;border-radius:14px;padding:14px;white-space:pre-wrap;min-height:24px}
+.pr{background:#15244A;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.pr b{font-size:17px}.pr .row{display:flex;gap:8px}.pr .row button{flex:1;height:44px;font-size:15px}
 .ok{color:#9ADFC6}.err{color:#F7A8A8}small{color:#8E9BB8}
 </style></head><body><main>
 <h1>Qazna — управление</h1>
 <small>Пароль — значение QAZNA_ADMIN_KEY из Railway. Он запоминается только в этом браузере.</small>
 <label>Пароль<input id="key" type="password" autocomplete="current-password"></label>
-<label>Номер клиента или код из комментария к оплате<input id="who" placeholder="87006604213 или 34AC00" autocomplete="off"></label>
+<label>Номер клиента или код из профиля (если ищете вручную)<input id="who" placeholder="87006604213 или 34AC00" autocomplete="off"></label>
 <label>Что оплатил клиент<select id="plan" style="height:50px;border:0;border-radius:14px;padding:0 12px;font:600 16px Inter,system-ui,sans-serif;color:#0F1B33">
 <option value="plus">Plus — 1 999 ₸</option><option value="fam2">Семья до 2 человек — 3 990 ₸</option><option value="fam5">Семья до 5 человек — 5 990 ₸</option></select></label>
+<button class="alt" onclick="pending()">Кто написал «оплатил» — проверить</button>
+<div id="pend"></div>
 <button onclick="run('plus')">Оплата получена — включить на 30 дней</button>
 <button class="alt" onclick="run('end')">Закончить пробный период (для проверки)</button>
 <button class="alt" onclick="run('stats')">Статистика переходов и клиентов</button>
@@ -26,6 +30,25 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2B544;outline-offse
 </main><script>
 const $ = id => document.getElementById(id);
 $('key').value = localStorage.qaznaAdmin || '';
+const PLAN = {plus: 'Plus — 1 999 ₸', fam2: 'Семья до 2 — 3 990 ₸', fam5: 'Семья до 5 — 5 990 ₸'};
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function pending(keep) {
+  const key = $('key').value.trim(), box = $('pend');
+  if (!key) { $('out').className = 'err'; $('out').textContent = 'Введите пароль.'; return; }
+  const r = await fetch('/admin/api', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key, action: 'pending'})});
+  const j = await r.json();
+  if (!r.ok) { $('out').className = 'err'; $('out').textContent = j.text; return; }
+  localStorage.qaznaAdmin = key;
+  box.innerHTML = (j.pending || []).map(p => `<div class="pr"><b>${esc(p.name || 'Без имени')} · ${esc(p.user.startsWith('w') ? 'приложение, код ' + (p.code || '—') : '+' + p.user)}</b>
+<small>${esc(PLAN[p.plan] || p.plan)} · ${esc(p.ts.replace('T', ' ').slice(0, 16))}</small>
+<small>Найдите этот перевод в Kaspi Pay. Пришёл — включите. Нет — уберите заявку.</small>
+<div class="row"><button data-u="${esc(p.user)}" data-p="${esc(p.plan)}" onclick="ok(this)">Оплата пришла — включить</button>
+<button class="alt" data-u="${esc(p.user)}" onclick="no(this)">Не пришла</button></div></div>`).join('') || '';
+  if (keep) return;
+  $('out').className = ''; $('out').textContent = j.text || `Ждут подтверждения: ${j.pending.length}.`;
+}
+function ok(b) { $('who').value = b.dataset.u; $('plan').value = b.dataset.p; run('plus').then(() => pending(true)); }
+function no(b) { $('who').value = b.dataset.u; run('reject').then(() => pending(true)); }
 async function run(action) {
   const key = $('key').value.trim(), who = $('who').value.trim(), out = $('out');
   if (!key) { out.className = 'err'; out.textContent = 'Введите пароль.'; return; }
