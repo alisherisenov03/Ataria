@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 HEAD = """<!doctype html>
-<html lang="ru">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,18 +19,20 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="alternate" hreflang="ru" href="{ru_url}"><link rel="alternate" hreflang="kk" href="{kk_url}">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Qazna — на главную"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
-    <nav class="links" aria-label="Разделы сайта">
-      <a href="/">Главная</a>
-      <a href="/features.html">Возможности</a>
-      <a href="/pricing.html">Тарифы</a>
-      <a href="/safety.html">Безопасность</a>
+    <a class="logo" href="{base}" aria-label="{home_aria}"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
+    <nav class="links" aria-label="{nav_aria}">
+      <a href="{base}">{n_home}</a>
+      <a href="{base}features.html">{n_feat}</a>
+      <a href="{base}pricing.html">{n_price}</a>
+      <a href="{base}safety.html">{n_safe}</a>
     </nav>
-    <a class="btn jade small" href="/app/">Открыть приложение</a>
+    <a class="lang-btn" href="{alt_url}" hreflang="{alt_lang}" lang="{alt_lang}" title="{alt_title}">{alt_label}</a>
+    <a class="btn jade small" href="/app/">{open_app}</a>
   </div>
 </header>
 <main>
@@ -40,12 +42,12 @@ FOOT = """</main>
 <footer>
   <div class="wrap">
     <div>
-      <a class="logo" href="/" style="margin-bottom:14px"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
-      <p style="max-width:320px">Помощник по личным деньгам в WhatsApp и приложении. Понимает русский и казахский.</p>
+      <a class="logo" href="{base}" style="margin-bottom:14px"><img src="/brand/mascot-128.png" alt=""><b>Qazna</b></a>
+      <p style="max-width:320px">{f_about}</p>
     </div>
-    <div><h4>Продукт</h4><a href="/features.html">Возможности</a><a href="/pricing.html">Тарифы</a><a href="/app/">Приложение</a></div>
-    <div><h4>Помощь</h4><a href="/safety.html">Безопасность и вопросы</a><a href="/app/?tab=chat" data-wa>Написать Qaz</a></div>
-    <div class="legal"><span>© 2026 Qazna. [ИП / ТОО, БИН]</span><span>Qazna не даёт инвестиционных советов.</span></div>
+    <div><h4>{f_prod}</h4><a href="{base}features.html">{n_feat}</a><a href="{base}pricing.html">{n_price}</a><a href="/app/">{f_app}</a></div>
+    <div><h4>{f_help}</h4><a href="{base}safety.html">{f_safe}</a><a href="/app/?tab=chat" data-wa>{f_write}</a></div>
+    <div class="legal"><span>© 2026 Qazna. {f_legal}</span><span>{f_noinv}</span></div>
   </div>
 </footer>
 <script src="/assets/site.js"></script>
@@ -284,15 +286,273 @@ SAFETY = """
 </section>
 """
 
-PAGES = {
-    "index.html": ("Qazna — деньги под присмотром", "Qazna — помощник по личным деньгам в WhatsApp и приложении. Пишите или говорите траты по-русски или по-казахски, а гусь Qaz считает бюджет, напоминает о рассрочках и ведёт копилки.", INDEX),
-    "features.html": ("Возможности — Qazna", "Что умеет Qaz: сколько можно тратить сегодня, рассрочки и напоминания, копилки, недельные отчёты, русский и казахский.", FEATURES),
-    "pricing.html": ("Тарифы — Qazna", "Тарифы Qazna: бесплатный Старт и Qazna Plus.", PRICING),
-    "safety.html": ("Безопасность и вопросы — Qazna", "Qaz не подключается к банку и не просит пароли. Ответы на частые вопросы.", SAFETY),
+INDEX_KK = """
+<section class="hero dark">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Ақшаңыз бақылауда. Кестесіз.</h1>
+      <p class="lead">«Азық-түлік 4500» деп жазыңыз немесе айтыңыз. Qaz бүгін қанша жұмсауға болатынын есептейді, бөліп төлеулер туралы еске салады және мақсатқа жинауға көмектеседі.</p>
+      <div class="cta">
+        <a class="btn jade" href="/app/">Қосымшаны ашу</a>
+        <a class="btn line" href="/app/?tab=chat" data-wa>Qaz-ға жазу</a>
+      </div>
+      <div class="trust">
+        <span>{bank}Банкке кіру рұқсатынсыз</span>
+        <span>{lang}Қазақша және орысша</span>
+        <span>{chat}WhatsApp және қосымша</span>
+      </div>
+    </div>
+    <div class="stage" aria-label="Qaz-бен хат алмасу үлгісі">
+      <img class="goose" src="/brand/qaz-praise.png" alt="">
+      <div class="phone">
+        <div class="bar"><img src="/brand/mascot-128.png" alt=""><div><b>Qaz</b><small>желіде</small></div></div>
+        <div class="thread">
+          <div class="msg me">азық-түлік 4500</div>
+          <div class="msg qaz">Жаздым: <b>Азық-түлік −4 500 ₸</b>. Күніне <b>11 990 ₸</b> жұмсауға болады.</div>
+          <div class="msg me">бүгін қанша жұмсауға болады?</div>
+          <div class="msg qaz"><img src="/media/card-today-kk.jpg" alt="Карточка: бүгін қанша жұмсауға болады" width="200" height="200">Жалақыға дейін 20 күн. Жоспардан таймайық!</div>
+          <div class="msg me">телефон төледім</div>
+          <div class="msg qaz">Телефон төлемі белгіленді. Қалған төлем: <b>2 / 12</b>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Үш қадам — бюджет өзі реттеледі</h2>
+      <p>Кесте де, санаттарды қолмен толтыру да керек емес. Qaz-ға досыңызға жазғандай жаза беріңіз.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Ақшаңыз туралы айтыңыз</h3><p>Бір рет қана: жалақы және оның күні, бөліп төлеулер, балабақша, коммуналдық төлемдер. Мысалы, <code>жалақы 350000, 10-ы</code>.</p></div>
+      <div class="step"><h3>Шығындарды жазыңыз немесе айтыңыз</h3><p>Мәтінмен немесе дауыспен: <code>такси 2000</code>. Санатын Qaz өзі қояды.</p></div>
+      <div class="step"><h3>Жауаптарды суретпен алыңыз</h3><p>Бүгін қанша жұмсауға болады, апталық есеп, төлемдер күнтізбесі және жинақтар. Еске салулар алдын ала келеді.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark">
+  <div class="wrap lang">
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>Сіздің тіліңізде сөйлейді</h2>
+        <p>Қазақша немесе орысша, мәтінмен немесе дауыспен жазыңыз. Qaz сол тілде жауап береді, карточкалар да сол тілде болады.</p>
+      </div>
+      <div class="switch" data-lang-switch role="group" aria-label="Мысалдың тілі">
+        <button type="button" data-lang="kk" aria-pressed="true">Қазақша</button>
+        <button type="button" data-lang="ru" aria-pressed="false">Русский</button>
+      </div>
+    </div>
+    <div class="chatbox" aria-live="polite">
+      <div class="msg me swap" data-say="me">азық-түлік 4500</div>
+      <div class="msg qaz swap" data-say="qaz">Жаздым: <b>Азық-түлік −4 500 ₸</b>.<br>Жалақыға дейін 29 күн. Күніне <b>11 486 ₸</b> жұмсауға болады.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Өз кейіпкеріңізді таңдаңыз</h2>
+      <p>Қосымшада Qaz стиліндегі дайын 3D-аватарлар бар. Өзіңіздікін таңдап, фон түсін, тері реңкін және аксессуарларды таңдаңыз.</p>
+    </div>
+    <div class="heroes">
+      <figure><div class="ring" style="background:#19B884"><img src="/brand/avatar-1.png" alt="Аватар: ұзын шашты қыз"></div></figure>
+      <figure><div class="ring" style="background:#0F1B33"><img src="/brand/avatar-2.png" alt="Аватар: жас жігіт"></div></figure>
+      <figure><div class="ring" style="background:#F2B544"><img src="/brand/avatar-3.png" alt="Аватар: орамал таққан әйел"></div></figure>
+      <figure><div class="ring" style="background:#A6E9CF"><img src="/brand/avatar-4.png" alt="Аватар: көзілдірікті сақалды ер адам"></div></figure>
+      <figure><div class="ring" style="background:#1D3060"><img src="/brand/avatar-5.png" alt="Аватар: көзілдірікті студент қыз"></div></figure>
+      <figure><div class="ring" style="background:#19B884"><img src="/brand/avatar-6.png" alt="Аватар: кепка киген жігіт"></div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <div>
+        <h2>Бір шығыннан бастаңыз</h2>
+        <p>Бүгін қанша жұмсағаныңызды Qaz-ға жазыңыз. Қалғанын ол өзі есептейді.</p>
+        <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn jade" href="/app/?tab=chat" data-wa>Qaz-ға жазу</a><a class="btn line" href="/kk/features.html">Qaz не істей алады</a></div>
+      </div>
+      <img src="/brand/qaz-joy.png" alt="">
+    </div>
+  </div>
+</section>
+"""
+
+FEATURES_KK = """
+<section class="page-hero dark">
+  <div class="wrap">
+    <h1>Әдетте кестеде жүргізілетін бәрі</h1>
+    <p>Qaz бюджетті жалақыдан жалақыға дейін есептейді, бөліп төлеулерді қадағалайды, жинақтарды жүргізеді және есептерді сурет түрінде жібереді. Қазақша және орысша.</p>
+  </div>
+</section>
+<section class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div class="feature">
+      <div>
+        <h2>Бүгін қанша жұмсауға болады</h2>
+        <p>Qaz жалақыға дейінгі ақшаны қалған күндерге бөледі, міндетті төлемдерді алдын ала шегереді. Шығын жоспардан жылдам кетсе, қай жерден үнемдеу оңай екенін айтады.</p>
+        <ul><li>Жалақыдан жалақыға дейін есептейді</li><li>Бөліп төлеулерді, балабақша мен коммуналдық төлемдерді ескереді</li><li>Ақша жетпейтін болса, алдын ала ескертеді</li></ul>
+        <span class="say">«бүгін қанша жұмсауға болады»</span>
+      </div>
+      <div class="shot"><img src="/media/card-today-kk.jpg" alt="«Бүгін жұмсауға болады» карточкасы" width="720" height="720" loading="lazy"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <h2>Барлық бөліп төлеулер бір жерде</h2>
+        <p>Осы айда қанша төлеу керек, қанша төлем қалды және қай бөліп төлеу қашан аяқталады. Еске салу 2 күн бұрын және төлем күні келеді.</p>
+        <ul><li>30 күндік төлем күнтізбесі</li><li>«Төледім» деген бір сөзбен белгілеу</li><li>Бөліп төлеу жабылғанда, Qaz босаған ақшаны жинаққа салуды ұсынады</li></ul>
+        <span class="say">«бөліп төлеулерім»</span>
+      </div>
+      <div class="shot"><img src="/media/card-inst-kk.jpg" alt="Бөліп төлеулер карточкасы" width="720" height="720" loading="lazy"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <h2>Мақсатқа арналған жинақтар</h2>
+        <p>iPhone, демалыс, қаржылық қор. Мақсатты, соманы және мерзімді атаңыз — Qaz аптасына қанша салу керектігін айтады.</p>
+        <ul><li>Бірнеше мақсат бір уақытта</li><li>Пайызбен көрсетілген прогресс</li><li>Мақсатқа жеткенде Qaz сізбен бірге қуанады</li></ul>
+        <span class="say">«iPhone-ға жинаймын 500000 1 наурызға дейін»</span>
+      </div>
+      <div class="shot"><img src="/media/card-goals-kk.jpg" alt="Жинақтар карточкасы" width="720" height="720" loading="lazy"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <h2>Апталық есеп</h2>
+        <p>Әр жексенбі сайын: ақша қай санаттарға кеткені және өткен аптамен салыстыру. Сақтауға ыңғайлы сурет түрінде.</p>
+        <ul><li>Санаттар өздігінен қойылады</li><li>Өткен аптамен салыстыру</li><li>Шығынды дауыспен айтуға болады</li></ul>
+        <span class="say">«апталық есеп»</span>
+      </div>
+      <div class="shot"><img src="/media/card-week-kk.jpg" alt="Апталық есеп карточкасы" width="720" height="720" loading="lazy"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <h2>Орысша да — толығымен</h2>
+        <p>Qaz орысша хабарламалар мен дауыстық хабарларды да түсінеді және орысша жауап береді, карточкалары мен еске салулары да орысша болады.</p>
+        <ul><li>Жауап тілі — хабарламаңыздың тілінде</li><li>Тілді кез келген сәтте ауыстыруға болады</li></ul>
+        <span class="say">«сколько можно тратить»</span>
+      </div>
+      <div class="shot"><img src="/media/card-today.jpg" alt="Орыс тіліндегі карточка" width="720" height="720" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+"""
+
+PRICING_KK = """
+<section class="page-hero dark">
+  <div class="wrap">
+    <h1>Қарапайым тарифтер</h1>
+    <p>Тегін бастаңыз. Plus бюджетті тыныш ететін бәрін ашады: жалақыға дейінгі болжам, бөліп төлеулер және еске салулар.</p>
+  </div>
+</section>
+<section class="sec" style="padding-top:64px">
+  <div class="wrap">
+    <div class="plans">
+      <div class="plan">
+        <h2>Бастау</h2>
+        <div class="price">0 ₸</div>
+        <p class="note">Мерзімсіз</p>
+        <ul><li>Шығындарды мәтінмен және дауыспен есепке алу</li><li>Апталық есеп</li><li>Бір жинақ</li><li>Қазақша және орысша</li></ul>
+        <a class="btn navy" href="/app/">Тегін бастау</a>
+      </div>
+      <div class="plan main">
+        <h2>Qazna Plus</h2>
+        <div class="price">[БАҒА] ₸ <small>айына</small></div>
+        <p class="note">Алғашқы ай тегін</p>
+        <ul><li>«Бүгін қанша жұмсауға болады» және жалақыға дейінгі болжам</li><li>Бөліп төлеулер және төлем туралы еске салулар</li><li>Шексіз жинақтар және отбасылық бюджет</li><li>Айлық сторис, аватар және марапаттар</li></ul>
+        <a class="btn jade" href="/app/">Plus-ты байқап көру</a>
+      </div>
+    </div>
+    <table class="cmp">
+      <caption class="sr">Тарифтерді салыстыру</caption>
+      <thead><tr><th scope="col">Мүмкіндік</th><th scope="col">Бастау</th><th scope="col">Plus</th></tr></thead>
+      <tbody>
+        <tr><td>Шығындарды мәтінмен және дауыспен есепке алу</td><td class="yes">Иә</td><td class="yes">Иә</td></tr>
+        <tr><td>Қазақша және орысша</td><td class="yes">Иә</td><td class="yes">Иә</td></tr>
+        <tr><td>Апталық есеп</td><td class="yes">Иә</td><td class="yes">Иә</td></tr>
+        <tr><td>Жинақтар</td><td>1</td><td>Шексіз</td></tr>
+        <tr><td>Бүгін қанша жұмсауға болады</td><td class="no">Жоқ</td><td class="yes">Иә</td></tr>
+        <tr><td>Бөліп төлеулер және еске салулар</td><td class="no">Жоқ</td><td class="yes">Иә</td></tr>
+        <tr><td>Отбасылық бюджет</td><td class="no">Жоқ</td><td class="yes">Иә</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+"""
+
+SAFETY_KK = """
+<section class="page-hero dark">
+  <div class="wrap">
+    <h1>Ақшаңыз — өз қолыңызда</h1>
+    <p>Qaz банкке қосылмайды және ештеңе есептен шығармайды. Ол тек сіз жазғанды есептейді.</p>
+  </div>
+</section>
+<section class="sec dark" style="padding-top:0">
+  <div class="wrap rules">
+    <div class="rule">{bank}<h3>Банкке кіру рұқсатынсыз</h3><p>Qaz ешқашан құпиясөзді, SMS кодтарын немесе карта деректерін сұрамайды. Шығындарды өзіңіз жазасыз немесе чекті жібересіз.</p></div>
+    <div class="rule">{chat}<h3>Деректеріңізді тек сіз көресіз</h3><p>Шығындарыңызды тек сіз көресіз. Біз оларды сатпаймыз және үшінші тұлғаларға бермейміз.</p></div>
+    <div class="rule">{lang}<h3>Инвестициялық кеңессіз</h3><p>Qazna бюджет, төлемдер және жинақ бойынша көмектеседі. Акция немесе басқа активтер сатып алуға кеңес бермейміз.</p></div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>Жиі қойылатын сұрақтар</h2></div>
+    <div class="faq">
+      <details><summary>Банкке кіру рұқсатын беру керек пе?</summary><p>Жоқ. Qaz банкке қосылмайды және құпиясөзді, SMS кодтарын немесе карта деректерін сұрамайды. Шығындарды өзіңіз жазасыз, чектің фотосын немесе үзінді көшірмені жібересіз.</p></details>
+      <details><summary>Менің деректерімді кім көреді?</summary><p>Тек сіз. Деректерді сұраныс бойынша жоюға болады. [Құпиялылық саясаты — сілтеме]</p></details>
+      <details><summary>Qaz орысша түсіне ме?</summary><p>Иә. Орысша жазсаңыз немесе айтсаңыз, Qaz орысша жауап береді. Кез келген уақытта қазақшаға ауысуға болады.</p></details>
+      <details><summary>Қосымшаны жүктеу керек пе?</summary><p>Міндетті емес. WhatsApp арқылы сөйлесуге болады, ал қосымша сайттан телефонға бір батырмамен орнатылады.</p></details>
+      <details><summary>Бұл инвестициялық кеңес пе?</summary><p>Жоқ. Qazna бюджет, төлемдер және жинақ бойынша көмектеседі. Акциялар мен басқа активтерді сатып алу бойынша кеңес бермейміз.</p></details>
+    </div>
+  </div>
+</section>
+"""
+
+UI = {
+    "ru": dict(base="/", home_aria="Qazna — на главную", nav_aria="Разделы сайта", n_home="Главная", n_feat="Возможности", n_price="Тарифы", n_safe="Безопасность",
+               open_app="Открыть приложение", alt_lang="kk", alt_label="Қаз", alt_title="Қазақша нұсқа",
+               f_about="Помощник по личным деньгам в WhatsApp и приложении. Понимает русский и казахский.", f_prod="Продукт", f_app="Приложение", f_help="Помощь",
+               f_safe="Безопасность и вопросы", f_write="Написать Qaz", f_legal="[ИП / ТОО, БИН]", f_noinv="Qazna не даёт инвестиционных советов."),
+    "kk": dict(base="/kk/", home_aria="Qazna — басты бетке", nav_aria="Сайт бөлімдері", n_home="Басты бет", n_feat="Мүмкіндіктер", n_price="Тарифтер", n_safe="Қауіпсіздік",
+               open_app="Қосымшаны ашу", alt_lang="ru", alt_label="Рус", alt_title="Русская версия",
+               f_about="WhatsApp пен қосымшадағы жеке қаржы көмекшісі. Қазақ және орыс тілдерін түсінеді.", f_prod="Өнім", f_app="Қосымша", f_help="Көмек",
+               f_safe="Қауіпсіздік және сұрақтар", f_write="Qaz-ға жазу", f_legal="[ЖК / ЖШС, БСН]", f_noinv="Qazna инвестициялық кеңес бермейді."),
 }
 
-for name, (title, desc, body) in PAGES.items():
-    html = HEAD.format(title=title, desc=desc) + body.replace("{bank}", ICON["bank"]).replace("{lang}", ICON["lang"]).replace("{chat}", ICON["chat"]) + FOOT
-    with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
-        f.write(html)
-    print("ok", name)
+PAGES = {
+    "index.html": {
+        "ru": ("Qazna — деньги под присмотром", "Qazna — помощник по личным деньгам в WhatsApp и приложении. Пишите или говорите траты по-русски или по-казахски, а гусь Qaz считает бюджет, напоминает о рассрочках и ведёт копилки.", INDEX),
+        "kk": ("Qazna — ақшаңыз бақылауда", "Qazna — WhatsApp пен қосымшадағы жеке қаржы көмекшісі. Шығындарды қазақша немесе орысша жазыңыз не айтыңыз — Qaz бюджетті есептейді, бөліп төлеулер туралы еске салады және жинақтарды жүргізеді.", INDEX_KK)},
+    "features.html": {
+        "ru": ("Возможности — Qazna", "Что умеет Qaz: сколько можно тратить сегодня, рассрочки и напоминания, копилки, недельные отчёты, русский и казахский.", FEATURES),
+        "kk": ("Мүмкіндіктер — Qazna", "Qaz не істей алады: бүгін қанша жұмсауға болады, бөліп төлеулер мен еске салулар, жинақтар, апталық есептер, қазақ және орыс тілдері.", FEATURES_KK)},
+    "pricing.html": {
+        "ru": ("Тарифы — Qazna", "Тарифы Qazna: бесплатный Старт и Qazna Plus.", PRICING),
+        "kk": ("Тарифтер — Qazna", "Qazna тарифтері: тегін Бастау және Qazna Plus.", PRICING_KK)},
+    "safety.html": {
+        "ru": ("Безопасность и вопросы — Qazna", "Qaz не подключается к банку и не просит пароли. Ответы на частые вопросы.", SAFETY),
+        "kk": ("Қауіпсіздік және сұрақтар — Qazna", "Qaz банкке қосылмайды және құпиясөз сұрамайды. Жиі қойылатын сұрақтарға жауаптар.", SAFETY_KK)},
+}
+
+
+def url(lang, name):
+    base = UI[lang]["base"]
+    return base if name == "index.html" else base + name
+
+
+os.makedirs(os.path.join(HERE, "kk"), exist_ok=True)
+for name, langs in PAGES.items():
+    for lang, (title, desc, body) in langs.items():
+        alt = "kk" if lang == "ru" else "ru"
+        vals = dict(UI[lang], html_lang=lang, title=title, desc=desc, ru_url=url("ru", name), kk_url=url("kk", name), alt_url=url(alt, name))
+        html = HEAD + body + FOOT
+        for k, v in vals.items():
+            html = html.replace("{" + k + "}", v)
+        html = html.replace("{bank}", ICON["bank"]).replace("{lang}", ICON["lang"]).replace("{chat}", ICON["chat"])
+        out = os.path.join(HERE, name) if lang == "ru" else os.path.join(HERE, "kk", name)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
+        print("ok", lang, name)

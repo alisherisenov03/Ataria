@@ -2,11 +2,16 @@
 [{"text": ...} | {"image": путь, "caption": ...}]. Используется WhatsApp-вебхуком, Telegram, симулятором и приложением.
 """
 import calendar
+import json
+import os
 from datetime import date, datetime, timedelta
 
 import nlu
 import render
 from store import Store
+
+# Адрес, по которому клиент открывает приложение (в проде — домен; локально — dev-сервер).
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://127.0.0.1:8090").rstrip("/")
 
 
 def fmt(n):
@@ -129,6 +134,9 @@ class Assistant:
     def handle(self, uid, text, now=None, name=None):
         now = now or datetime.now()
         u = self.s.user(uid, name)
+        if name and not u.get("name"):  # имя из профиля WhatsApp, если клиент ещё не задал своё
+            self.s.set_user(uid, name=name[:40])
+            u["name"] = name[:40]
         self.s.log(uid, "in", text)
         lang = nlu.lang(text)
         if lang and lang != u.get("lang"):
@@ -161,12 +169,35 @@ class Assistant:
         self.s.del_tx(t["id"])
         return [{"text": self.L("Удалил", "Өшірдім") + f": {t['note'] or render.T(t['category'])} {fmt(t['amount'])}."}]
 
+    def on_login(self, uid, text, now, u):
+        if not uid.isdigit():
+            return [{"text": self.L("Вы уже в приложении.", "Сіз қосымшадасыз.")}]
+        link = f"{PUBLIC_URL}/app/?t={self.s.new_token(uid, 'app')}"
+        return [{"text": self.L(f"Ваша личная ссылка на приложение:\n{link}\n\nТраты из WhatsApp и из приложения — в одном месте. Не пересылайте ссылку: по ней видны ваши траты.",
+                                f"Қосымшаға жеке сілтемеңіз:\n{link}\n\nWhatsApp пен қосымшадағы шығындар бір жерде. Сілтемені ешкімге жібермеңіз: ол арқылы шығындарыңыз көрінеді.")}]
+
+    def add_payment(self, uid, amount, merchant, now=None, source="Apple Pay"):
+        """Оплата, пришедшая автоматически (команда «Транзакция» на iPhone)."""
+        now = now or datetime.now()
+        u = self.s.user(uid)
+        self.set_lang(u.get("lang"))
+        merchant = (merchant or "").strip()[:80]
+        cat = nlu.category(merchant) if merchant else "Другое"
+        self.s.add_tx(uid, now, amount, "exp", cat, f"{merchant} ({source})" if merchant else source)
+        msg = self._spent(uid, now, cat, amount, merchant)
+        self.s.log(uid, "out", msg)
+        return [{"text": msg}]
+
     def on_expense(self, uid, text, now, u):
         amount = nlu.money(text)
         cat = nlu.category(text)
         self.s.add_tx(uid, now, amount, "exp", cat, text.strip()[:120])
+        return [{"text": self._spent(uid, now, cat, amount)}]
+
+    def _spent(self, uid, now, cat, amount, merchant=""):
         b = self.budget(uid, now)
-        msg = self.L("Записал", "Жаздым") + f": *{render.T(cat)} −{fmt(amount)}*."
+        where = f" · {merchant}" if merchant else ""
+        msg = self.L("Записал", "Жаздым") + f": *{render.T(cat)} −{fmt(amount)}*{where}."
         if b["has_income"]:
             if b["available"] >= 0:
                 msg += self.L(f"\nДо зарплаты {b['days_left']} дн. Можно тратить *{fmt(b['per_day'])} в день*.",
@@ -179,7 +210,7 @@ class Assistant:
                           "\nКүніне қанша жұмсауға болатынын есептеуім үшін жалақыңызды және оның күнін жазыңыз: «жалақы 350000, 10-ы».")
         if cat == "Другое":
             msg += self.L("\n(Категорию не узнал — записал в «Другое».)", "\n(Санатын анықтай алмадым — «Басқа» санатына жаздым.)")
-        return [{"text": msg}]
+        return msg
 
     def on_income(self, uid, text, now, u):
         amount = nlu.money(text)
@@ -405,6 +436,8 @@ class Assistant:
         w = self.week(uid, now)
         return {
             "name": u.get("name") or "",
+            "profile": json.loads(u.get("profile") or "{}"),
+            "whatsapp": uid.isdigit(),  # номер не отдаём — только признак, что аккаунт из WhatsApp
             "budget": {k: (v.isoformat() if isinstance(v, date) else v) for k, v in b.items() if k != "obligations"},
             "upcoming": [{**o, "date": o["date"].isoformat()} for o in b["obligations"]],
             "week": w,

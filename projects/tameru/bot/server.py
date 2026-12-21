@@ -7,14 +7,21 @@
   /api/voice   — POST аудио (?user=) → распознанный текст + ответы
   /api/state   — GET ?user= → данные для приложения
   /api/poll    — GET ?user= → напоминания, накопившиеся для симулятора
+  /api/profile — POST {name, avatar} → имя и аватар клиента
+  /api/paykey  — POST → личный адрес для команды «Транзакция» (Apple Pay)
+  /api/pay     — POST ?key= {amount, merchant} → записать оплату (присылает iPhone)
   /wa          — вебхук WhatsApp Cloud API (GET проверка, POST сообщения)
 
-ПРОТОТИП: у /api нет авторизации. Перед запуском для людей — вход по коду из WhatsApp и HTTPS.
+Вход: клиент пишет Qaz в WhatsApp «вход» и получает личную ссылку /app/?t=…; приложение
+дальше шлёт этот токен в заголовке Authorization. Номер телефона в браузер не попадает.
+Аккаунты-номера (из WhatsApp) без токена не открываются; демо/симулятор (demo, app-…, sim-…) — открыты.
+В проде — только HTTPS.
 Запуск: python3 server.py  (порт 8090, слушает 127.0.0.1; HOST=0.0.0.0 — для сети)
 """
 import json
 import mimetypes
 import os
+import re
 import tempfile
 import threading
 import time
@@ -41,6 +48,44 @@ def public(replies):
             out.append({"image": "/img/" + os.path.basename(r["image"]), "caption": r.get("caption", "")})
         else:
             out.append(r)
+    return out
+
+
+def parse_amount(v):
+    """Сумма из «Команд» iPhone: 4500 | "4 500,00 ₸" | "₸4,500.00" | "1.234,5" → float."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = re.sub(r"[^\d,.]", "", str(v or ""))
+    if not t:
+        return 0.0
+    if "," in t and "." in t:  # разделитель дробной части — тот, что правее
+        dec = "," if t.rfind(",") > t.rfind(".") else "."
+        t = t.replace("." if dec == "," else ",", "").replace(dec, ".")
+    elif "," in t or "." in t:
+        sep = "," if "," in t else "."
+        head, _, tail = t.rpartition(sep)
+        t = (head.replace(sep, "") + "." + tail) if len(tail) in (1, 2) and t.count(sep) == 1 else t.replace(sep, "")
+    try:
+        return float(t)
+    except ValueError:
+        return 0.0
+
+
+AV_KEYS = {"id": 6, "bg": 9, "skin": 9, "glasses": 9, "acc": 9}  # поле аватара → наибольшее значение
+
+
+def clean_profile(av):
+    out = {}
+    av = av if isinstance(av, dict) else {}
+    for k, top in AV_KEYS.items():
+        if k not in av:
+            continue
+        try:
+            n = int(av[k])
+        except (TypeError, ValueError):
+            continue
+        if 0 <= n <= top:
+            out[k] = n
     return out
 
 
@@ -86,6 +131,22 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def who(self, qs, data=None):
+        """Чей это запрос. Токен из ссылки «вход» → номер клиента (номер наружу не отдаём).
+        Без токена — только демо-аккаунты; аккаунт-номер без токена закрыт."""
+        h = self.headers.get("Authorization", "")
+        tok = h[7:].strip() if h.startswith("Bearer ") else qs.get("t")
+        if tok:
+            uid = A.s.token_user(tok, "app")
+            return uid  # None → неверная или старая ссылка
+        uid = str((data or {}).get("user") or qs.get("user") or "demo")[:64]
+        if uid.isdigit() or not re.fullmatch(r"[\w-]+", uid):
+            return None
+        return uid
+
+    def denied(self):
+        return self._send(401, {"error": "login", "text": "Ссылка устарела. Напишите Qaz в WhatsApp «вход» — пришлю новую."})
+
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         qs = dict(urllib.parse.parse_qsl(u.query))
@@ -94,14 +155,22 @@ class H(BaseHTTPRequestHandler):
             ok, body = whatsapp.verify(qs)
             return self._send(200 if ok else 403, body, "text/plain")
         if p == "/api/state":
+            uid = self.who(qs)
+            if not uid:
+                return self.denied()
             with LOCK:
-                return self._send(200, A.state(qs.get("user", "demo")))
+                return self._send(200, A.state(uid))
         if p == "/api/poll":
-            return self._send(200, INBOX.pop(qs.get("user", "demo"), []))
+            uid = self.who(qs)
+            if not uid:
+                return self.denied()
+            return self._send(200, INBOX.pop(uid, []))
         if p == "/chat":
             return self._file(os.path.join(HERE, "sim.html"))
         if p.startswith("/img/"):
             return self._file(os.path.join(render.OUT, os.path.basename(p)))
+        if p.startswith("/brand/avatars/"):
+            return self._file(os.path.join(BRAND, "avatars", os.path.basename(p)))
         if p.startswith("/brand/"):
             return self._file(os.path.join(BRAND, os.path.basename(p)))
         if p == "/" or p == "":
@@ -123,13 +192,50 @@ class H(BaseHTTPRequestHandler):
             self._send(200, {"ok": True})  # Meta ждёт быстрый ответ
             threading.Thread(target=whatsapp.process, args=(json.loads(raw or b"{}"), A, LOCK), daemon=True).start()
             return
+        if u.path == "/api/pay":
+            # Присылает команда «Транзакция» на iPhone после оплаты Apple Pay. Ключ — в адресе.
+            uid = A.s.token_user(qs.get("key"), "pay")
+            if not uid:
+                return self._send(403, {"error": "bad key"})
+            try:
+                data = json.loads(raw or b"{}")
+            except ValueError:
+                data = dict(urllib.parse.parse_qsl(raw.decode("utf-8", "replace")))
+            amount = parse_amount(data.get("amount"))
+            if not 0 < amount < 100_000_000:
+                return self._send(400, {"error": "amount"})
+            with LOCK:
+                rs = A.add_payment(uid, amount, str(data.get("merchant") or ""))
+            if uid.isdigit() and whatsapp.enabled() and os.environ.get("PAY_NOTIFY") == "1":
+                threading.Thread(target=whatsapp.deliver, args=(uid, rs), daemon=True).start()
+            return self._send(200, {"ok": True, "text": rs[0]["text"].replace("*", "")})
+        try:
+            data = json.loads(raw or b"{}") if u.path != "/api/voice" else {}
+        except ValueError:
+            return self._send(400, {"error": "json"})
+        if u.path in ("/api/msg", "/api/voice", "/api/profile", "/api/paykey"):
+            uid = self.who(qs, data)
+            if not uid:
+                return self.denied()
+        if u.path == "/api/profile":
+            with LOCK:
+                A.s.user(uid)
+                if "name" in data:
+                    A.s.set_user(uid, name=re.sub(r"\s+", " ", str(data["name"])).strip()[:40] or None)
+                if "avatar" in data:
+                    A.s.set_user(uid, profile=json.dumps(clean_profile(data["avatar"])))
+                return self._send(200, A.state(uid))
+        if u.path == "/api/paykey":
+            with LOCK:
+                key = A.s.new_token(uid, "pay")
+            from assistant import PUBLIC_URL
+            return self._send(200, {"url": f"{PUBLIC_URL}/api/pay?key={key}"})
         if u.path == "/api/msg":
-            data = json.loads(raw or b"{}")
             text = (data.get("text") or "").strip()[:500]
             if not text:
                 return self._send(400, {"error": "empty"})
             with LOCK:
-                rs = A.handle(data.get("user") or "demo", text, name=data.get("name"))
+                rs = A.handle(uid, text)
             return self._send(200, {"replies": public(rs)})
         if u.path == "/api/voice":
             import voice
@@ -142,7 +248,7 @@ class H(BaseHTTPRequestHandler):
             if not heard:
                 return self._send(200, {"heard": "", "replies": [{"text": "Не расслышал. Попробуйте ещё раз или напишите текстом."}]})
             with LOCK:
-                rs = A.handle(qs.get("user") or "demo", heard)
+                rs = A.handle(uid, heard)
             return self._send(200, {"heard": heard, "replies": public(rs)})
         return self._send(404, {"error": "not found"})
 

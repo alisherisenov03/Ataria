@@ -1,5 +1,6 @@
 """Хранилище SQLite. Один файл БД; в проде — шифрованный диск/сервер в РК (проверить требования закона о ПДн)."""
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 
@@ -13,6 +14,7 @@ create table if not exists bills(id integer primary key, user text, name text, a
 create table if not exists goals(id integer primary key, user text, name text, target integer, saved integer default 0, deadline text);
 create table if not exists sent(user text, key text, primary key(user, key));
 create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
+create table if not exists tokens(token text primary key, user text, kind text, created text);
 """
 
 
@@ -21,10 +23,11 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
-        try:  # миграция: язык ответов пользователя (ru/kk)
-            self.db.execute("alter table users add column lang text")
-        except sqlite3.OperationalError:
-            pass
+        for col in ("lang text", "profile text"):  # миграции: язык ответов (ru/kk), настройки аватара (JSON)
+            try:
+                self.db.execute("alter table users add column " + col)
+            except sqlite3.OperationalError:
+                pass
 
     def q(self, sql, *args):
         return [dict(r) for r in self.db.execute(sql, args).fetchall()]
@@ -73,3 +76,17 @@ class Store:
 
     def log(self, uid, direction, text):
         self.x("insert into log(user,ts,dir,text) values(?,?,?,?)", uid, datetime.now().isoformat(), direction, text)
+
+    # ---------- личные ключи: вход в приложение по ссылке из WhatsApp ("app") и запись оплат Apple Pay ("pay")
+    def new_token(self, uid, kind):
+        if kind == "pay":  # ключ Apple Pay у пользователя один: новый заменяет старый
+            self.x("delete from tokens where user=? and kind='pay'", uid)
+        token = secrets.token_urlsafe(24)
+        self.x("insert into tokens(token,user,kind,created) values(?,?,?,?)", token, uid, kind, datetime.now().isoformat())
+        return token
+
+    def token_user(self, token, kind):
+        if not token:
+            return None
+        r = self.q("select user from tokens where token=? and kind=?", token, kind)
+        return r[0]["user"] if r else None

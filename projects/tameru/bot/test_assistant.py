@@ -100,8 +100,68 @@ def test_kazakh():
         check(r and ("image" in r[0] or "text" in r[0]), f"ответ на «{q}»")
 
 
+def test_login_and_pay():
+    """WhatsApp ↔ приложение: вход по личной ссылке, номер не виден, оплаты Apple Pay, закрытый API."""
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    tmp = tempfile.mkdtemp()
+    import server
+    server.A = Assistant(Store(os.path.join(tmp, "s.sqlite3")), out_dir=os.path.join(tmp, "img"))
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+
+    def call(path, body=None, token=None):
+        req = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(),
+                                     headers={"Authorization": f"Bearer {token}"} if token else {})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    a, u = server.A, "77011234567"
+    a.handle(u, "привет", datetime(2026, 12, 10, 9), name="Айгерим")
+    check(a.s.user(u)["name"] == "Айгерим", "имя взято из профиля WhatsApp")
+    r = a.handle(u, "вход", datetime(2026, 12, 10, 9, 5))
+    link = r[0]["text"].split("\n")[1]
+    check("/app/?t=" in link and u not in link, "личная ссылка без номера")
+    tok = link.split("t=")[1]
+    check(a.handle(u, "кіру", datetime(2026, 12, 10, 9, 6))[0]["text"].startswith("Қосымшаға"), "ссылка по-казахски")
+
+    check(call(f"/api/state?user={u}")[0] == 401, "по номеру без входа данные не открываются")
+    check(call("/api/msg", {"user": u, "text": "кофе 900"})[0] == 401, "от чужого имени не записать")
+    code, st = call("/api/state", token=tok)
+    check(code == 200 and st["name"] == "Айгерим" and st["whatsapp"] and u not in json.dumps(st, ensure_ascii=False),
+          "приложение по ссылке: имя есть, номера нет")
+    code, st = call("/api/profile", {"name": "  Айгерим  С. ", "avatar": {"id": 3, "skin": 2, "glasses": 1, "acc": 99}}, tok)
+    check(st["name"] == "Айгерим С." and st["profile"] == {"id": 3, "skin": 2, "glasses": 1}, "имя и аватар сохранены, мусор отброшен")
+    check(call("/api/msg", {"text": "продукты 4500"}, tok)[1]["replies"][0]["text"].startswith("Записал"), "трата из приложения")
+
+    code, k = call("/api/paykey", {}, tok)
+    key_url = k["url"]
+    check(code == 200 and "/api/pay?key=" in key_url and u not in key_url, "ключ Apple Pay выдан")
+    pay = key_url.split(base)[-1] if key_url.startswith(base) else "/api/pay?key=" + key_url.split("key=")[1]
+    code, r = call(pay, {"amount": "4 590,00 ₸", "merchant": "MAGNUM CASH&CARRY"})
+    check(code == 200 and "Продукты" in r["text"] and "MAGNUM" in r["text"], "оплата Apple Pay записана с категорией")
+    last = a.s.last_tx(u)
+    check(last["amount"] == 4590 and last["category"] == "Продукты" and "Apple Pay" in last["note"], "оплата в базе")
+    check(call(pay, {"amount": "₸1,250.50", "merchant": "Starbucks"})[0] == 200 and a.s.last_tx(u)["amount"] == 1250.5, "сумма в формате 1,250.50")
+    check(call("/api/pay?key=wrong", {"amount": 100})[0] == 403, "чужой ключ отклонён")
+    check(call(pay, {"amount": "abc"})[0] == 400, "пустая сумма отклонена")
+    call("/api/paykey", {}, tok)
+    check(call(pay, {"amount": 100})[0] == 403, "старый ключ перестаёт работать после замены")
+    check(server.parse_amount("12 400") == 12400 and server.parse_amount("1.234,5") == 1234.5, "разбор сумм")
+    code, st = call("/api/state?user=demo")
+    check(code == 200, "демо открыто без входа")
+    srv.shutdown()
+
+
 if __name__ == "__main__":
     test_nlu()
     test_month()
     test_kazakh()
+    test_login_and_pay()
     print("\nВсе проверки пройдены.")
