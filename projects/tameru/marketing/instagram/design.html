@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Qazna Instagram</title>
+<style>
+@font-face{font-family:Unb;font-weight:800;src:url(../reels/fonts/unbounded-cyrillic-800-normal.woff2)format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116,U+04D8-04D9,U+0492-0493,U+049A-049B,U+04A2-04A3,U+04AE-04AF,U+04BA-04BB,U+0456}
+@font-face{font-family:Unb;font-weight:800;src:url(../reels/fonts/unbounded-latin-800-normal.woff2)format('woff2');unicode-range:U+0000-00FF,U+20B8,U+2013-2014}
+:root{--ink:#0F1B33;--navy2:#1D3060;--jade:#19B884;--jade50:#E3F7EF;--mist:#EEF2F8;--muted:#5A6478}
+*{margin:0;padding:0;box-sizing:border-box}body{background:#888;font-family:Inter,sans-serif}
+.fr{position:relative;overflow:hidden;margin:20px}
+.h{font-family:Unb,Inter;font-weight:800;line-height:1.08;letter-spacing:-.01em}
+.abs{position:absolute}.c{left:0;right:0;text-align:center}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qaz{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.3))}
+.tag{display:inline-block;padding:12px 28px;border-radius:40px;font:700 34px Inter}
+.glass{background:rgba(15,27,51,.6);border:2px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);border-radius:40px;color:#fff}
+.step{display:flex;align-items:center;gap:30px;padding:34px 40px;margin-bottom:26px;background:#fff;border-radius:36px;box-shadow:0 12px 40px rgba(15,27,51,.10);font:600 38px/1.3 Inter;color:var(--ink)}
+.step .n{flex:none;width:96px;height:96px;border-radius:50%;background:var(--jade);color:#fff;font:800 48px Unb,Inter;display:flex;align-items:center;justify-content:center}
+.arrow{font:800 38px Inter;color:#fff}
+</style></head><body>
+
+<!-- AVATAR 1080x1080: Instagram crops to a circle -->
+<div class="fr" id="avatar" style="width:1080px;height:1080px;background:radial-gradient(circle at 50% 38%,#2BD39A 0%,#19B884 45%,#0E8A62 100%)">
+  <svg class="abs" style="left:0;top:0" width="1080" height="1080" viewBox="0 0 1080 1080"><circle cx="540" cy="540" r="500" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6" stroke-dasharray="2 22" stroke-linecap="round"/></svg>
+  <div class="abs" style="left:240px;top:120px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 65%)"></div>
+  <img class="qaz" src="../../brand/qaz.png" style="width:900px;left:110px;top:110px;filter:drop-shadow(0 30px 40px rgba(6,60,42,.45))">
+</div>
+
+<!-- STORY 1: hello -->
+<div class="fr" id="st1" style="width:1080px;height:1920px;background:#0F1B33">
+  <img class="bg" src="../reels/A3/ill/1_dream.jpg">
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,27,51,.2) 0%,rgba(15,27,51,.0) 30%,rgba(15,27,51,.75) 62%,rgba(15,27,51,.95) 100%)"></div>
+  <img class="qaz" src="../../brand/qaz-joy.png" style="width:600px;left:240px;top:430px">
+  <div class="abs c h" style="top:1190px;font-size:96px;color:#fff">Сәлем! Я <span style="color:var(--jade)">Qaz</span></div>
+  <div class="abs c" style="top:1340px;padding:0 90px;font:600 44px/1.4 Inter;color:#D6DFEE">Ваш помощник по деньгам.<br>Записываю траты, считаю бюджет<br>и помогаю копить на мечту</div>
+  <div class="abs c" style="top:1650px"><span class="tag" style="background:var(--jade);color:#fff">Русский и қазақша</span></div>
+</div>
+
+<!-- STORY 2: poll -->
+<div class="fr" id="st2" style="width:1080px;height:1920px;background:#0F1B33">
+  <img class="bg" src="../reels/B/ill/2_chaos.jpg">
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,27,51,.9) 0%,rgba(15,27,51,.55) 35%,rgba(15,27,51,.55) 70%,rgba(15,27,51,.9) 100%)"></div>
+  <div class="abs c" style="top:230px"><span class="tag" style="background:rgba(25,184,132,.2);color:#7FE3BE">Вопрос от Qaz</span></div>
+  <div class="abs c h" style="top:360px;font-size:92px;color:#fff;padding:0 60px">Сколько у вас<br>сейчас <span style="color:var(--jade)">рассрочек?</span></div>
+  <img class="qaz" src="../../brand/qaz-concern.png" style="width:400px;left:620px;top:1420px">
+</div>
+
+<!-- STORY 3: how it works -->
+<div class="fr" id="st3" style="width:1080px;height:1920px;background:var(--mist)">
+  <img class="bg" src="../reels/A3/ill/8_waves.jpg">
+  <div class="abs c h" style="top:170px;font-size:84px;color:var(--ink)">Как начать<br><span style="color:var(--jade)">за 1 минуту</span></div>
+  <div class="abs" style="left:70px;right:70px;top:520px">
+    <div class="step"><div class="n">1</div><div>Откройте Qazna<br><span style="color:var(--muted);font-weight:500">ссылка в профиле</span></div></div>
+    <div class="step"><div class="n">2</div><div>Скажите трату голосом,<br>текстом или пришлите чек</div></div>
+    <div class="step"><div class="n">3</div><div>Qaz сам разложит<br>по категориям и посчитает</div></div>
+  </div>
+  <img class="qaz" src="../../brand/qaz-praise.png" style="width:380px;left:640px;top:1420px">
+  <div class="abs" style="left:80px;top:1560px;font:800 40px Unb,Inter;color:var(--ink)">Начните<br>бесплатно</div>
+</div>
+
+<!-- STORY 4: New Year budget + link -->
+<div class="fr" id="st4" style="width:1080px;height:1920px;background:#0F1B33">
+  <img class="bg" src="../reels/A3/ill/6_islands.jpg">
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,27,51,.9) 0%,rgba(15,27,51,.3) 32%,rgba(15,27,51,.2) 55%,rgba(15,27,51,.92) 82%)"></div>
+  <div class="abs c" style="top:200px"><span class="tag" style="background:rgba(25,184,132,.2);color:#7FE3BE">До 31 декабря — 10 дней</span></div>
+  <div class="abs c h" style="top:330px;font-size:88px;color:#fff;padding:0 50px">Подарки уже<br>в <span style="color:var(--jade)">бюджете?</span></div>
+  <div class="abs c" style="top:1360px;padding:0 90px;font:600 42px/1.4 Inter;color:#E3EAF5">Qaz поможет разложить: сколько на подарки, сколько на стол и сколько оставить в копилке</div>
+  <div class="abs c arrow" style="top:1700px">Попробуйте бесплатно ↓</div>
+</div>
+
+</body></html>
