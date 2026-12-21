@@ -25,6 +25,8 @@ h1{font-size:22px}h2{font-size:16px}
 .card{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
 .hero{background:var(--ink);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(15,27,51,.25)}
 .hero .lbl{font-size:13px;color:#9FE3C9}
+.hh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.hh img{height:104px;margin:-14px -6px -8px 0}
+.pose-card{display:flex;align-items:center;gap:12px}.pose-card img{height:96px;flex:none}
 .hero .big{font-family:Unbounded,sans-serif;font-size:38px;line-height:1.1}
 .bar{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
 .hero .bar{background:var(--ink2)}
@@ -119,7 +121,8 @@ function home() {
   const tip = run == null ? 'Записывайте траты — посчитаю, на сколько дней хватит денег.'
     : run >= days ? 'Если тратить как сейчас, денег хватит до зарплаты. Отлично!'
     : `При текущих тратах денег хватит на ${run} дн. из ${days}. Загляните в категории ниже — где можно сократить.`;
-  h += `<div class="hero"><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div>
+  const emo = run == null ? 'qaz' : run >= days ? 'qaz-praise' : 'qaz-concern';
+  h += `<div class="hero"><div class="hh"><div><div class="lbl">Можно тратить сегодня</div><div class="big">${fmt(b.per_day)}</div></div><img src="/brand/${emo}.png" alt=""></div>
     <div class="bar"><i class="${frac < 1 ? 'warn' : ''}" style="width:${Math.max(4, frac * 100)}%"></i></div>
     <div class="row"><span>${run == null ? '—' : 'Хватит на ' + Math.min(run, 99) + ' дн.'}</span><span>До зарплаты ${days} дн.</span></div>
     <div class="tip">${tip}</div></div>`;
@@ -138,6 +141,7 @@ function inst() {
   if (!S) return '';
   const items = S.installments, total = items.reduce((a, i) => a + i.monthly, 0);
   let h = `<h1>Рассрочки и платежи</h1><div class="gold"><div style="font-size:13px">Рассрочки в месяц</div><div class="big">${fmt(total)}</div><div style="font-size:13px">${items.length} шт.${S.budget.income ? ' · ' + Math.round(total * 100 / S.budget.income) + '% от дохода' : ''}</div></div>`;
+  if (S.upcoming.length) { const o = S.upcoming[0], d = new Date(o.date); h += `<div class="card pose-card"><img src="/brand/qaz-remind.png" alt=""><div>Не забудьте: <b>${esc(o.name)}</b> — ${fmt(o.sum)}, ${d.getDate()} ${MON[d.getMonth()]}. Qaz напомнит за 2 дня и в сам день.</div></div>`; }
   if (!items.length) h += '<div class="card empty">Рассрочек нет. Добавьте в чате: «рассрочка телефон 12400 из 12 осталось 3, 21 числа».</div>';
   items.forEach(i => { h += `<div class="card"><div class="row" style="font-size:15px"><b>${esc(i.name)}</b><b>${fmt(i.monthly)}</b></div><div class="bar"><i style="width:${i.paid / i.total * 100}%"></i></div><div class="row" style="color:var(--muted)"><span>оплачено ${i.paid} из ${i.total}</span><span>${i.day} числа</span></div></div>`; });
   const soon = items.slice().sort((a, b) => (a.total - a.paid) - (b.total - b.paid))[0];
@@ -156,7 +160,8 @@ function goals() {
   if (!S.goals.length) return h + '<div class="card empty">Копилок нет. Создайте в чате: «копилка отпуск 300000 к 1 июня».</div>';
   h += '<div class="jars">';
   S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b><span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
-  return h + '</div><div class="card">Пополнить: напишите Qaz «отложила 16000 на ' + esc(S.goals[0].name) + '».</div>';
+  const done = S.goals.some(g => g.saved >= g.target);
+  return h + `</div><div class="card pose-card"><img src="/brand/${done ? 'qaz-joy' : 'qaz-praise'}.png" alt=""><div>${done ? 'Цель достигнута — вы молодец!' : 'Хорошо идёте!'} Пополнить: напишите Qaz «отложила 16000 на ${esc(S.goals[0].name)}».</div></div>`;
 }
 
 function me() {

@@ -7,7 +7,10 @@ import cairo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("TAMERU_IMG", os.path.join(HERE, "out"))
-MASCOT = os.path.join(HERE, "..", "brand", "mascot-256.png")
+BRAND = os.path.join(HERE, "..", "brand")
+MASCOT = os.path.join(BRAND, "mascot-256.png")
+# эмоции гуся Qaz (3D, без фона): hi — обычная поза
+EMO = {"hi": "qaz.png", "joy": "qaz-joy.png", "remind": "qaz-remind.png", "praise": "qaz-praise.png", "concern": "qaz-concern.png"}
 
 INK = (0x0F / 255, 0x1B / 255, 0x33 / 255)
 JADE = (0x19 / 255, 0xB8 / 255, 0x84 / 255)
@@ -114,6 +117,22 @@ def mascot(cr, x, y, size):
     cr.restore()
 
 
+def pose(cr, emo, cx, bottom, h):
+    """Гусь Qaz в нужной эмоции: по центру cx, нижний край на bottom, высота до h."""
+    p = os.path.join(BRAND, EMO.get(emo, "qaz.png"))
+    if not os.path.exists(p):
+        return
+    img = cairo.ImageSurface.create_from_png(p)
+    iw, ih = img.get_width(), img.get_height()
+    k = min(h / ih, h * 1.1 / iw)
+    cr.save()
+    cr.translate(cx - iw * k / 2, bottom - ih * k)
+    cr.scale(k, k)
+    cr.set_source_surface(img, 0, 0)
+    cr.paint()
+    cr.restore()
+
+
 def header(cr, title, sub=None):
     mascot(cr, 64, 56, 112)
     text(cr, "Qazna", 196, 104, 30, MUTED, bold=True)
@@ -132,15 +151,18 @@ def bar(cr, x, y, w, h, frac, color=JADE, track=TRACK):
         cr.fill()
 
 
-def footer(cr, s="Деньги под присмотром · tameru"):
+def footer(cr, s="Деньги под присмотром · Qazna"):
     text(cr, s, S / 2, S - 40, 24, MUTED, align="center")
 
 
 # ---------------------------------------------------------------------------- карточки
-def mascot_card(out, title, sub):
+def mascot_card(out, title, sub, emo="hi"):
     surf, cr = _new()
     card(cr, 90, 90, S - 180, S - 180, INK, r=64)
-    mascot(cr, S / 2 - 210, 170, 420)
+    cr.arc(S / 2, 410, 230, 0, 2 * math.pi)
+    cr.set_source_rgb(*JADE)
+    cr.fill()
+    pose(cr, emo, S / 2, 650, 520)
     text(cr, title, S / 2, 720, 64, WHITE, bold=True, display=True, align="center", maxw=820)
     font(cr, 34)
     text(cr, sub, S / 2, 790, 34, (0.75, 0.9, 0.85), align="center", maxw=820)
@@ -152,16 +174,19 @@ def today_card(out, b, now):
     header(cr, "Можно тратить сегодня", now.strftime("%d.%m"))
     card(cr, 64, 230, S - 128, 420, INK, r=48)
     per = b["per_day"]
-    text(cr, fmt(per), 112, 380, 120, WHITE, bold=True, display=True, maxw=S - 240)
+    runway0 = b["runway"]
+    emo = "hi" if runway0 is None else ("praise" if runway0 >= b["days_left"] else "concern")
+    pose(cr, emo, S - 64 - 140, 648, 360)
+    text(cr, fmt(per), 112, 380, 120, WHITE, bold=True, display=True, maxw=S - 470)
     days, runway = b["days_left"], b["runway"]
-    text(cr, f"До зарплаты {days} дн. · свободно {fmt(max(0, b['available']))}", 112, 450, 32, (0.75, 0.9, 0.85))
+    text(cr, f"До зарплаты {days} дн. · свободно {fmt(max(0, b['available']))}", 112, 450, 32, (0.75, 0.9, 0.85), maxw=S - 500)
     frac = 1 if runway is None else min(1, runway / days)
-    bar(cr, 112, 500, S - 224, 28, frac, JADE if frac >= 1 else GOLD, INK2)
+    bar(cr, 112, 500, S - 224 - 270, 28, frac, JADE if frac >= 1 else GOLD, INK2)
     if runway is not None:
         msg = "Денег хватит до зарплаты" if runway >= days else f"При текущих тратах хватит на {runway} дн. из {days}"
     else:
         msg = "Записывайте траты — посчитаю, на сколько дней хватит"
-    text(cr, msg, 112, 590, 30, WHITE)
+    text(cr, msg, 112, 590, 30, WHITE, maxw=S - 470)
     # ближайшие платежи
     card(cr, 64, 690, S - 128, 330)
     text(cr, "Ближайшие платежи", 112, 760, 36, INK, bold=True)

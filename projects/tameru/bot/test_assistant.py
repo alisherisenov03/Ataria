@@ -50,7 +50,7 @@ def test_month():
     b = a.budget(u, t)
     check(b["obl_sum"] == 37400, f"обязательные платежи до зарплаты: {b['obl_sum']}")
     rem = a.reminders(u, datetime(2026, 12, 19, 10))
-    check(any("телефон" in x["text"].lower() for x in rem), "напоминание за 2 дня")
+    check(any("телефон" in (x.get("text") or x.get("caption")).lower() and "image" in x for x in rem), "напоминание за 2 дня")
     check(a.reminders(u, datetime(2026, 12, 19, 11)) == [], "напоминание не повторяется")
     r = say("оплатила телефон", datetime(2026, 12, 21, 12))
     check("Осталось 2 из 12" in r[0]["text"], "оплата рассрочки отмечена")

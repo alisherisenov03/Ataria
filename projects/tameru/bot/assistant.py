@@ -247,7 +247,7 @@ class Assistant:
         pct = min(100, int(g["saved"] * 100 / g["target"]))
         out = [{"text": f"В копилке *{g['name']}*: {fmt(g['saved'])} из {fmt(g['target'])} — *{pct}%*."}]
         if pct >= 100:
-            out.append({"image": render.mascot_card(self.out, "Цель достигнута!", f"{g['name']}: {fmt(g['saved'])}"), "caption": "Поздравляю!"})
+            out.append({"image": render.mascot_card(self.out, "Цель достигнута!", f"{g['name']}: {fmt(g['saved'])}", "joy"), "caption": "Поздравляю!"})
         return out
 
     def on_paid(self, uid, text, now, u):
@@ -264,6 +264,7 @@ class Assistant:
                     msg = f"Отметил платёж *{i['name']}* {fmt(i['monthly'])}. Осталось {left} из {i['total']}."
                     if left == 0:
                         msg += f"\nРассрочка закрыта! Освободилось {fmt(i['monthly'])} в месяц — предлагаю направить их в копилку."
+                        return [{"image": render.mascot_card(self.out, "Рассрочка закрыта!", i["name"], "joy"), "caption": msg}]
                     return [{"text": msg}]
                 return [{"text": "Этот платёж уже отмечен в этом месяце."}]
         for b in self.s.q("select * from bills where user=? and active=1", uid):
@@ -328,8 +329,9 @@ class Assistant:
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
                 when = "Сегодня" if delta == 0 else "Через 2 дня"
-                out.append({"text": f"{when} платёж *{o['name']}* — {fmt(o['sum'])} ({o['note']}). "
-                                    f"Когда оплатите, напишите «оплатила {o['name'].lower()}»."})
+                out.append({"image": render.mascot_card(self.out, f"{when}: {o['name']}", f"{fmt(o['sum'])} · {o['note']}", "remind"),
+                            "caption": f"{when} платёж *{o['name']}* — {fmt(o['sum'])} ({o['note']}). "
+                                       f"Когда оплатите, напишите «оплатила {o['name'].lower()}»."})
         if now.weekday() == 6 and now.hour >= 19 and self.s.once(uid, f"weekly:{today}"):
             w = self.week(uid, now)
             if w["total"]:
