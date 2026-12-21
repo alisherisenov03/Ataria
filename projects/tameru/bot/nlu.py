@@ -236,3 +236,17 @@ def intent(text):
     if money(t) is not None:
         return "expense"
     return "unknown"
+
+
+KK_LETTERS = set("әғқңөұүһі")
+KK_WORDS = re.compile(r"(?<!\w)(жалақы|салдым|қойдым|жинаймын|есеп|апта|көмек|теңге|айлық|рахмет|бүгін)")
+
+
+def lang(text):
+    """'kk' — казахский, 'ru' — русский, None — не понять (только цифры/латиница): берём язык пользователя."""
+    t = norm(text)
+    if any(c in KK_LETTERS for c in t) or KK_WORDS.search(t):
+        return "kk"
+    if re.search(r"[а-я]{3,}", t):
+        return "ru"
+    return None

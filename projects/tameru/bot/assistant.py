@@ -36,11 +36,30 @@ HELP = ("Я *Qaz* — ваш помощник по деньгам в Qazna.\n\n"
         "Спросите: «сколько можно тратить», «отчёт», «рассрочки», «цели», «платежи».\n"
         "Ошиблись — напишите «отмена».")
 
+HELP_KK = ("Мен — *Qaz*, Qazna-дағы ақша көмекшіңізбін.\n\n"
+           "Қалай ыңғайлы болса, солай жазыңыз немесе айтыңыз:\n"
+           "• «азық-түлік 4500», «такси 2000», «кофе 1 200»\n"
+           "• «жалақы 350000, 10-ы»\n"
+           "• «телефон бөліп төлеу 12400 ай сайын 21-і, 12 айға, 3 ай қалды»\n"
+           "• «балабақша 25000 әр айдың 24-і еске сал»\n"
+           "• «iPhone-ға жинаймын 500000 1 наурызға дейін», кейін «iPhone-ға 16000 салдым»\n\n"
+           "Сұраңыз: «бүгін қанша жұмсауға болады», «апталық есеп», «бөліп төлеулерім», «мақсаттарым», «төлемдерім».\n"
+           "Қателессеңіз — «қате» деп жазыңыз.")
+
 
 class Assistant:
     def __init__(self, store=None, out_dir=None):
         self.s = store or Store()
         self.out = out_dir or render.OUT
+        self.lang = "ru"
+
+    def L(self, ru, kk):
+        """Ответ на языке пользователя."""
+        return kk if self.lang == "kk" else ru
+
+    def set_lang(self, lang):
+        self.lang = lang or "ru"
+        render.LANG = self.lang
 
     # ------------------------------------------------------------------ расчёты
     def period(self, u, today):
@@ -111,6 +130,10 @@ class Assistant:
         now = now or datetime.now()
         u = self.s.user(uid, name)
         self.s.log(uid, "in", text)
+        lang = nlu.lang(text)
+        if lang and lang != u.get("lang"):
+            self.s.set_user(uid, lang=lang)
+        self.set_lang(lang or u.get("lang"))
         it = nlu.intent(text)
         out = getattr(self, "on_" + it)(uid, text, now, u)
         for r in out:
@@ -119,38 +142,43 @@ class Assistant:
 
     def on_help(self, uid, text, now, u):
         first = not self.s.q("select 1 from tx where user=? limit 1", uid)
-        msg = HELP
+        msg = self.L(HELP, HELP_KK)
         if first:
-            msg += "\n\nДля старта напишите сумму зарплаты и день, когда она приходит. Например: «зарплата 350000, 10 числа»."
-        return [{"image": render.mascot_card(self.out, "Сәлем! Я Qaz", "Помогу держать деньги под присмотром"), "caption": ""},
+            msg += self.L("\n\nДля старта напишите сумму зарплаты и день, когда она приходит. Например: «зарплата 350000, 10 числа».",
+                          "\n\nБастау үшін жалақыңыздың сомасын және қай күні түсетінін жазыңыз. Мысалы: «жалақы 350000, 10-ы».")
+        return [{"image": render.mascot_card(self.out, self.L("Сәлем! Я Qaz", "Сәлем! Мен Qaz"),
+                                             self.L("Помогу держать деньги под присмотром", "Ақшаңызды бақылауға көмектесемін")), "caption": ""},
                 {"text": msg}]
 
     def on_unknown(self, uid, text, now, u):
-        return [{"text": "Не понял сумму. Напишите, например: «продукты 4500» или «такси 2000». "
-                         "Список команд — «помощь»."}]
+        return [{"text": self.L("Не понял сумму. Напишите, например: «продукты 4500» или «такси 2000». Список команд — «помощь».",
+                                "Соманы түсінбедім. Мысалы, былай жазыңыз: «азық-түлік 4500» немесе «такси 2000». Командалар тізімі — «көмек».")}]
 
     def on_undo(self, uid, text, now, u):
         t = self.s.last_tx(uid)
         if not t:
-            return [{"text": "Пока нечего отменять."}]
+            return [{"text": self.L("Пока нечего отменять.", "Әзірге болдырмайтын ештеңе жоқ.")}]
         self.s.del_tx(t["id"])
-        return [{"text": f"Удалил: {t['note'] or t['category']} {fmt(t['amount'])}."}]
+        return [{"text": self.L("Удалил", "Өшірдім") + f": {t['note'] or render.T(t['category'])} {fmt(t['amount'])}."}]
 
     def on_expense(self, uid, text, now, u):
         amount = nlu.money(text)
         cat = nlu.category(text)
         self.s.add_tx(uid, now, amount, "exp", cat, text.strip()[:120])
         b = self.budget(uid, now)
-        msg = f"Записал: *{cat} −{fmt(amount)}*."
+        msg = self.L("Записал", "Жаздым") + f": *{render.T(cat)} −{fmt(amount)}*."
         if b["has_income"]:
             if b["available"] >= 0:
-                msg += f"\nДо зарплаты {b['days_left']} дн. Можно тратить *{fmt(b['per_day'])} в день*."
+                msg += self.L(f"\nДо зарплаты {b['days_left']} дн. Можно тратить *{fmt(b['per_day'])} в день*.",
+                              f"\nЖалақыға дейін {b['days_left']} күн. Күніне *{fmt(b['per_day'])}* жұмсауға болады.")
             else:
-                msg += f"\nВнимание: с учётом платежей не хватает *{fmt(-b['available'])}* до зарплаты. Напишите «сколько можно тратить» — подскажу, где сократить."
+                msg += self.L(f"\nВнимание: с учётом платежей не хватает *{fmt(-b['available'])}* до зарплаты. Напишите «сколько можно тратить» — подскажу, где сократить.",
+                              f"\nНазар аударыңыз: төлемдерді ескергенде жалақыға дейін *{fmt(-b['available'])}* жетпейді. «Бүгін қанша жұмсауға болады» деп жазыңыз — қай жерден үнемдеуге болатынын айтамын.")
         else:
-            msg += "\nЧтобы я считал, сколько можно тратить в день, напишите зарплату и её день: «зарплата 350000, 10 числа»."
+            msg += self.L("\nЧтобы я считал, сколько можно тратить в день, напишите зарплату и её день: «зарплата 350000, 10 числа».",
+                          "\nКүніне қанша жұмсауға болатынын есептеуім үшін жалақыңызды және оның күнін жазыңыз: «жалақы 350000, 10-ы».")
         if cat == "Другое":
-            msg += "\n(Категорию не узнал — записал в «Другое».)"
+            msg += self.L("\n(Категорию не узнал — записал в «Другое».)", "\n(Санатын анықтай алмадым — «Басқа» санатына жаздым.)")
         return [{"text": msg}]
 
     def on_income(self, uid, text, now, u):
@@ -163,14 +191,17 @@ class Assistant:
             if day:
                 self.s.set_user(uid, income=amount)
             self.s.add_tx(uid, now, amount, "inc", "Доход", text.strip()[:120])
-            out.append(f"Доход *+{fmt(amount)}* записал.")
+            out.append(self.L(f"Доход *+{fmt(amount)}* записал.", f"Табыс *+{fmt(amount)}* жазылды."))
         if day:
-            out.append(f"Запомнил: зарплата приходит *{day} числа*. Буду считать бюджет от зарплаты до зарплаты.")
+            out.append(self.L(f"Запомнил: зарплата приходит *{day} числа*. Буду считать бюджет от зарплаты до зарплаты.",
+                              f"Есте сақтадым: жалақы күні — айдың *{day}* жұлдызы. Бюджетті жалақыдан жалақыға дейін есептеймін."))
         if not out:
-            return [{"text": "Напишите сумму: «зарплата 350000» и день: «зарплата 10 числа»."}]
+            return [{"text": self.L("Напишите сумму: «зарплата 350000» и день: «зарплата 10 числа».",
+                                    "Соманы және күнін жазыңыз: «жалақы 350000, 10-ы».")}]
         b = self.budget(uid, now)
         if b["has_income"]:
-            out.append(f"С учётом обязательных платежей ({fmt(b['obl_sum'])}) можно тратить *{fmt(b['per_day'])} в день*.")
+            out.append(self.L(f"С учётом обязательных платежей ({fmt(b['obl_sum'])}) можно тратить *{fmt(b['per_day'])} в день*.",
+                              f"Міндетті төлемдерді ({fmt(b['obl_sum'])}) ескергенде күніне *{fmt(b['per_day'])}* жұмсауға болады."))
         return [{"text": "\n".join(out)}]
 
     def on_inst_add(self, uid, text, now, u):
@@ -179,8 +210,10 @@ class Assistant:
         day = nlu.day_of_month(text)
         name = nlu.strip_noise(text).capitalize() or "Рассрочка"
         if not monthly or not total:
-            return [{"text": "Чтобы добавить рассрочку, напишите так: «рассрочка телефон 12400 из 12 осталось 3, 21 числа». "
-                             "Где 12400 — платёж в месяц, 12 — всего платежей."}]
+            return [{"text": self.L("Чтобы добавить рассрочку, напишите так: «рассрочка телефон 12400 из 12 осталось 3, 21 числа». "
+                                    "Где 12400 — платёж в месяц, 12 — всего платежей.",
+                                    "Бөліп төлеуді қосу үшін былай жазыңыз: «телефон бөліп төлеу 12400 ай сайын 21-і, 12 айға, 3 ай қалды». "
+                                    "Мұндағы 12400 — айлық төлем, 12 — төлемдердің жалпы саны.")}]
         left = left if left is not None else total
         day = day or now.day
         self.s.x("insert into inst(user,name,monthly,total,paid,day) values(?,?,?,?,?,?)", uid, name, monthly, total, total - left, day)
@@ -188,17 +221,20 @@ class Assistant:
         end = d
         for _ in range(left - 1):
             end = due_date(day, end + timedelta(days=1))
-        return [{"text": f"Добавил рассрочку *{name}*: {fmt(monthly)} в месяц, осталось {left} из {total}.\n"
-                         f"Следующий платёж {d:%d.%m}, последний — {end:%m.%Y}. Напомню за 2 дня и в день оплаты."}]
+        return [{"text": self.L(f"Добавил рассрочку *{name}*: {fmt(monthly)} в месяц, осталось {left} из {total}.\n"
+                                f"Следующий платёж {d:%d.%m}, последний — {end:%m.%Y}. Напомню за 2 дня и в день оплаты.",
+                                f"*{name}* бөліп төлеуі қосылды: айына {fmt(monthly)}, қалған төлем: {left} / {total}.\n"
+                                f"Келесі төлем {d:%d.%m}, соңғысы — {end:%m.%Y}. 2 күн бұрын және төлем күні еске саламын.")}]
 
     def on_bill_add(self, uid, text, now, u):
         amount = nlu.money(text)
         day = nlu.day_of_month(text)
         name = nlu.strip_noise(text).capitalize() or "Платёж"
         if not amount or not day:
-            return [{"text": "Напишите так: «напомни садик 25000 24 числа»."}]
+            return [{"text": self.L("Напишите так: «напомни садик 25000 24 числа».", "Былай жазыңыз: «балабақша 25000 әр айдың 24-і еске сал».")}]
         self.s.x("insert into bills(user,name,amount,day) values(?,?,?,?)", uid, name, amount, day)
-        return [{"text": f"Буду напоминать: *{name}* {fmt(amount)} каждый месяц {day} числа."}]
+        return [{"text": self.L(f"Буду напоминать: *{name}* {fmt(amount)} каждый месяц {day} числа.",
+                                f"Еске салып отырамын: *{name}* {fmt(amount)} — әр айдың {day} жұлдызы.")}]
 
     def on_goal_add(self, uid, text, now, u):
         target = nlu.money(text)
@@ -207,13 +243,15 @@ class Assistant:
         if name == name.lower():
             name = name[:1].upper() + name[1:]
         if not target:
-            return [{"text": "Напишите цель и сумму: «копилка iPhone 500000 к 1 марта»."}]
+            return [{"text": self.L("Напишите цель и сумму: «копилка iPhone 500000 к 1 марта».",
+                                    "Мақсат пен соманы жазыңыз: «iPhone-ға жинаймын 500000 1 наурызға дейін».")}]
         self.s.x("insert into goals(user,name,target,saved,deadline) values(?,?,?,?,?)", uid, name, target, 0,
                  dl.isoformat() if dl else None)
-        msg = f"Создал копилку *{name}* на {fmt(target)}."
+        msg = self.L(f"Создал копилку *{name}* на {fmt(target)}.", f"*{name}* жинағы ашылды: {fmt(target)}.")
         if dl:
             weeks = max(1, (dl - now.date()).days / 7)
-            msg += f"\nЧтобы успеть к {dl:%d.%m.%Y}, откладывайте *{fmt(target / weeks)} в неделю*."
+            msg += self.L(f"\nЧтобы успеть к {dl:%d.%m.%Y}, откладывайте *{fmt(target / weeks)} в неделю*.",
+                          f"\n{dl:%d.%m.%Y} дейін үлгеру үшін аптасына *{fmt(target / weeks)}* салып отырыңыз.")
         return [{"text": msg}]
 
     @staticmethod
@@ -238,16 +276,19 @@ class Assistant:
         amount = nlu.money(text)
         g = self.find_goal(uid, text)
         if not amount:
-            return [{"text": "Сколько отложить? Например: «отложила 16000 на iPhone»."}]
+            return [{"text": self.L("Сколько отложить? Например: «отложила 16000 на iPhone».", "Қанша салу керек? Мысалы: «iPhone-ға 16000 салдым».")}]
         if not g:
-            return [{"text": "Не нашёл копилку. Создайте: «копилка отпуск 300000 к 1 июня»."}]
+            return [{"text": self.L("Не нашёл копилку. Создайте: «копилка отпуск 300000 к 1 июня».",
+                                    "Жинақ табылмады. Ашыңыз: «демалысқа жинаймын 300000 1 маусымға дейін».")}]
         self.s.x("update goals set saved=saved+? where id=?", amount, g["id"])
         self.s.add_tx(uid, now, amount, "save", "Копилка", g["name"])
         g = self.s.q("select * from goals where id=?", g["id"])[0]
         pct = min(100, int(g["saved"] * 100 / g["target"]))
-        out = [{"text": f"В копилке *{g['name']}*: {fmt(g['saved'])} из {fmt(g['target'])} — *{pct}%*."}]
+        out = [{"text": self.L(f"В копилке *{g['name']}*: {fmt(g['saved'])} из {fmt(g['target'])} — *{pct}%*.",
+                               f"*{g['name']}* жинағында: {fmt(g['saved'])} / {fmt(g['target'])} — *{pct}%*.")}]
         if pct >= 100:
-            out.append({"image": render.mascot_card(self.out, "Цель достигнута!", f"{g['name']}: {fmt(g['saved'])}", "joy"), "caption": "Поздравляю!"})
+            out.append({"image": render.mascot_card(self.out, self.L("Цель достигнута!", "Мақсатқа жеттіңіз!"), f"{g['name']}: {fmt(g['saved'])}", "joy"),
+                        "caption": self.L("Поздравляю!", "Құттықтаймын!")})
         return out
 
     def on_paid(self, uid, text, now, u):
@@ -261,81 +302,99 @@ class Assistant:
                     self.s.x("update inst set paid=?, active=? where id=?", paid, 0 if paid >= i["total"] else 1, i["id"])
                     self.s.add_tx(uid, now, i["monthly"], "exp", "Рассрочки", i["name"])
                     left = i["total"] - paid
-                    msg = f"Отметил платёж *{i['name']}* {fmt(i['monthly'])}. Осталось {left} из {i['total']}."
+                    msg = self.L(f"Отметил платёж *{i['name']}* {fmt(i['monthly'])}. Осталось {left} из {i['total']}.",
+                                 f"*{i['name']}* төлемі белгіленді: {fmt(i['monthly'])}. Қалған төлем: {left} / {i['total']}.")
                     if left == 0:
-                        msg += f"\nРассрочка закрыта! Освободилось {fmt(i['monthly'])} в месяц — предлагаю направить их в копилку."
-                        return [{"image": render.mascot_card(self.out, "Рассрочка закрыта!", i["name"], "joy"), "caption": msg}]
+                        msg += self.L(f"\nРассрочка закрыта! Освободилось {fmt(i['monthly'])} в месяц — предлагаю направить их в копилку.",
+                                      f"\nБөліп төлеу жабылды! Айына {fmt(i['monthly'])} босады — оны жинаққа салуды ұсынамын.")
+                        return [{"image": render.mascot_card(self.out, self.L("Рассрочка закрыта!", "Бөліп төлеу жабылды!"), i["name"], "joy"), "caption": msg}]
                     return [{"text": msg}]
-                return [{"text": "Этот платёж уже отмечен в этом месяце."}]
+                return [{"text": self.L("Этот платёж уже отмечен в этом месяце.", "Бұл төлем осы айда белгіленіп қойған.")}]
         for b in self.s.q("select * from bills where user=? and active=1", uid):
             if nlu.norm(b["name"]) in t:
                 d = due_date(b["day"], today - timedelta(days=10))
                 if self.s.once(uid, f"paid:bill:{b['id']}:{d:%Y-%m}"):
                     self.s.add_tx(uid, now, b["amount"], "exp", "Обязательные", b["name"])
-                    return [{"text": f"Отметил: *{b['name']}* {fmt(b['amount'])} оплачено."}]
-                return [{"text": "Уже отмечено в этом месяце."}]
-        return [{"text": "Не нашёл такой платёж. Посмотрите список: «платежи» или «рассрочки»."}]
+                    return [{"text": self.L(f"Отметил: *{b['name']}* {fmt(b['amount'])} оплачено.", f"Белгіледім: *{b['name']}* {fmt(b['amount'])} төленді.")}]
+                return [{"text": self.L("Уже отмечено в этом месяце.", "Осы айда белгіленіп қойған.")}]
+        return [{"text": self.L("Не нашёл такой платёж. Посмотрите список: «платежи» или «рассрочки».",
+                                "Мұндай төлем табылмады. Тізімді қараңыз: «төлемдерім» немесе «бөліп төлеулерім».")}]
 
     def on_today(self, uid, text, now, u):
         b = self.budget(uid, now)
         if not b["has_income"]:
-            return [{"text": "Сначала напишите зарплату и её день: «зарплата 350000, 10 числа»."}]
+            return [{"text": self.L("Сначала напишите зарплату и её день: «зарплата 350000, 10 числа».",
+                                    "Алдымен жалақыңызды және оның күнін жазыңыз: «жалақы 350000, 10-ы».")}]
         img = render.today_card(self.out, b, now)
         tip = ""
         if b["runway"] is not None and b["runway"] < b["days_left"]:
             wk = self.week(uid, now)
             top = next((c for c in wk["cats"] if c[0] not in ("Рассрочки", "Обязательные", "Продукты")), None)
-            tip = f"Если тратить как сейчас, денег хватит на {b['runway']} дн. из {b['days_left']}."
+            tip = self.L(f"Если тратить как сейчас, денег хватит на {b['runway']} дн. из {b['days_left']}.",
+                         f"Қазіргідей жұмсасаңыз, ақша {b['days_left']} күннің {b['runway']} күніне ғана жетеді.")
             if top:
-                tip += f" Больше всего ушло на «{top[0]}» ({fmt(top[1])} за неделю) — здесь проще всего сэкономить."
-        return [{"image": img, "caption": tip or f"До зарплаты {b['days_left']} дн. Держимся плана!"}]
+                tip += self.L(f" Больше всего ушло на «{top[0]}» ({fmt(top[1])} за неделю) — здесь проще всего сэкономить.",
+                              f" Аптада ең көп «{render.T(top[0])}» санатына кетті ({fmt(top[1])}) — үнемдеуді осыдан бастаған оңай.")
+        return [{"image": img, "caption": tip or self.L(f"До зарплаты {b['days_left']} дн. Держимся плана!",
+                                                        f"Жалақыға дейін {b['days_left']} күн. Жоспардан таймайық!")}]
 
     def on_week(self, uid, text, now, u):
         w = self.week(uid, now)
         if not w["total"]:
-            return [{"text": "За неделю расходов пока нет. Записывайте траты — в воскресенье пришлю отчёт."}]
-        cap = f"Неделя: {fmt(w['total'])}."
+            return [{"text": self.L("За неделю расходов пока нет. Записывайте траты — в воскресенье пришлю отчёт.",
+                                    "Осы аптада әзірге шығын жоқ. Шығындарды жазыңыз — жексенбі күні есеп жіберемін.")}]
+        cap = self.L(f"Неделя: {fmt(w['total'])}.", f"Апта: {fmt(w['total'])}.")
         if w["prev_total"]:
             diff = (w["total"] - w["prev_total"]) * 100 / w["prev_total"]
-            cap += f" {'Больше' if diff > 0 else 'Меньше'} прошлой на {abs(diff):.0f}%."
+            cap += self.L(f" {'Больше' if diff > 0 else 'Меньше'} прошлой на {abs(diff):.0f}%.",
+                          f" Өткен аптадан {abs(diff):.0f}% {'көп' if diff > 0 else 'аз'}.")
         return [{"image": render.week_card(self.out, w, now), "caption": cap}]
 
     def on_inst_list(self, uid, text, now, u):
         items = self.s.q("select * from inst where user=? and active=1", uid)
         if not items:
-            return [{"text": "Рассрочек нет. Добавить: «рассрочка телефон 12400 из 12 осталось 3, 21 числа»."}]
-        return [{"image": render.inst_card(self.out, items, now), "caption": f"В месяц: {fmt(sum(i['monthly'] for i in items))}."}]
+            return [{"text": self.L("Рассрочек нет. Добавить: «рассрочка телефон 12400 из 12 осталось 3, 21 числа».",
+                                    "Бөліп төлеу жоқ. Қосу: «телефон бөліп төлеу 12400 ай сайын 21-і, 12 айға, 3 ай қалды».")}]
+        return [{"image": render.inst_card(self.out, items, now),
+                 "caption": self.L("В месяц", "Айына") + f": {fmt(sum(i['monthly'] for i in items))}."}]
 
     def on_goals_list(self, uid, text, now, u):
         goals = self.s.q("select * from goals where user=?", uid)
         if not goals:
-            return [{"text": "Копилок нет. Создайте: «копилка отпуск 300000 к 1 июня»."}]
-        return [{"image": render.goals_card(self.out, goals), "caption": "Ваши копилки."}]
+            return [{"text": self.L("Копилок нет. Создайте: «копилка отпуск 300000 к 1 июня».",
+                                    "Жинақ жоқ. Ашыңыз: «демалысқа жинаймын 300000 1 маусымға дейін».")}]
+        return [{"image": render.goals_card(self.out, goals), "caption": self.L("Ваши копилки.", "Сіздің жинақтарыңыз.")}]
 
     def on_bills_list(self, uid, text, now, u):
         b = self.budget(uid, now)
         obl = self.obligations(uid, now.date(), now.date() + timedelta(days=31))
         if not obl:
-            return [{"text": "Платежей не запланировано. Добавить: «напомни интернет 6000 5 числа»."}]
+            return [{"text": self.L("Платежей не запланировано. Добавить: «напомни интернет 6000 5 числа».",
+                                    "Жоспарланған төлем жоқ. Қосу: «интернет 6000 әр айдың 5-і еске сал».")}]
         lines = [f"{o['date']:%d.%m} — {o['name']}: {fmt(o['sum'])}" for o in obl]
-        return [{"text": "*Платежи на 30 дней:*\n" + "\n".join(lines) + f"\n\nДо зарплаты из них: {fmt(b['obl_sum'])}."}]
+        return [{"text": self.L("*Платежи на 30 дней:*\n", "*30 күндік төлемдер:*\n") + "\n".join(lines)
+                 + self.L(f"\n\nДо зарплаты из них: {fmt(b['obl_sum'])}.", f"\n\nОның ішінде жалақыға дейін: {fmt(b['obl_sum'])}.")}]
 
     # ------------------------------------------------------------------ напоминания
     def reminders(self, uid, now):
         """Что отправить пользователю сейчас: платежи за 2 дня и в день оплаты, воскресный отчёт."""
         out = []
         today = now.date()
+        self.set_lang(self.s.user(uid).get("lang"))
         for o in self.obligations(uid, today, today + timedelta(days=3)):
             delta = (o["date"] - today).days
             if delta in (0, 2) and self.s.once(uid, f"rem:{o['kind']}:{o['id']}:{o['date']}:{delta}"):
-                when = "Сегодня" if delta == 0 else "Через 2 дня"
-                out.append({"image": render.mascot_card(self.out, f"{when}: {o['name']}", f"{fmt(o['sum'])} · {o['note']}", "remind"),
-                            "caption": f"{when} платёж *{o['name']}* — {fmt(o['sum'])} ({o['note']}). "
-                                       f"Когда оплатите, напишите «оплатила {o['name'].lower()}»."})
+                when = (self.L("Сегодня", "Бүгін") if delta == 0 else self.L("Через 2 дня", "2 күннен кейін"))
+                note = render.T(o["note"])
+                out.append({"image": render.mascot_card(self.out, f"{when}: {o['name']}", f"{fmt(o['sum'])} · {note}", "remind"),
+                            "caption": self.L(f"{when} платёж *{o['name']}* — {fmt(o['sum'])} ({note}). "
+                                              f"Когда оплатите, напишите «оплатила {o['name'].lower()}».",
+                                              f"{when} *{o['name']}* төлемі — {fmt(o['sum'])} ({note}). "
+                                              f"Төлегеннен кейін «{o['name'].lower()} төледім» деп жазыңыз.")})
         if now.weekday() == 6 and now.hour >= 19 and self.s.once(uid, f"weekly:{today}"):
             w = self.week(uid, now)
             if w["total"]:
-                out.append({"image": render.week_card(self.out, w, now), "caption": "Воскресный отчёт за неделю."})
+                out.append({"image": render.week_card(self.out, w, now), "caption": self.L("Воскресный отчёт за неделю.", "Жексенбілік апталық есеп.")})
         return out
 
     # ------------------------------------------------------------------ данные для приложения

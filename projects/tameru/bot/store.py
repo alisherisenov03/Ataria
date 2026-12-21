@@ -21,6 +21,10 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        try:  # миграция: язык ответов пользователя (ru/kk)
+            self.db.execute("alter table users add column lang text")
+        except sqlite3.OperationalError:
+            pass
 
     def q(self, sql, *args):
         return [dict(r) for r in self.db.execute(sql, args).fetchall()]
