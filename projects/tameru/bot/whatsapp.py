@@ -147,14 +147,16 @@ def process(payload, assistant, lock):
                 if m.get("type") == "text":
                     text = m["text"]["body"]
                 elif m.get("type") == "audio":
-                    try:
-                        import voice, faster_whisper  # noqa: F401
-                    except ImportError:  # распознавание голоса пока выключено
+                    import stt
+                    if not stt.enabled():  # распознавание голоса выключено (нет ключа OpenAI)
                         deliver(frm, [{"text": "Голосовые я пока не слушаю — напишите, пожалуйста, текстом: «продукты 4500»."}])
                         continue
                     path = download_media(m["audio"]["id"])
                     try:
-                        heard = text = voice.transcribe(path)
+                        heard = text = stt.transcribe(path, mime=(m["audio"].get("mime_type") or "audio/ogg").split(";")[0])
+                    except Exception as e:
+                        print("STT error:", str(e)[:200], flush=True)
+                        heard = text = ""
                     finally:
                         os.unlink(path)
                 elif m.get("type") in ("image", "document"):  # фото чека, PDF-чек, выписка любого банка

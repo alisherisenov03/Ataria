@@ -191,7 +191,7 @@ class H(BaseHTTPRequestHandler):
             except ValueError:
                 days = 30
             with LOCK:
-                r = A.activate_plus(qs.get("who"), days)
+                r = A.end_plus(qs.get("who")) if qs.get("end") == "1" else A.activate_plus(qs.get("who"), days)
             return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
         if p == "/api/config":  # номер WhatsApp показываем, только когда бот реально подключён
             A.s.visit(qs.get("from") or "site", qs)

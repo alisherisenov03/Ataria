@@ -202,6 +202,18 @@ class Assistant(SocialMixin, MoreMixin):
                                     "Дайын: нөміріңіз бен хат алмасу өшірілді. Ортақ бюджет жазбалары қосымшада қалды — "
                                     "оларды сол жерден өшіруге болады: «Я» → «Удалить мои данные».")}]
         it = nlu.intent(text)
+        if it == "unknown" or (it == "expense" and nlu.category(text) == "Другое" and len(nlu.norm(text).split()) > 1):
+            import stt  # не понял — просим ИИ переписать фразу в понятную команду и разбираем её обычным путём
+            fixed = stt.rewrite(text)
+            if fixed and nlu.intent(fixed) != "unknown" and (it == "unknown" or nlu.money(fixed) == nlu.money(text)):
+                text, it = fixed, nlu.intent(fixed)
+        if it in ("expense", "goal_dep", "income", "unknown") and nlu.money(text):  # «пополнил Kaspi 50000» без слова «депозит»
+            hid0 = u.get("household") or uid
+            t0 = nlu.norm(text)
+            named = [d for d in self.s.q("select name from deposits where user=?", hid0)
+                     if any(re.search(rf"(?<!\w){re.escape(w)}", t0) for w in nlu.norm(d["name"]).split() if len(w) > 2)]
+            if named and re.search(r"(пополн|доложил|снял|сняла|забрал|вывел|салдым|қостым|толықтыр|алдым|шештім)", t0):
+                it = "dep_take" if re.search(r"(снял|сняла|забрал|вывел|алдым|шештім)", t0) else "dep_top"
         self.sender = uid
         hid = u.get("household") or uid  # общий бюджет семьи
         self.plus = self.is_plus(uid)
@@ -390,6 +402,76 @@ class Assistant(SocialMixin, MoreMixin):
             out.append(m.group(0) if m else w)
         return " ".join(out)
 
+    # ---------- депозиты: сколько лежит и под какой процент; пополнения уходят в «отложено», как копилки
+    def find_dep(self, uid, text):
+        deps = self.s.q("select * from deposits where user=? order by id", uid)
+        t = nlu.norm(text)
+        for d in deps:
+            if any(w in t for w in nlu.norm(d["name"]).split() if len(w) > 2):
+                return d
+        return deps[0] if len(deps) == 1 else None
+
+    @staticmethod
+    def dep_rate(text):
+        m = re.search(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%", text)
+        return float(m.group(1).replace(",", ".")) if m else None
+
+    def dep_line(self, d):
+        line = f"*{d['name']}* — {fmt(d['amount'])}"
+        if d.get("rate"):
+            line += self.L(f", {d['rate']:g}% годовых (≈ {fmt(d['amount'] * d['rate'] / 1200)} в месяц)",
+                           f", жылдық {d['rate']:g}% (айына ≈ {fmt(d['amount'] * d['rate'] / 1200)})")
+        return line
+
+    def on_dep_add(self, uid, text, now, u):
+        rate = self.dep_rate(text)
+        amount = nlu.money(re.sub(r"\d{1,2}(?:[.,]\d{1,2})?\s*%", " ", text))
+        name = self.orig_case(nlu.strip_noise(re.sub(r"\d{1,2}(?:[.,]\d{1,2})?\s*%", " ", text)), text) or "Депозит"
+        name = name[:1].upper() + name[1:]
+        d = self.find_dep(uid, text) if self.s.q("select 1 from deposits where user=? and lower(name)=lower(?)", uid, name) else None
+        if d:  # тот же вклад — обновляем, сколько на нём лежит
+            self.s.x("update deposits set amount=?, rate=coalesce(?, rate) where id=?", amount, rate, d["id"])
+            d = self.s.q("select * from deposits where id=?", d["id"])[0]
+            return [{"text": self.L("Обновил вклад: ", "Салым жаңартылды: ") + self.dep_line(d)}]
+        self.s.x("insert into deposits(user,name,amount,rate,opened) values(?,?,?,?,?)", uid, name, amount, rate, now.date().isoformat())
+        d = self.s.q("select * from deposits where user=? order by id desc limit 1", uid)[0]
+        msg = self.L("Записал вклад: ", "Салым жазылды: ") + self.dep_line(d)
+        msg += self.L(f"\nПополнение: «пополнил {name} 50000». Снятие: «снял с {name} 20000». Все вклады — «мои депозиты».",
+                      f"\nТолықтыру: «{name} 50000 салдым». Алу: «{name} 20000 алдым». Барлығы — «депозиттер».")
+        if not rate:
+            msg += self.L(f"\nЕсли укажете ставку («депозит {name} 14%»), посчитаю доход в месяц.",
+                          f"\nМөлшерлемені жазсаңыз («{name} депозит 14%»), айлық табысты есептеймін.")
+        return [{"text": msg}]
+
+    def on_dep_top(self, uid, text, now, u):
+        d = self.find_dep(uid, text)
+        amount = nlu.money(text)
+        if not d:
+            return [{"text": self.L("Не нашёл вклад. Сначала запишите его: «депозит Kaspi 500000 14%».",
+                                    "Салым табылмады. Алдымен жазыңыз: «Kaspi депозит 500000 14%».")}]
+        self.s.x("update deposits set amount=amount+? where id=?", amount, d["id"])
+        self.s.add_tx(uid, now, amount, "save", "Депозит", d["name"], self.who)
+        d = self.s.q("select * from deposits where id=?", d["id"])[0]
+        return [{"text": self.L("Пополнил. ", "Толықтырылды. ") + self.dep_line(d)}]
+
+    def on_dep_take(self, uid, text, now, u):
+        d = self.find_dep(uid, text)
+        amount = nlu.money(text)
+        if not d:
+            return [{"text": self.L("Не нашёл вклад. Все вклады — «мои депозиты».", "Салым табылмады. Барлығы — «депозиттер».")}]
+        amount = min(amount, d["amount"])
+        self.s.x("update deposits set amount=amount-? where id=?", amount, d["id"])
+        d = self.s.q("select * from deposits where id=?", d["id"])[0]
+        return [{"text": self.L(f"Снял {fmt(amount)}. ", f"{fmt(amount)} алынды. ") + self.dep_line(d)}]
+
+    def on_dep_list(self, uid, text, now, u):
+        deps = self.s.q("select * from deposits where user=? order by id", uid)
+        if not deps:
+            return [{"text": self.L("Вкладов пока нет. Запишите: «депозит Kaspi 500000 14%».", "Салымдар әзірге жоқ. Жазыңыз: «Kaspi депозит 500000 14%».")}]
+        total = sum(d["amount"] for d in deps)
+        return [{"text": self.L("Ваши вклады:\n", "Салымдарыңыз:\n") + "\n".join("• " + self.dep_line(d) for d in deps)
+                 + self.L(f"\nВсего: *{fmt(total)}*", f"\nБарлығы: *{fmt(total)}*")}]
+
     def find_goal(self, uid, text):
         goals = self.s.q("select * from goals where user=?", uid)
         t = nlu.norm(text)
@@ -559,6 +641,7 @@ class Assistant(SocialMixin, MoreMixin):
             "week": w,
             "installments": self.s.q("select * from inst where user=? and active=1", uid),
             "goals": self.goals_full(uid, me),
+            "deposits": self.s.q("select id, name, amount, rate from deposits where user=? order by id", uid),
             "cashback": self.cb_state(uid, now),
             "recent": self.s.q("select * from tx where user=? order by id desc limit 20", uid),
             **self.social_state(me["id"], hid),

@@ -760,6 +760,25 @@ function inst() {
 function goals() {
   if (LOGIN) return loginCard();
   if (!S) return '';
+  return goalsMain() + depCard();
+}
+// вклады: сколько лежит на депозитах и примерный доход в месяц по ставке, которую указал сам человек
+function depCard() {
+  const ds = S.deposits || [], total = ds.reduce((a, d) => a + d.amount, 0);
+  let h = `<div class="card"><h2>Депозиты</h2>`;
+  if (!ds.length) h += `<p class="note" style="margin:0">Запишите вклады — Qaz покажет, сколько всего лежит и сколько примерно приносит в месяц. В WhatsApp: «депозит Kaspi 500000 14%».</p>`;
+  ds.forEach(d => { h += `<div class="row" style="font-size:15px;align-items:center"><span><b>${esc(d.name)}</b>${d.rate ? `<br><small style="color:var(--muted)">${d.rate}% годовых · ≈ ${fmt(d.amount * d.rate / 1200)} в месяц</small>` : ''}</span><b>${fmt(d.amount)}</b></div>`; });
+  if (ds.length > 1) h += `<div class="row" style="font-size:15px"><span>Всего</span><b>${fmt(total)}</b></div>`;
+  return h + `<div class="two"><button class="go" onclick="addDeposit()">${ds.length ? 'Новый вклад' : 'Записать вклад'}</button>${ds.length ? `<button class="ghost" style="height:52px" onclick="addDeposit(1)">Пополнить, снять</button>` : ''}</div></div>`;
+}
+function addDeposit(move) {
+  const ds = (S && S.deposits) || [];
+  if (move && ds.length) return sheet('Депозит', `<div class="chips" data-g="dep">${ds.map((d, i) => `<button type="button" class="chip" data-v="${esc(d.name)}" aria-pressed="${i === 0}">${esc(d.name)}</button>`).join('')}</div>${chips(['Пополнить', 'Снять'], '', 0, 'dir')}${field('Сумма, ₸', 'sum', 'inputmode="numeric" placeholder="50 000"')}`,
+    bg => { const s = num(bg, 'sum'), d = picked(bg, 'dep'); return s > 0 && d && (picked(bg, 'dir') === 'Снять' ? `снял с депозита ${d} ${s}` : `пополнил депозит ${d} ${s}`); });
+  sheet('Депозит', field('Банк или название', 'name', 'placeholder="Kaspi"') + field('Сколько лежит, ₸', 'sum', 'inputmode="numeric" placeholder="500 000"') + field('Ставка, % годовых (необязательно)', 'rate', 'inputmode="decimal" placeholder="14"'),
+    bg => { const n = val(bg, 'name').replace(/\d/g, '').trim(), s = num(bg, 'sum'), r = val(bg, 'rate').replace(',', '.'); return n && s > 0 && `депозит ${n} ${s}${parseFloat(r) > 0 ? ' ' + parseFloat(r) + '%' : ''}`; }, 'Сохранить');
+}
+function goalsMain() {
   if (!S.goals.length) {
     const jar = (n, sv, tg, c, dl) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar"><div class="lid"></div><div class="body"><i style="height:${p}%;background:${c}"></i></div><div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
     return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Так будут выглядеть ваши копилки. Начните свою — на что хотите накопить?</div></div>

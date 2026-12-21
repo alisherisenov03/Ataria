@@ -86,14 +86,28 @@ class SocialMixin:
                                f"күніне қанша жұмсауға болады, бөліп төлеулер мен еске салулар, барлық жинақтар және отбасылық бюджет.\n"
                                f"Kaspi арқылы төлеу: {KASPI_PAY_URL}\nТөлем түсініктемесіне профильдегі кодты жазыңыз — Plus-ты қосамын.")}
 
-    def activate_plus(self, who, days=30):
-        """Владелец подтвердил оплату Kaspi: продлить Plus по номеру телефона или коду из профиля."""
+    def find_client(self, who):
+        """Клиент по номеру телефона или коду из профиля."""
         code = re.sub(r"[^0-9A-Fa-f]", "", str(who or ""))
         uid = self.by_code(code) if len(code) == 6 else None
         if not uid:
             ph = clean_phone(who)
             r = self.s.q("select id from users where phone=? or id=?", ph, ph) if ph else []
             uid = r[0]["id"] if r else None
+        return uid
+
+    def end_plus(self, who):
+        """Для проверки оплаты: досрочно закончить пробный период / Plus (без сообщения клиенту)."""
+        uid = self.find_client(who)
+        if not uid:
+            return None
+        y = (datetime.now().date() - timedelta(days=1)).isoformat()
+        self.s.x("update users set plus_until=? where id=?", y, uid)
+        return {"user": uid, "plus_until": y}
+
+    def activate_plus(self, who, days=30):
+        """Владелец подтвердил оплату Kaspi: продлить Plus по номеру телефона или коду из профиля."""
+        uid = self.find_client(who)
         if not uid:
             return None
         self.extend_plus(uid, days)

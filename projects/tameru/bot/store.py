@@ -14,6 +14,7 @@ create table if not exists bills(id integer primary key, user text, name text, a
 create table if not exists goals(id integer primary key, user text, name text, target integer, saved integer default 0, deadline text);
 create table if not exists sent(user text, key text, primary key(user, key));
 create table if not exists log(id integer primary key, user text, ts text, dir text, text text);
+create table if not exists deposits(id integer primary key, user text, name text, amount integer, rate real, opened text);
 create table if not exists visits(id integer primary key, ts text, kind text, source text, medium text, campaign text);
 create table if not exists tokens(token text primary key, user text, kind text, created text);
 create table if not exists members(id integer primary key, user text, name text, relation text, income integer, payday integer);
@@ -49,7 +50,7 @@ class Store:
         hid = (u[0]["household"] if u else None) or uid
         others = [r["id"] for r in self.q("select id from users where household=? or id=?", hid, hid) if r["id"] != uid]
         own = ("sent", "log", "tokens", "inbox")
-        budget = ("tx", "inst", "bills", "goals", "members", "cashback", "debts")
+        budget = ("tx", "inst", "bills", "goals", "members", "cashback", "debts", "deposits")
         for t in own + (() if others else budget):
             self.db.execute(f"delete from {t} where user=?", (uid,))
         self.db.execute("delete from referrals where user=? or friend=?", (uid, uid))
