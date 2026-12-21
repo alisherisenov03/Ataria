@@ -19,6 +19,7 @@
 В проде — только HTTPS.
 Запуск: python3 server.py  (порт 8090, слушает 127.0.0.1; HOST=0.0.0.0 — для сети)
 """
+import hmac
 import json
 import mimetypes
 import os
@@ -160,6 +161,17 @@ class H(BaseHTTPRequestHandler):
         if p == "/wa":
             ok, body = whatsapp.verify(qs)
             return self._send(200 if ok else 403, body, "text/plain")
+        if p == "/admin/plus":  # владелец включает Plus после оплаты в Kaspi: ?key=…&who=номер или код&days=30
+            key = os.environ.get("QAZNA_ADMIN_KEY", "")
+            if not key or not hmac.compare_digest(qs.get("key", ""), key):
+                return self._send(404, {"error": "not found"})
+            try:
+                days = max(1, min(400, int(qs.get("days") or 30)))
+            except ValueError:
+                days = 30
+            with LOCK:
+                r = A.activate_plus(qs.get("who"), days)
+            return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
         if p == "/api/state":
             uid = self.who(qs)
             if not uid:

@@ -817,6 +817,11 @@ function me() {
     <details class="card"><summary style="cursor:pointer;font:700 16px Unbounded,sans-serif;color:var(--ink)">Внешность героя</summary>
       <h2 style="margin-top:12px">Герой</h2><div class="gal">${gal}</div><h2>Тон кожи</h2><div class="sw">${sk}</div>
       <h2>Очки</h2>${seg(GLS, 'glasses', a.g)}${a.g ? '<p class="note">У этого героя уже есть свои очки.</p>' : ''}<h2>Аксессуар</h2>${seg(ACC, 'acc')}<h2>Цвет фона</h2><div class="sw">${sw}</div></details>
+    <div class="card"><h2>Qazna Plus</h2>
+      <p class="note" style="margin:0">${plusTill ? `Plus работает до ${plusTill.getDate()} ${MONG[plusTill.getMonth()]}.` : 'Пробные дни закончились.'} Подписка — ${(I.price || 1999).toLocaleString('ru-RU')} ₸ в месяц, оплата через Kaspi.</p>
+      ${I.code ? `<p class="note" style="margin:0">При оплате укажите в комментарии ваш код <b style="font-family:Unbounded,sans-serif;letter-spacing:1px">${esc(I.code)}</b> — так мы поймём, кому включить Plus.</p>` : ''}
+      <a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(I.pay_url || 'https://pay.kaspi.kz/pay/7qfmunyh')}" target="_blank" rel="noopener">${plusTill ? 'Продлить' : 'Оплатить'} в Kaspi — ${(I.price || 1999).toLocaleString('ru-RU')} ₸</a>
+      <p class="note" style="margin:0">После оплаты Plus продлится на 30 дней, Qaz пришлёт сообщение.</p></div>
     <button class="card fam-link" onclick="go('family')">${sec('fam', 'i-navy', 'Семья', '<span class="note" style="margin:0">' + (famNames().length ? famNames().length + 1 + ' чел.' : 'добавить') + ' ›</span>')}</button>
     <button class="card fam-link" onclick="go('cashback')">${sec('cb', 'i-gold', 'Кешбэк', '<span class="note" style="margin:0">' + (S && S.cashback && S.cashback.cards.length ? 'карт: ' + new Set(S.cashback.cards.map(c => c.bank)).size : 'вписать') + ' ›</span>')}</button>
     <form class="card" onsubmit="savePhone(event)"><h2>WhatsApp</h2>${wa}

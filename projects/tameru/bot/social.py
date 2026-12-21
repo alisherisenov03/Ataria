@@ -48,6 +48,10 @@ def clean_phone(v):
     return d if re.fullmatch(r"7\d{10}", d) else None
 
 
+TRIAL_DAYS = 3
+PLUS_PRICE = 1999
+KASPI_PAY_URL = "https://pay.kaspi.kz/pay/7qfmunyh"
+
 class SocialMixin:
     # ------------------------------------------------------------------ регистрация
     def signup(self, name, ref=None):
@@ -58,7 +62,23 @@ class SocialMixin:
         friend_of = self.by_code(ref)
         if friend_of:
             self.s.x("insert into referrals(user,friend,created,rewarded) values(?,?,?,0)", friend_of, uid, datetime.now().isoformat())
+        self.extend_plus(uid, TRIAL_DAYS)  # первые 3 дня Plus бесплатно
         return uid, self.s.new_token(uid, "app")
+
+    def activate_plus(self, who, days=30):
+        """Владелец подтвердил оплату Kaspi: продлить Plus по номеру телефона или коду из профиля."""
+        code = re.sub(r"[^0-9A-Fa-f]", "", str(who or ""))
+        uid = self.by_code(code) if len(code) == 6 else None
+        if not uid:
+            ph = clean_phone(who)
+            r = self.s.q("select id from users where phone=? or id=?", ph, ph) if ph else []
+            uid = r[0]["id"] if r else None
+        if not uid:
+            return None
+        self.extend_plus(uid, days)
+        until = self.s.user(uid)["plus_until"]
+        self.notify(uid, f"Оплата получена, спасибо! Qazna Plus работает до {until[8:10]}.{until[5:7]}.{until[:4]}.", "plus")
+        return {"user": uid, "plus_until": until}
 
     def _new_code(self):
         while True:
@@ -115,6 +135,8 @@ class SocialMixin:
             "joined": sum(1 for r in rows if r["rewarded"]),
             "plus_until": u.get("plus_until"),
             "need": REF_TX,
+            "pay_url": KASPI_PAY_URL,
+            "price": PLUS_PRICE,
         }
 
     # ------------------------------------------------------------------ рассылки и уведомления
