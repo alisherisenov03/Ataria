@@ -1,1 +1,3 @@
-{"cleanUrls": false, "headers": [{"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}]}]}
+{
+  "rewrites": [{"source": "/(.*)", "destination": "https://qazna-server-production.up.railway.app/$1"}]
+}
