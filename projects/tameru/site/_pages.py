@@ -235,8 +235,8 @@ PRICING = """
       </div>
       <div class="plan main">
         <h2>Qazna Plus</h2>
-        <div class="price">[ЦЕНА] ₸ <small>в месяц</small></div>
-        <p class="note">Первый месяц бесплатно</p>
+        <div class="price">1 999 ₸ <small>в месяц</small></div>
+        <p class="note">Первые 3 дня бесплатно</p>
         <ul><li>«Можно тратить сегодня» и прогноз до зарплаты</li><li>Рассрочки и напоминания о платежах</li><li>Безлимит копилок и семейный бюджет</li><li>Месячные сторис, аватар и награды</li></ul>
         <a class="btn jade" href="/app/">Попробовать Plus</a>
       </div>
@@ -460,8 +460,8 @@ PRICING_KK = """
       </div>
       <div class="plan main">
         <h2>Qazna Plus</h2>
-        <div class="price">[БАҒА] ₸ <small>айына</small></div>
-        <p class="note">Алғашқы ай тегін</p>
+        <div class="price">1 999 ₸ <small>айына</small></div>
+        <p class="note">Алғашқы 3 күн тегін</p>
         <ul><li>«Бүгін қанша жұмсауға болады» және жалақыға дейінгі болжам</li><li>Бөліп төлеулер және төлем туралы еске салулар</li><li>Шексіз жинақтар және отбасылық бюджет</li><li>Айлық сторис, аватар және марапаттар</li></ul>
         <a class="btn jade" href="/app/">Plus-ты байқап көру</a>
       </div>
