@@ -161,7 +161,8 @@ def process(payload, assistant, lock):
                     try:
                         heard = text = stt.transcribe(path, mime=(m["audio"].get("mime_type") or "audio/ogg").split(";")[0])
                     except Exception as e:
-                        print("STT error:", str(e)[:200], flush=True)
+                        detail = e.read().decode("utf-8", "replace")[:300] if hasattr(e, "read") else ""
+                        print("STT error:", str(e)[:200], detail, flush=True)
                         heard = text = ""
                     finally:
                         os.unlink(path)

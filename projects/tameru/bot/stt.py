@@ -8,7 +8,7 @@ import os
 import urllib.request
 import uuid
 
-KEY = os.environ.get("OPENAI_API_KEY", "")
+KEY = os.environ.get("OPENAI_API_KEY", "").strip().strip("\"'")  # лишние пробелы и кавычки при вставке
 MODEL = os.environ.get("QAZNA_STT_MODEL", "gpt-4o-mini-transcribe")
 MAX_BYTES = 3 * 1024 * 1024  # ~3 минуты голосового WhatsApp — длиннее не принимаем, чтобы не тратить лишнее
 # подсказка модели: как обычно звучат сообщения (суммы, категории, казахские слова)
