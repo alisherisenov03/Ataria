@@ -279,7 +279,7 @@ def test_cashback_jars_banks_offline():
     a.handle(me, "добавь в семью Ерлан муж", now)
     check(nlu.strip_noise("копилка машина 3000000 к 1 мая") == "машина", "«машина» — не месяц «мая»")
     r = a.handle(me, "семейная копилка отпуск 600000 к 1 июня", now)
-    check("семейную копилку *Отпуск*" in r[0]["text"], "семейная копилка создана")
+    check("семейную копилку *Отпуск*" in r[0].get("text", r[0].get("caption")), "семейная копилка создана")
     a.handle(me, "Ерлан отложил 50000 на отпуск", now)
     a.handle(me, "отложила 30000 на отпуск", now)
     st = a.state(me, now)
@@ -351,7 +351,35 @@ def test_social():
     print("ok  регистрация, приглашения, рассылки, привязка WhatsApp")
 
 
+def test_goal_names():
+    import goals
+    for n in ("пс5", "ПС 5", "ps5", "зы5", "playstation 5"):
+        assert goals.understand(n)["title"] == "PlayStation 5" and goals.understand(n)["art"] == "console", n
+    for n, k in {"плойка": "console", "велосепед": "bike", "квортира": "home", "ремонт квартиры": "repair", "стиральная машина": "appliance",
+                 "Кореяға саяхат": "korea", "sony телевизор": "tv", "айфон 16": "iphone", "шарм эль шейх": "egypt", "балкон": "", "психолог": "", "мечта": ""}.items():
+        assert goals.understand(n)["key"] == k, (n, goals.understand(n))
+    a = Assistant(Store(os.path.join(tempfile.mkdtemp(), "g.db")), tempfile.mkdtemp())
+    now = datetime(2026, 12, 22, 12)
+    u = "77010000099"
+    last = lambda: a.s.q("select * from goals where user=? order by id desc limit 1", u)[0]
+    a.s.touch(u) if hasattr(a.s, "touch") else a.handle(u, "привет", now)
+    for text, name, target in [("копилка пс 5 300 000", "PlayStation 5", 300000), ("хочу накопить на пс5 350000", "PlayStation 5", 350000),
+                               ("копилка «iPhone 16» 600000 к 1 марта", "iPhone 16", 600000), ("копилка «Кредит за ремонт» 90000", "Кредит за ремонт", 90000),
+                               ("копилка «зы5» 280000", "PlayStation 5", 280000), ("копилка iPhone 500000 к 1 марта", "iPhone", 500000)]:
+        a.s.x("delete from goals where user=?", u)
+        out = a.handle(u, text, now)
+        g = last()
+        assert (g["name"], g["target"]) == (name, target), (text, dict(g), out)
+    a.s.x("delete from goals where user=?", u)
+    a.handle(u, "копилка отпуск 400000", now); a.s.x("insert into goals(user,name,target,saved) values(?,?,?,0)", u, "PlayStation 5", 300000)
+    a.handle(u, "отложил 10000 на пс5", now); a.handle(u, "отложил 5 000 на плойку", now); a.handle(u, "отложил 7000 на «Отпуск»", now)
+    got = {g["name"]: g["saved"] for g in a.s.q("select * from goals where user=?", u)}
+    assert got == {"Отпуск": 7000, "PlayStation 5": 15000}, got
+    print("ok  копилки: «пс5», опечатки, картинки, пополнение по-разному названной цели")
+
+
 if __name__ == "__main__":
+    test_goal_names()
     test_nlu()
     test_month()
     test_kazakh()

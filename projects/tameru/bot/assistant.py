@@ -7,6 +7,7 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
+import goals
 import nlu
 import render
 from more import MoreMixin
@@ -69,7 +70,7 @@ PLUS_INTENTS = {"today", "inst_add", "inst_list", "bill_add", "bills_list", "fam
 
 
 MODEL_RE = re.compile(r"(?i)(?<!\w)(айфон|iphone|ифон|samsung|самсунг|galaxy|xiaomi|redmi|pixel|macbook|макбук|ipad|айпад|"
-                      r"playstation|ps|xbox|apple watch)\s?(s|a|z|pro|air)?\s?\d{1,2}(?!\d)(\s+(pro max|про макс|pro|про|plus|плюс|max|макс|ultra|ультра|mini|мини|air|fe))?(?!\w)")
+                      r"playstation|плейстейшн|ps|пс|зы(?=\s?[345])|xbox|apple watch)\s?(s|a|z|pro|air)?\s?\d{1,2}(?!\d)(\s+(pro max|про макс|pro|про|plus|плюс|max|макс|ultra|ультра|mini|мини|air|fe))?(?!\w)")
 
 
 class Assistant(SocialMixin, MoreMixin):
@@ -398,19 +399,22 @@ class Assistant(SocialMixin, MoreMixin):
                                 f"Еске салып отырамын: *{name}* {fmt(amount)} — әр айдың {day} жұлдызы.")}]
 
     def on_goal_add(self, uid, text, now, u):
-        target = nlu.money(text)
-        dl = nlu.deadline(text, now.date())
-        name = self.orig_case(nlu.strip_noise(text), text) or "Копилка"
-        model = MODEL_RE.search(text)  # «айфон 16 про», «PS5», «Samsung S25 Ultra» — номер модели не теряем
+        quoted = re.search(r"«([^»]+)»", text)
+        rest = text.replace(quoted.group(0), " ") if quoted else text
+        target = nlu.money(rest) if quoted else self.goal_money(text)
+        dl = nlu.deadline(rest, now.date())
+        name = quoted.group(1).strip() if quoted else self.orig_case(nlu.strip_noise(text), text) or "Копилка"
+        model = None if quoted else MODEL_RE.search(text)  # «айфон 16 про», «PS5», «Samsung S25 Ultra» — номер модели не теряем
         if model:
             name = re.sub(r"\s+", " ", model.group(0)).strip()
+        name = goals.understand(name)["title"] or name  # «пс5», «зы5», «плойка» → PlayStation 5
         if name == name.lower():
             name = name[:1].upper() + name[1:]
         if not target:
             return [{"text": self.L("Напишите цель и сумму: «копилка iPhone 500000 к 1 марта».",
                                     "Мақсат пен соманы жазыңыз: «iPhone-ға жинаймын 500000 1 наурызға дейін».")}]
-        fam = bool(re.search(r"(семейн|общ|для семьи|всей семьей|отбасы|ортақ)", nlu.norm(text)))
-        if fam:
+        fam = bool(re.search(r"(семейн|общ|для семьи|всей семьей|отбасы|ортақ)", nlu.norm(rest)))
+        if fam and not quoted:
             name = re.sub(r"(?i)(?<!\w)(семейн\w*|общ\w*|для семьи|всей семь[её]й|отбасы\w*|ортақ)(?!\w)", " ", name)
             name = re.sub(r"\s+", " ", name).strip() or "Семья"
             name = name[:1].upper() + name[1:]
@@ -424,7 +428,19 @@ class Assistant(SocialMixin, MoreMixin):
             weeks = max(1, (dl - now.date()).days / 7)
             msg += self.L(f"\nЧтобы успеть к {dl:%d.%m.%Y}, откладывайте *{fmt(target / weeks)} в неделю*.",
                           f"\n{dl:%d.%m.%Y} дейін үлгеру үшін аптасына *{fmt(target / weeks)}* салып отырыңыз.")
+        pic = goals.png(name)
+        if pic:  # в WhatsApp сразу показываем картинку цели
+            return [{"image": render.goal_card(self.out, name, target, pic), "caption": msg}]
         return [{"text": msg}]
+
+    @staticmethod
+    def goal_money(text):
+        """Сумма без номера модели: «пс 5 300 000» — это 300 000, а не 5 300 000."""
+        m = MODEL_RE.search(text)
+        if not m:
+            return nlu.money(text)
+        v = nlu.money(text[:m.start()] + " | " + text[m.end():])
+        return v or (nlu.money(text) if re.match(r"\s?\d{3}(?!\d)", text[m.end():]) else None)  # «на iphone 16 000»
 
     @staticmethod
     def orig_case(name, text):
@@ -507,15 +523,23 @@ class Assistant(SocialMixin, MoreMixin):
                  + self.L(f"\nВсего: *{fmt(total)}*", f"\nБарлығы: *{fmt(total)}*")}]
 
     def find_goal(self, uid, text):
-        goals = self.s.q("select * from goals where user=?", uid)
+        rows = self.s.q("select * from goals where user=?", uid)
         t = nlu.norm(text)
-        for g in goals:
+        quoted = re.search(r"«([^»]+)»", t)
+        exact = [g for g in rows if quoted and nlu.norm(g["name"]) == quoted.group(1).strip()]
+        if exact:
+            return exact[0]
+        alike = [(goals.same(quoted.group(1) if quoted else t, g["name"]), g) for g in rows]  # «на пс5» → «PlayStation 5»
+        if any(k == 2 for k, _ in alike):
+            return next(g for k, g in alike if k == 2)
+        for g in rows:
             if nlu.norm(g["name"]) in t or any(w in t for w in nlu.norm(g["name"]).split() if len(w) > 2):
                 return g
-        return goals[0] if len(goals) == 1 else None
+        near = [g for k, g in alike if k]
+        return near[0] if len(near) == 1 else rows[0] if len(rows) == 1 else None
 
     def on_goal_dep(self, uid, text, now, u):
-        amount = nlu.money(text)
+        amount = nlu.money(re.sub(r"«[^»]*»", " ", text)) if "«" in text else self.goal_money(text)
         g = self.find_goal(uid, text)
         if not amount:
             return [{"text": self.L("Сколько отложить? Например: «отложила 16000 на iPhone».", "Қанша салу керек? Мысалы: «iPhone-ға 16000 салдым».")}]
@@ -602,11 +626,11 @@ class Assistant(SocialMixin, MoreMixin):
                  "caption": self.L("В месяц", "Айына") + f": {fmt(sum(i['monthly'] for i in items))}."}]
 
     def on_goals_list(self, uid, text, now, u):
-        goals = self.s.q("select * from goals where user=?", uid)
-        if not goals:
+        rows = self.s.q("select * from goals where user=?", uid)
+        if not rows:
             return [{"text": self.L("Копилок нет. Создайте: «копилка отпуск 300000 к 1 июня».",
                                     "Жинақ жоқ. Ашыңыз: «демалысқа жинаймын 300000 1 маусымға дейін».")}]
-        return [{"image": render.goals_card(self.out, goals), "caption": self.L("Ваши копилки.", "Сіздің жинақтарыңыз.")}]
+        return [{"image": render.goals_card(self.out, rows), "caption": self.L("Ваши копилки.", "Сіздің жинақтарыңыз.")}]
 
     def on_bills_list(self, uid, text, now, u):
         b = self.budget(uid, now)

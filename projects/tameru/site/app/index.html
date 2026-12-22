@@ -54,7 +54,9 @@ h1{font-size:22px}h2{font-size:16px}
 .jar .body{position:relative;width:70px;height:96px;border:3px solid var(--ink);border-radius:18px;background:#EEF7F3;overflow:hidden}
 .jar .body i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:12px;background:var(--jade)}
 .jar .art{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:-4px 0 2px}
-.jar .art~.lid,.jar .art~.lid+.body{display:none}
+.art.emo{display:grid;place-items:center;font-size:56px;line-height:1;background:linear-gradient(160deg,#DDF3EA,#C3E6DA)}
+.guess{display:flex;align-items:center;gap:12px;background:#EEF7F3;border-radius:16px;padding:8px}.guess[hidden]{display:none}
+.guess .art{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;flex:none}.guess .art.emo{font-size:36px}
 .jar .bar{width:100%;height:10px;border-radius:6px;background:#EEF2F8;overflow:hidden}.jar .bar i{display:block;height:100%;border-radius:6px}
 .jar b{font-size:14px}.jar span{font-size:12px;color:var(--muted)}
 .jar .pct{font-family:Unbounded,sans-serif;font-size:18px;color:var(--ink)}
@@ -469,18 +471,32 @@ function addBill(sub) {
   if (sub) billKind($('.sheet-bg'), 'Подписка');
 }
 window.goalKind = (bg, v) => { const dep = v === 'Пополнить'; bg.querySelector('[data-k=new]').hidden = dep; bg.querySelector('[data-k=dep]').hidden = !dep; bg.querySelector('[name=name]').required = !dep; };
+let guessT;
+function guessGoal(inp) {  // подсказка в форме: пишут «пс5» — сразу видно картинку и как назовём копилку
+  clearTimeout(guessT);
+  const box = inp.closest('form').querySelector('.guess'), n = inp.value.trim();
+  if (n.length < 2) { box.hidden = true; return; }
+  guessT = setTimeout(async () => {
+    try {
+      const g = await (await fetch('/api/goalart?name=' + encodeURIComponent(n))).json();
+      if (inp.value.trim() !== n) return;
+      box.hidden = !g.key;
+      if (g.key) box.innerHTML = artPic(g) + `<b>${esc(g.title || n[0].toUpperCase() + n.slice(1))}</b>`;
+    } catch (e) { box.hidden = true; }
+  }, 250);
+}
 function addGoal(dep, pick, fam) {
   const has = S && S.goals.length, fn = famNames(), gi = has && pick ? Math.max(0, S.goals.findIndex(g => g.name === pick)) : 0;
   sheet('Копилка', (has ? chips(['Новая', 'Пополнить'], 'goalKind', dep ? 1 : 0) : '')
-    + `<div data-k="new" ${dep && has ? 'hidden' : ''} class="stack">${fn.length ? `<p class="lab">Чья копилка</p>${chips(['Моя', 'Семейная'], '', fam ? 1 : 0, 'own')}` : ''}${field('На что копим', 'name', 'placeholder="отпуск" maxlength="40"' + (dep && has ? '' : ' required'))}${money('Сколько нужно', 'target').replace(' required', '')}${field('К какой дате (необязательно)', 'when', 'type="date"')}</div>`
+    + `<div data-k="new" ${dep && has ? 'hidden' : ''} class="stack">${fn.length ? `<p class="lab">Чья копилка</p>${chips(['Моя', 'Семейная'], '', fam ? 1 : 0, 'own')}` : ''}${field('На что копим', 'name', 'placeholder="пс5, отпуск, машина" maxlength="40" oninput="guessGoal(this)"' + (dep && has ? '' : ' required'))}<div class="guess" hidden aria-live="polite"></div>${money('Сколько нужно', 'target').replace(' required', '')}${field('К какой дате (необязательно)', 'when', 'type="date"')}</div>`
     + (has ? `<div data-k="dep" ${dep ? '' : 'hidden'} class="stack"><div class="chips" data-g="goal">${S.goals.map((g, i) => `<button type="button" class="chip" data-v="${esc(g.name)}" aria-pressed="${i === gi}">${esc(g.name)}</button>`).join('')}</div>${money('Сколько отложили', 'dep').replace(' required', '')}${fn.length ? `<p class="lab">Кто положил</p>${chips(['Я', ...fn], '', 0, 'gwho')}` : ''}</div>` : ''),
     bg => {
       const isDep = has && bg.querySelector('[data-k=dep]').hidden === false;
-      if (isDep) { const s = num(bg, 'dep'), g = picked(bg, 'goal'), w = picked(bg, 'gwho'); return s > 0 && g && (w && w !== 'Я' ? `${w} отложил ${s} на ${g}` : `отложила ${s} на ${g}`); }
-      const n = val(bg, 'name').replace(/\d/g, '').trim(), t = num(bg, 'target'), w = val(bg, 'when');
+      if (isDep) { const s = num(bg, 'dep'), g = picked(bg, 'goal'), w = picked(bg, 'gwho'); return s > 0 && g && (w && w !== 'Я' ? `${w} отложил ${s} на «${g}»` : `отложил ${s} на «${g}»`); }
+      const n = val(bg, 'name').replace(/[«»]/g, '').trim(), t = num(bg, 'target'), w = val(bg, 'when');
       if (!n || !(t > 0)) return '';
       const d = w ? new Date(w + 'T12:00') : null;
-      return `${picked(bg, 'own') === 'Семейная' ? 'семейная ' : ''}копилка ${n} ${t}` + (d && !isNaN(d) ? ` к ${d.getDate()} ${MONG[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` : '');
+      return `${picked(bg, 'own') === 'Семейная' ? 'семейная ' : ''}копилка «${n}» ${t}` + (d && !isNaN(d) ? ` к ${d.getDate()} ${MONG[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` : '');
     }, 'Сохранить');
   // у «Пополнить» свой ряд чипов: отдельный обработчик выбора
 }
@@ -850,39 +866,19 @@ function addDeposit(move) {
   sheet('Депозит', field('Банк или название', 'name', 'placeholder="Kaspi"') + field('Сколько лежит, ₸', 'sum', 'inputmode="numeric" placeholder="500 000"') + field('Ставка, % годовых (необязательно)', 'rate', 'inputmode="decimal" placeholder="14"'),
     bg => { const n = val(bg, 'name').replace(/\d/g, '').trim(), s = num(bg, 'sum'), r = val(bg, 'rate').replace(',', '.'); return n && s > 0 && `депозит ${n} ${s}${parseFloat(r) > 0 ? ' ' + parseFloat(r) + '%' : ''}`; }, 'Сохранить');
 }
-// картинка копилки по её названию: «айфон 16» → телефон, «Турция» → Турция, «отпуск» → пляж.
-// Порядок важен: страна и город раньше общего «отпуска».
-const GOAL_ART = [
-  ['turkey', /турц|стамбул|анталь|алань|türk|turkey/], ['uae', /оаэ|дубай|эмират|абу.?даби|dubai/],
-  ['thailand', /таиланд|тайланд|пхукет|бангкок|паттай|thai/], ['georgia', /грузи|батуми|тбилиси/],
-  ['egypt', /егип|шарм|хургад/], ['japan', /япони|токио|japan/], ['korea', /коре|сеул|korea/],
-  ['china', /китай|пекин|шанха|қытай|china/], ['italy', /итали|рим\b|венеци|милан|italy/], ['france', /франц|париж|paris/],
-  ['maldives', /мальдив/], ['bali', /бали|индонез/], ['vietnam', /вьетнам|нячанг|фукуок/],
-  ['usa', /сша|америк|нью.?йорк|usa/], ['uk', /англи|лондон|британ|london/], ['kz', /бурабай|боровое|алаколь|чарын|шымбулак|медеу/],
-  ['iphone', /айфон|iphone|ифон/], ['phone', /телефон|смартфон|самсунг|samsung|xiaomi|сяоми|redmi/],
-  ['laptop', /ноут|макбук|macbook|компьютер|\bпк\b|ipad|айпад|планшет/], ['console', /playstation|плейстейшн|ps ?5|приставк|xbox/],
-  ['car', /машин|авто|тачк|көлік|toyota|камри|кредит на авто/], ['home', /квартир|дом\b|дом |ипотек|жиль|үй|первоначальн/],
-  ['wedding', /свадьб|үйлену|той\b|кыз узату|қыз ұзату/], ['study', /учёб|учеб|универ|курс|оқу|образован|контракт/],
-  ['baby', /ребён|ребен|детск|малыш|бала|роды/], ['health', /зуб|лечен|операц|здоров|брекет/], ['gift', /подар|сыйлық/],
-  ['plane', /самол|билет|перел|авиа/], ['beach', /путешеств|отпуск|отдых|поездк|тур\b|море|пляж|саяхат|демалыс/],
-];
-const ART_READY = new Set(['baby','bali','beach','car','china','console','egypt','france','georgia','gift','health','home','iphone','italy','japan','korea','kz','laptop','maldives','phone','plane','study','thailand','turkey','uae','uk','usa','vietnam','wedding']); // ключи, для которых уже нарисованы картинки в /brand/goals/
-function goalArt(name) {
-  const n = String(name || '').toLowerCase();
-  const hit = GOAL_ART.find(([, re]) => re.test(n));
-  return hit && ART_READY.has(hit[0]) ? hit[0] : '';
-}
-const artImg = (name, p, c) => { const k = goalArt(name); return k ? `<img class="art" src="/brand/goals/${k}.webp" alt=""><div class="bar"><i style="width:${p}%;background:${c}"></i></div>` : ''; };
+// картинку цели подбирает сервер (bot/goals.py): «пс5» → PlayStation, «Турция» → Турция; нет картинки — значок
+const artPic = g => g.art ? `<img class="art" src="/brand/goals/${g.art}.webp" alt="">` : `<div class="art emo" aria-hidden="true">${g.emoji || '🎯'}</div>`;
+const artImg = (g, p, c) => `${artPic(g)}<div class="bar"><i style="width:${p}%;background:${c}"></i></div>`;
 
 function goalsMain() {
   if (!S.goals.length) {
-    const jar = (n, sv, tg, c, dl) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar">${artImg(n, p, c)}<div class="lid"></div><div class="body"><i style="height:${p}%;background:${c}"></i></div><div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
+    const jar = (n, sv, tg, c, dl, art) => { const p = Math.round(sv * 100 / tg); return `<div class="jar ex-jar">${artImg({art}, p, c)}<div class="pct">${p}%</div><b>${n}</b><span>${fmt(sv)} из ${fmt(tg)}</span><span>${dl}</span></div>`; };
     return `<div class="card pose-card"><img src="/brand/qaz-praise.png" alt=""><div>Так будут выглядеть ваши копилки. Начните свою — на что хотите накопить?</div></div>
-      <div class="ex" style="padding:10px">${EXT}<div class="jars">${jar('iPhone 16', 210000, 600000, CATC[0], 'к маю')}${jar('Отпуск', 90000, 400000, CATC[1], 'к июлю')}</div></div>
+      <div class="ex" style="padding:10px">${EXT}<div class="jars">${jar('iPhone 16', 210000, 600000, CATC[0], 'к маю', 'iphone')}${jar('Отпуск', 90000, 400000, CATC[1], 'к июлю', 'beach')}</div></div>
       ${exStart('Начать свою копилку', 'addGoal()')}<p class="note" style="text-align:center">Примеры исчезнут, когда создадите первую копилку.</p>`;
   }
   let h = '<div class="jars">';
-  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar">${artImg(g.name, p, [CATC[0], CATC[1], CATC[2]][k % 3])}<div class="lid"></div><div class="body"><i style="height:${p}%;background:${[CATC[0], CATC[1], CATC[2]][k % 3]}"></i></div><div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
+  S.goals.forEach((g, k) => { const p = Math.min(100, Math.round(g.saved * 100 / g.target)); h += `<div class="jar">${artImg(g, p, [CATC[0], CATC[1], CATC[2]][k % 3])}<div class="pct">${p}%</div><b>${esc(g.name)}</b>${g.family ? '<span class="fam-tag">семейная</span>' : ''}<span>${fmt(g.saved)} из ${fmt(g.target)}</span>${g.deadline ? '<span>к ' + new Date(g.deadline).toLocaleDateString('ru-RU') + '</span>' : ''}</div>`; });
   const done = S.goals.some(g => g.saved >= g.target);
   return h + `</div><div class="two"><button class="go" onclick="addGoal(1)">Пополнить</button><button class="ghost" style="height:52px" onclick="addGoal()">Новая копилка</button></div>
     <div class="card pose-card"><img src="/brand/${done ? 'qaz-joy' : 'qaz-praise'}.png" alt=""><div>${done ? 'Цель достигнута — вы молодец!' : 'Хорошо идёте! Даже небольшие суммы каждую неделю двигают цель.'}</div></div>`;

@@ -34,6 +34,7 @@ from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import avatar3d
+import goals
 import render
 import whatsapp
 from assistant import Assistant
@@ -327,6 +328,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, A.take_inbox(uid))
         if p == "/api/cbref":  # справочник кешбэка банков РК (собран по сайтам банков, с датой и источником)
             return self._file(os.path.join(HERE, "cashback_kz.json"))
+        if p == "/api/goalart":  # форма копилки: пока человек печатает «пс5», показываем картинку
+            return self._send(200, goals.understand(qs.get("name", "")[:60]))
         if p == "/api/health":
             return self._send(200, {"ok": True})
         if p == "/chat" and not PROD:

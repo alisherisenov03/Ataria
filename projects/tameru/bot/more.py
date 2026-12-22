@@ -6,6 +6,7 @@ import re
 import secrets
 from datetime import date, datetime, timedelta
 
+import goals
 import nlu
 import receipt
 
@@ -159,6 +160,8 @@ class CashbackMixin:
         for g in self.s.q("select * from goals where user=?", hid):
             by = self.s.q("select member, sum(amount) s from tx where user=? and kind='save' and note=? group by member order by s desc", hid, g["name"])
             g = dict(g)
+            pic = goals.understand(g["name"])
+            g["art"], g["emoji"] = pic["art"], pic["emoji"]
             g["by"] = [{"name": r["member"] or owner, "sum": r["s"]} for r in by]
             out.append(g)
         return out

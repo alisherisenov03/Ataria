@@ -33,7 +33,7 @@ KK = {
     "Ближайшие платежи": "Жақын төлемдер", "Платежей до зарплаты нет": "Жалақыға дейін төлем жоқ",
     "Расходы за неделю": "Апталық шығындар", "неделя": "апта", "Отличная неделя — так держать!": "Тамаша апта — осылай жалғастырыңыз!",
     "Со следующей недели покажу сравнение": "Келесі аптадан бастап салыстырып көрсетемін",
-    "Рассрочки и кредиты": "Бөліп төлеулер мен несиелер", "Платить в месяц": "Айына төлеу", "Мои копилки": "Менің жинақтарым",
+    "Рассрочки и кредиты": "Бөліп төлеулер мен несиелер", "Платить в месяц": "Айына төлеу", "Мои копилки": "Менің жинақтарым", "Новая копилка": "Жаңа жинақ",
     "ежемесячно": "ай сайын", "Деньги под присмотром · Qazna": "Ақшаңыз бақылауда · Qazna",
     "Продукты": "Азық-түлік", "Кафе и доставка": "Кафе және жеткізу", "Транспорт": "Көлік", "Дом и связь": "Үй және байланыс",
     "Дети": "Балалар", "Здоровье": "Денсаулық", "Одежда": "Киім", "Развлечения": "Ойын-сауық", "Подарки": "Сыйлықтар",
@@ -314,7 +314,34 @@ def inst_card(out, items, now):
     return _save(surf, out, "inst")
 
 
+def picture(cr, path, x, y, w, h, r):
+    """Картинка цели в скруглённой рамке, обрезка по центру."""
+    img = cairo.ImageSurface.create_from_png(path)
+    iw, ih = img.get_width(), img.get_height()
+    k = max(w / iw, h / ih)
+    cr.save()
+    rrect(cr, x, y, w, h, r)
+    cr.clip()
+    cr.translate(x + (w - iw * k) / 2, y + (h - ih * k) / 2)
+    cr.scale(k, k)
+    cr.set_source_surface(img, 0, 0)
+    cr.paint()
+    cr.restore()
+
+
+def goal_card(out, name, target, pic):
+    surf, cr = _new()
+    header(cr, "Новая копилка")
+    card(cr, 64, 230, S - 128, 740, r=48)
+    picture(cr, pic, 96, 262, S - 192, 500, 36)
+    text(cr, name, S / 2, 845, 54, INK, bold=True, display=True, align="center", maxw=S - 220)
+    text(cr, fmt(target), S / 2, 915, 38, JADE, bold=True, align="center")
+    footer(cr)
+    return _save(surf, out, "goal")
+
+
 def goals_card(out, goals):
+    import goals as G
     surf, cr = _new()
     header(cr, "Мои копилки")
     n = min(3, len(goals))
@@ -323,6 +350,13 @@ def goals_card(out, goals):
         x = 64 + k * (gw + 24)
         card(cr, x, 240, gw, 600)
         frac = min(1, g["saved"] / g["target"]) if g["target"] else 0
+        pic = G.png(g["name"])
+        if pic:
+            ph = min(300, (gw - 32) * 0.95)
+            picture(cr, pic, x + 16, 256, gw - 32, ph, 28)
+            bar(cr, x + 24, 590, gw - 48, 22, frac, [JADE, GOLD, CAT_COLORS[2]][k])
+            goal_text(cr, g, frac, x, gw)
+            continue
         jx, jy, jw, jh = x + gw / 2 - 90, 300, 180, 300
         rrect(cr, jx + 40, jy - 30, 100, 26, 10)
         cr.set_source_rgb(*INK)
@@ -338,8 +372,12 @@ def goals_card(out, goals):
             rrect(cr, jx + 8, jy + jh - 8 - fh, jw - 16, fh, min(32, fh / 2))
             cr.set_source_rgb(*[JADE, GOLD, CAT_COLORS[2]][k])
             cr.fill()
-        text(cr, f"{frac * 100:.0f}%", x + gw / 2, 680, 48, INK, bold=True, display=True, align="center")
-        text(cr, g["name"], x + gw / 2, 740, 32, INK, bold=True, align="center", maxw=gw - 30)
-        text(cr, f"{fmt(g['saved'])} из {fmt(g['target'])}", x + gw / 2, 790, 22, MUTED, align="center", maxw=gw - 30)
+        goal_text(cr, g, frac, x, gw)
     footer(cr)
     return _save(surf, out, "goals")
+
+
+def goal_text(cr, g, frac, x, gw):
+    text(cr, f"{frac * 100:.0f}%", x + gw / 2, 680, 48, INK, bold=True, display=True, align="center")
+    text(cr, g["name"], x + gw / 2, 740, 32, INK, bold=True, align="center", maxw=gw - 30)
+    text(cr, f"{fmt(g['saved'])} из {fmt(g['target'])}", x + gw / 2, 790, 22, MUTED, align="center", maxw=gw - 30)
