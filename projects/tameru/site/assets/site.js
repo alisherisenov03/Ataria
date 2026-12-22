@@ -1,5 +1,11 @@
 // Qazna — общий скрипт сайта: переходы между страницами, диалог на первом экране, переключатель языка.
 (() => {
+  const qhit = kind => { try {  // счётчик посетителей Qazna: без cookies, только случайный номер браузера
+    let v = localStorage.qaznaVid; if (!v) { v = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); localStorage.qaznaVid = v; }
+    const q = new URLSearchParams(location.search), ref = document.referrer && new URL(document.referrer).origin !== location.origin ? document.referrer : '';
+    navigator.sendBeacon('/api/hit', JSON.stringify({vid: v, kind, path: location.pathname, ref, utm: q.get('utm_source') || '', owner: localStorage.qaznaAdmin || localStorage.qaznaOwner ? 1 : 0}));
+  } catch (e) {} };
+  qhit('view');
   // Сайт — только для знакомства. Пригласительная ссылка (?r=…) запоминается для регистрации в приложении.
   // Кто уже пользуется приложением (или открыл его с главного экрана), сразу попадает в приложение.
   try {
@@ -67,6 +73,7 @@
   const sq = new URLSearchParams(location.search);
   fetch('/api/config?from=site' + (sq.get('utm_source') ? '&' + ['utm_source', 'utm_medium', 'utm_campaign'].map(k => k + '=' + encodeURIComponent(sq.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => {
     if (!c.wa) return;
+    document.querySelectorAll('[data-wa]').forEach(a => a.addEventListener('click', () => qhit('wa')));
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + c.wa + '?text=' + encodeURIComponent(document.documentElement.lang === 'kk' ? 'Сәлем, Qaz!' : 'Привет, Qaz!'); });
   }).catch(() => {});
 

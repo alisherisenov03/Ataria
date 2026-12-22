@@ -165,6 +165,60 @@ def reminder_loop():
         time.sleep(60)
 
 
+# ---------- свой счётчик посетителей: без cookies и личных данных, роботы и владелец не считаются
+BOT_UA = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|meta-external|headless|curl|python|wget|preview|lighthouse|pingdom|monitor", re.I)
+KZ = timedelta(hours=5)  # время Казахстана
+
+
+def hit_source(ua, ref, utm):
+    t = (utm or "").lower() + " " + (ref or "").lower()
+    for key, name in (("instagram", "Instagram"), ("facebook", "Facebook"), ("fb.", "Facebook"), ("tiktok", "TikTok"),
+                      ("google", "Google"), ("yandex", "Яндекс"), ("whatsapp", "WhatsApp"), ("wa.me", "WhatsApp"),
+                      ("t.me", "Telegram"), ("telegram", "Telegram"), ("threads", "Threads")):
+        if key in t:
+            return name
+    if "Instagram" in ua:
+        return "Instagram"
+    if "FBAN" in ua or "FBAV" in ua:
+        return "Facebook"
+    if ref and "qazna" not in ref and "railway" not in ref:
+        return re.sub(r"^https?://(www\.)?", "", ref).split("/")[0][:40]
+    return "прямой заход" if not ref else ""
+
+
+def hit_device(ua):
+    return "iPhone" if "iPhone" in ua or "iPad" in ua else "Android" if "Android" in ua else "компьютер"
+
+
+def visitors_text(s):
+    now = datetime.utcnow() + KZ
+    today, yday = now.strftime("%Y-%m-%d"), (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    week = (now - timedelta(days=6)).strftime("%Y-%m-%d")
+
+    def uniq(cond, *a):
+        return s.q(f"select count(distinct vid) n from hits where owner=0 and {cond}", *a)[0]["n"]
+    out = ["Посетители (без вас и роботов):",
+           f"• сегодня — {uniq('day=?', today)} чел., вчера — {uniq('day=?', yday)}, за 7 дней — {uniq('day>=?', week)}",
+           f"• нажали «Написать Qaz» за 7 дней — {uniq('day>=? and kind=?', week, 'wa')}, открыли приложение — {uniq('day>=? and kind=?', week, 'app')}"]
+    src = s.q("select src, count(*) n from (select vid, (select h2.src from hits h2 where h2.vid=h.vid and h2.owner=0 and h2.src!='' "
+              "order by h2.id limit 1) src from hits h where owner=0 and day>=? group by vid) where src is not null group by src order by n desc", week)
+    if src:
+        out.append("• откуда (7 дней): " + ", ".join(f"{r['src']} {r['n']}" for r in src))
+    dev = s.q("select dev, count(distinct vid) n from hits where owner=0 and day>=? group by dev order by n desc", week)
+    if dev:
+        out.append("• устройства: " + ", ".join(f"{r['dev']} {r['n']}" for r in dev))
+    last = s.q("select vid, max(ts) t2, group_concat(distinct kind) k, max(src) src, max(dev) dev, count(*) n "
+               "from hits where owner=0 group by vid, day order by t2 desc limit 10")
+    if last:
+        out += ["", "Последние посетители (время Алматы):"] + [
+            f"• {r['t2'][5:16].replace('T', ' ')} — {r['dev']}, {r['src'] or 'прямой заход'}, просмотров {r['n']}"
+            + (", нажал «Написать Qaz»" if "wa" in (r["k"] or "") else "") + (", открыл приложение" if "app" in (r["k"] or "") else "")
+            for r in last]
+    else:
+        out += ["", "Посетителей пока нет — счётчик работает с 22 декабря."]
+    return out
+
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json; charset=utf-8"):
         if isinstance(body, (dict, list)):
@@ -304,6 +358,22 @@ class H(BaseHTTPRequestHandler):
             self._send(200, {"ok": True})  # Meta ждёт быстрый ответ
             threading.Thread(target=whatsapp.process, args=(json.loads(raw or b"{}"), A, LOCK), daemon=True).start()
             return
+        if u.path == "/api/hit":  # просмотр страницы / нажатие «Написать Qaz» / открытие приложения
+            ua = self.headers.get("User-Agent", "")
+            try:
+                d = json.loads(raw[:2000] or b"{}")
+            except ValueError:
+                d = {}
+            vid = re.sub(r"[^0-9a-z]", "", str(d.get("vid") or ""))[:24]
+            kind = d.get("kind") if d.get("kind") in ("view", "wa", "app") else "view"
+            if vid and not BOT_UA.search(ua):
+                ref = str(d.get("ref") or "")[:200]
+                now = datetime.utcnow() + KZ
+                with LOCK:
+                    A.s.x("insert into hits(ts,day,vid,kind,path,src,dev,owner) values(?,?,?,?,?,?,?,?)", now.isoformat(timespec="seconds"),
+                          now.strftime("%Y-%m-%d"), vid, kind, str(d.get("path") or "")[:80], hit_source(ua, ref, str(d.get("utm") or "")[:40]),
+                          hit_device(ua), 1 if d.get("owner") else 0)
+            return self._send(204, "", "text/plain")
         if u.path == "/api/pay":
             # Присылает команда «Транзакция» на iPhone после оплаты Apple Pay. Ключ — в адресе.
             uid = A.s.token_user(qs.get("key"), "pay")
@@ -337,7 +407,8 @@ class H(BaseHTTPRequestHandler):
                            "coalesce(sum(plus_until >= date('now')),0) plus from users")[0]
                 lines = [f"Клиентов: WhatsApp {us['wa']}, сайт {us['web']}. С активным Plus или пробным периодом: {us['plus']}.", "",
                          "Переходы по меткам:"] + [f"• {r['kind']}: {r['source']} / {r['medium'] or '—'}{' / ' + r['campaign'] if r['campaign'] else ''} — {r['n']}" for r in rows]
-                return self._send(200, {"text": "\n".join(lines if rows else lines[:2] + ["Переходов по меткам пока нет."])})
+                lines = lines if rows else lines[:2] + ["Переходов по меткам пока нет."]
+                return self._send(200, {"text": "\n".join(visitors_text(A.s) + [""] + lines)})
             if act == "pending":  # клиенты написали «оплатил», ждут подтверждения
                 rows = A.s.q("select p.user, p.plan, p.ts, p.status, p.receipt, p.note, u.name, u.ref_code code from payreq p "
                              "left join users u on u.id=p.user where p.status='wait' or (p.status='auto' and p.ts >= date('now','-7 day')) "

@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2B544;outline-offse
 </main><script>
 const $ = id => document.getElementById(id);
 $('key').value = localStorage.qaznaAdmin || '';
+localStorage.qaznaOwner = '1';  // этот браузер — владельца, в счётчик посетителей не попадает
 const PLAN = {plus: 'Plus — 1 999 ₸', fam2: 'Семья до 2 — 3 990 ₸', fam5: 'Семья до 5 — 5 990 ₸'};
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function pending(keep) {

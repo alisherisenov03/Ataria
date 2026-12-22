@@ -227,6 +227,12 @@ let TOK = (() => {
 const uid = qs.get('user') || localStorage.tameruUser || (localStorage.tameruUser = 'app-' + Math.random().toString(36).slice(2, 8));
 localStorage.tameruUser = uid;
 let WA_NUMBER = ''; // номер Qaz в WhatsApp: сервер отдаёт его, только когда бот подключён
+const qhit = kind => { try {  // счётчик посетителей Qazna: без cookies, только случайный номер браузера
+  let v = localStorage.qaznaVid; if (!v) { v = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); localStorage.qaznaVid = v; }
+  const q = new URLSearchParams(location.search), ref = document.referrer && new URL(document.referrer).origin !== location.origin ? document.referrer : '';
+  navigator.sendBeacon('/api/hit', JSON.stringify({vid: v, kind, path: location.pathname, ref, utm: q.get('utm_source') || '', owner: localStorage.qaznaAdmin || localStorage.qaznaOwner ? 1 : 0}));
+} catch (e) {} };
+qhit('app');
 fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { HERO3D = !!c.hero3d; if (c.wa) WA_NUMBER = c.wa; if (c.wa || HERO3D) render(); }).catch(() => {});
 // иконка на главном экране (на iPhone у неё своё хранилище) открывает приложение сразу со входом
 const setManifest = () => { const l = document.querySelector('link[rel=manifest]'); if (l && TOK) l.href = '/manifest.webmanifest?t=' + encodeURIComponent(TOK); };
