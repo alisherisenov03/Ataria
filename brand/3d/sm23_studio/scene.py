@@ -7,6 +7,39 @@ FPS=24; SHOTS=[('logo',0,48),('dial',48,108),('orbit',108,288)]; TOTAL=288
 def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
 def lerp(a,b,t): return a+(b-a)*t
 def look(o,p): o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
+def backdrop():
+    """цилиндр-задник: золотое свечение (идёт за камерой) + размытые огни (стоят на месте и плывут при облёте)"""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=256,radius=430,depth=700,location=(0,0,350),end_fill_type='NOTHING'); o=bpy.context.object; o.name='backdrop'; bpy.ops.object.shade_smooth()
+    m=bpy.data.materials.new('m_back'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; N.clear(); o.data.materials.append(m)
+    def V(x): return x
+    def M(op,*a):
+        q=N.new('ShaderNodeMath'); q.operation=op
+        for i,v in enumerate(a):
+            if isinstance(v,(int,float)): q.inputs[i].default_value=v
+            else: L.new(v,q.inputs[i])
+        return q.outputs[0]
+    g=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],s.inputs[0]); x,y,z=s.outputs
+    ca=N.new('ShaderNodeValue'); ca.name='cam'; k=N.new('ShaderNodeValue'); k.name='gain'
+    # косинус угла к точке за товаром
+    c=M('DIVIDE',M('ADD',M('MULTIPLY',x,M('COSINE',ca.outputs[0])),M('MULTIPLY',y,M('SINE',ca.outputs[0]))),430.0)
+    an=M('ARCCOSINE',M('MINIMUM',M('MAXIMUM',c,-1.0),1.0))
+    def ga(sa,z0,sz): return M('EXPONENT',M('MULTIPLY',-1.0,M('ADD',M('POWER',M('DIVIDE',an,sa),2.0),M('POWER',M('ABSOLUTE',M('DIVIDE',M('SUBTRACT',z,z0),sz)),2.0))))
+    halo=M('ADD',M('MULTIPLY',ga(.17,72.0,58.0),.15),M('MULTIPLY',ga(.36,85.0,115.0),.028))
+    lo=N.new('ShaderNodeMapRange'); lo.interpolation_type='SMOOTHSTEP'; L.new(z,lo.inputs[0]); lo.inputs[1].default_value=-5; lo.inputs[2].default_value=62; halo=M('MULTIPLY',halo,lo.outputs[0])
+    # огни
+    th=M('ARCTAN2',y,x); co=N.new('ShaderNodeCombineXYZ'); L.new(M('MULTIPLY',th,430.0/62),co.inputs[0]); L.new(M('DIVIDE',z,62.0),co.inputs[1])
+    tot=None
+    for sc_,seed,r,br in ((1.0,0.0,.20,.17),(1.7,7.3,.17,.13)):
+        v=N.new('ShaderNodeTexVoronoi'); v.voronoi_dimensions='3D'; v.inputs['Scale'].default_value=sc_; v.inputs['Randomness'].default_value=.85
+        ad=N.new('ShaderNodeCombineXYZ'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(co.outputs[0],sp.inputs[0]); L.new(M('ADD',sp.outputs[0],seed),ad.inputs[0]); L.new(sp.outputs[1],ad.inputs[1]); v.voronoi_dimensions='2D'; L.new(ad.outputs[0],v.inputs['Vector'])
+        cs=N.new('ShaderNodeSeparateColor'); L.new(v.outputs['Color'],cs.inputs[0])
+        rad=M('MULTIPLY',r,M('ADD',.55,M('MULTIPLY',cs.outputs[1],.7)))
+        mr=N.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; L.new(v.outputs['Distance'],mr.inputs[0]); L.new(rad,mr.inputs[1]); L.new(M('MULTIPLY',rad,.5),mr.inputs[2])
+        d=M('MULTIPLY',mr.outputs[0],M('MULTIPLY',M('GREATER_THAN',cs.outputs[0],.6),M('MULTIPLY',br,M('ADD',.25,cs.outputs[2]))))
+        tot=d if tot is None else M('ADD',tot,d)
+    fade=M('MULTIPLY',lo.outputs[0],M('EXPONENT',M('MULTIPLY',-1.0,M('POWER',M('ABSOLUTE',M('DIVIDE',M('SUBTRACT',z,105.0),90.0)),2.0))))
+    e=N.new('ShaderNodeEmission'); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(1,.40,.10,1); mx.inputs[7].default_value=(1,.66,.32,1); L.new(M('MINIMUM',M('MULTIPLY',halo,6.0),1.0),mx.inputs[0]); L.new(mx.outputs[2],e.inputs[0])
+    L.new(M('MULTIPLY',k.outputs[0],M('ADD',halo,M('MULTIPLY',tot,fade))),e.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE' if hasattr(m.cycles,'emission_sampling') else None
 def setup():
     if os.path.exists(D+'/_model.blend') and os.path.getmtime(D+'/_model.blend')>os.path.getmtime(D+'/model.py'): bpy.ops.wm.open_mainfile(filepath=D+'/_model.blend')
     else:
@@ -30,12 +63,13 @@ def setup():
             m=r
         return o
     area('top',(0,10,120),(0,0,20),95,40,1,(1,.97,.93),120)
-    area('rimL',(-95,45,42),(0,0,22),16,120,1,(.86,.92,1),110)
-    area('rimR',(95,50,45),(0,0,22),16,120,1,(1,.95,.88),110)
+    area('rimL',(-95,45,42),(0,0,22),16,120,1,(1,.58,.22),110)
+    area('rimR',(95,50,45),(0,0,22),16,120,1,(1,.58,.22),110)
     area('key',(-60,-95,60),(0,0,22),62,120,1,(1,.97,.94),110)
     area('fill',(85,-80,35),(5,0,20),34,110,1,(.9,.94,1),110)
     area('sweep',(0,-60,75),(0,0,30),10,60,1,(1,.98,.95),90)
     area('wall',(0,-200,45),(0,0,25),230,120,1,(.95,.97,1),180,0.1)
+    backdrop()
     c=bpy.data.cameras.new('cam'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.clip_end=9000; c.dof.use_dof=True; c.dof.aperture_blades=9; co=bpy.data.objects.new('cam',c); sc.collection.objects.link(co); sc.camera=co
     return sc,co,L
 def pose(f,co,L):
@@ -43,18 +77,19 @@ def pose(f,co,L):
     P=dict(top=0,rimL=0,rimR=0,key=0,fill=0,sweep=0,wall=0)
     if s[0]=='logo':       # свет скользит по логотипу
         co.location=(lerp(-13,-6,t),-62,lerp(33,35.5,t)); at=(lerp(-1.1,-.2,t),-8.8,36.0); c.lens=90; c.dof.focus_distance=(Vector((-.6,-8.8,36.2))-co.location).length; c.dof.aperture_fstop=1.4
-        e=ease(t*1.05); L['sweep'].location=(lerp(-75,38,e),-52,66); look(L['sweep'],(0,-8,36)); P.update(sweep=62000,top=28000,rimL=22000); L['rimL'].location=(-95,45,42); look(L['rimL'],(0,0,22))
+        e=ease(t*1.05); L['sweep'].location=(lerp(-75,38,e),-52,66); look(L['sweep'],(0,-8,36)); P.update(sweep=62000,top=28000,rimL=60000,rimR=40000); L['rimL'].location=(-95,45,42); look(L['rimL'],(0,0,22))
     elif s[0]=='dial':     # хром ручки и рычага, дисплей загорелся
         co.location=(lerp(40,27,t),lerp(-60,-66,t),lerp(20,27,t)); at=(12.2,-10,lerp(17.2,19.4,t)); c.lens=66; c.dof.focus_distance=(Vector((13,-13.5,12))-co.location).length; c.dof.aperture_fstop=2.2
-        L['sweep'].location=(lerp(18,78,ease(t)),-75,46); look(L['sweep'],(12,-10,14)); P.update(sweep=72000,top=55000,rimR=42000,key=55000,wall=60000); q=0; L['wall'].location=(60,-200,50); look(L['wall'],(10,0,15)); L['key'].location=(-60,-95,60); look(L['key'],(0,0,22)); L['rimR'].location=(95,50,45); look(L['rimR'],(0,0,22))
+        L['sweep'].location=(lerp(18,78,ease(t)),-75,46); look(L['sweep'],(12,-10,14)); P.update(sweep=72000,top=55000,rimR=95000,key=55000,wall=60000); q=0; L['wall'].location=(60,-200,50); look(L['wall'],(10,0,15)); L['key'].location=(-60,-95,60); look(L['key'],(0,0,22)); L['rimR'].location=(95,50,45); look(L['rimR'],(0,0,22))
     else:                  # облёт
         e=.45*t+.55*ease(t); a=math.radians(lerp(-296,-73,e)); r=lerp(166,172,ease(t)); z=lerp(17,44,ease(t))
         co.location=(r*math.cos(a),r*math.sin(a),z); at=(-1.8,0,lerp(21,20.5,t)); c.lens=lerp(63,58,ease(t)); c.dof.focus_distance=r-9; c.dof.aperture_fstop=5
-        i=ease(t*4); L['sweep'].location=(0,-90,95); look(L['sweep'],(0,0,25)); P.update(wall=120000*i,top=165000*i,rimL=135000*lerp(.5,1,i),rimR=135000*lerp(.35,1,i),key=175000*i,fill=95000*i)
+        i=ease(t*4); L['sweep'].location=(0,-90,95); look(L['sweep'],(0,0,25)); P.update(wall=120000*i,top=165000*i,rimL=115000*lerp(.5,1,i),rimR=115000*lerp(.4,1,i),key=175000*i,fill=95000*i)
         # крупные боковые софтбоксы плавно идут за камерой: блики текут по чаше
         for n,da,rr,zz in (('key',-54,125,60),('fill',42,125,40),('wall',-14,205,48)): q=a+math.radians(da); L[n].location=(rr*math.cos(q),rr*math.sin(q),zz); look(L[n],(0,0,22))
-        for n,da in (('rimL',-128,),('rimR',128,)): q=a+math.radians(da); L[n].location=(115*math.cos(q),115*math.sin(q),46); look(L[n],(0,0,22))
+        for n,da in (('rimL',-150,),('rimR',150,)): q=a+math.radians(da); L[n].location=(115*math.cos(q),115*math.sin(q),46); look(L[n],(0,0,22))
     look(co,at)
+    bn=bpy.data.materials['m_back'].node_tree.nodes; bn['cam'].outputs[0].default_value=math.atan2(-co.location.y,-co.location.x); bn['gain'].outputs[0].default_value=1.0 if s[0]!='orbit' else ease(t*4)*.75+.25
     # ручка 0 -> 1: щелчок, загораются синий дисплей и синее кольцо, венчик вращается
     on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
     bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72)*math.radians(9)
