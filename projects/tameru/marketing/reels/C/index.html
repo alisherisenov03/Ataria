@@ -170,7 +170,7 @@ const FR={};
 const SH={v1:190,v2:130,v3:190};
 const CROP={v1:[300,300],v2:[330,330],v3:[400,60]}; // 4:5: visible window (from, to), pans over the scene // shift the clip down to free space for the title; the top rows are stretched over the gap
 window.ready=(async()=>{for(const k of Object.keys(CL)){FR[k]=[];for(let i=1;i<=CL[k].n;i++){const m=new Image();m.src=`clips/${k}/${String(i).padStart(4,'0')}.jpg`;FR[k].push(m)}await Promise.all(FR[k].map(m=>m.decode()))}})();
-function clip(k,t,a,b){const c=CL[k],f=FR[k];if(!f||!f.length)return;const len=c.n/c.fps,sp=Math.min(1,len/(b-a+.15));const i=cl(Math.floor((t-a+.15)*sp*c.fps),0,c.n-1);const g=$(k).getContext('2d'),dy=SH[k];if(window.F45){const [y0,y1]=CROP[k],e=eio(seg(t,a+1.2,b-1.4));const y=k==='v3'?y0-130*eio(seg(t,a+.7,a+1.4))-(y0-130-y1)*eio(seg(t,b-1.8,b-1)):y0+(y1-y0)*e;g.drawImage(f[i],0,-y,1080,1920);return}if(dy)g.drawImage(f[i],0,0,1080,6,0,0,1080,dy+2);g.drawImage(f[i],0,dy,1080,1920)}
+function clip(k,t,a,b){const c=CL[k],f=FR[k];if(!f||!f.length)return;const len=c.n/c.fps,sp=Math.min(1,len/(b-a+.15));const i=cl(Math.floor(((CFG.from||{})[k]||0)*c.fps+(t-a+.15)*sp*c.fps),0,c.n-1);const g=$(k).getContext('2d'),dy=SH[k];if(window.F45){const [y0,y1]=CROP[k],e=eio(seg(t,a+1.2,b-1.4));const y=k==='v3'?y0-130*eio(seg(t,a+.7,a+1.4))-(y0-130-y1)*eio(seg(t,b-1.8,b-1)):y0+(y1-y0)*e;g.drawImage(f[i],0,-y,1080,1920);return}if(dy)g.drawImage(f[i],0,0,1080,6,0,0,1080,dy+2);g.drawImage(f[i],0,dy,1080,1920)}
 function render(t){
   const S=CFG.scenes,D=CFG.dur;
   for(const id of ['s1','s2','s3','s4','s5','s6','s7','s8']){const e=$(id);if(!S[id]){e.style.display='none';continue}

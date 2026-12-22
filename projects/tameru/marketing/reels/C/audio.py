@@ -65,7 +65,7 @@ v = np.frombuffer(raw, np.int16).astype(float) / 32768
 voice = np.zeros(N)
 for a, b, at in cfg['voice']:
     p = v[int(a * SR):int(b * SR)].copy(); k = int(.012 * SR); p[:k] *= np.linspace(0, 1, k); p[-k:] *= np.linspace(1, 0, k); add(voice, p, at)
-e = np.convolve(np.abs(voice), np.ones(int(.25 * SR)) / int(.25 * SR), 'same')
+w_ = int(.25 * SR); cs = np.cumsum(np.concatenate([np.zeros(w_ // 2 + 1), np.abs(voice), np.zeros(w_)])); e = (cs[w_:w_ + N] - cs[:N]) / w_  # moving average
 duck = 1 - .6 * np.clip(e / (e.max() * .25 + 1e-9), 0, 1)
 out = mus * duck + fx * .7 + voice / (np.abs(voice).max() + 1e-9) * .66
 out = out / np.max(np.abs(out)) * .9
