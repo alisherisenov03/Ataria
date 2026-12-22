@@ -44,8 +44,23 @@ const ICONS = {
   parts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 5.5C7.5 4.5 10 4.5 12 6c2-1.5 4.5-1.5 7-.5V19c-2.5-1-5-1-7 .5-2-1.5-4.5-1.5-7-.5z"/><path d="M12 6v13.5"/></svg>',
   care: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3c3 4 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 3-6 6-10z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7h10M10 12h10M10 17h10M4 7l1.3 1.3L7.5 6M4 12l1.3 1.3L7.5 11M4 17l1.3 1.3L7.5 16"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2"/></svg>',
+  mixer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10h-4V9H7a3 3 0 0 1-3-2zM3 20h18M5 12h8c0 4-1.5 6-4 6s-4-2-4-6zM9 9v3"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.2"/></svg>',
 };
+
+// Total minutes from texts like "1 ч 30 мин"; used by filters and the daily suggestion.
+const mins = (r) => { const t = BASE.products[0].recipes.find((x) => x.id === r.id).time; return t.split("+").reduce((n, x) => n + (+(x.match(/(\d+)\s*ч/)?.[1] || 0)) * 60 + (+(x.match(/(\d+)\s*мин/)?.[1] || 0)), 0); };
+// When a dish suits best: b breakfast, l lunch, d dinner, s sweet or snack, a side salad.
+const MEAL = { besh: "ld", manty: "d", baursaki: "bs", pizza: "d", lagman: "ld", kotlety: "ld", beze: "s", biskvit: "s", morkovcha: "a", smoothie: "bs", pelmeni: "ld", chebureki: "ld", hleb: "bs", blini: "b", sharlotka: "s", pasta: "ld", draniki: "bl", kapusta: "a", tykva: "l", hummus: "s", maffiny: "bs",
+  "ovsyanye-pankeyki": "b", "kurinye-kotlety-na-paru": "ld", "tvorozhnaya-zapekanka": "bs", "zelenyy-smuzi": "bs", "frikadelki-iz-indeyki": "ld", "salat-iz-svekly": "a", "belkovyy-omlet": "b", "tselnozernovoy-hleb": "bs", "tselnozernovaya-pasta": "ld", "sup-pyure-iz-brokkoli": "l", "energeticheskie-shariki": "s" };
+// Main products for "what do I have at home": key -> [words in the Russian ingredients, RU label, KK label]
+const PANTRY = { meat: [/говядин|свинин|баранин/i, "Мясо", "Ет"], bird: [/куриц|курин|индейк/i, "Курица, индейка", "Тауық, күркетауық"], flour: [/^(цельнозерновая |пшеничная )?мука/i, "Мука", "Ұн"], egg: [/яйц|яйцо|белки/i, "Яйца", "Жұмыртқа"], milk: [/молоко|йогурт/i, "Молоко", "Сүт"], cream: [/сливки/i, "Сливки", "Кілегей"], curd: [/творог/i, "Творог", "Ірімшік (творог)"], potato: [/картофел/i, "Картофель", "Картоп"], carrot: [/морков/i, "Морковь", "Сәбіз"], cabbage: [/капуст/i, "Капуста", "Қырыққабат"], beet: [/свёкл/i, "Свёкла", "Қызылша"], pumpkin: [/тыква/i, "Тыква", "Асқабақ"], zucchini: [/кабачок/i, "Кабачок", "Кәді"], broccoli: [/брокколи/i, "Брокколи", "Брокколи"], spinach: [/шпинат/i, "Шпинат", "Шпинат"], apple: [/яблок/i, "Яблоки", "Алма"], banana: [/банан/i, "Бананы", "Банан"], oats: [/овсян/i, "Овсянка", "Сұлы жармасы"], chickpea: [/нут /i, "Нут", "Ноқат"], tomato: [/томат|помидор/i, "Томаты", "Қызанақ"], yeast: [/дрожжи/i, "Дрожжи", "Ашытқы"] };
+for (const r of BASE.products[0].recipes) { if (!MEAL[r.id]) throw new Error(`tools/build.mjs: add ${r.id} to MEAL`); r.has = Object.keys(PANTRY).filter((k) => r.ingredients.some((i) => PANTRY[k][0].test(i))); }
 
 // Every step has a picture; steps in the bowl also get a 3D scene: which attachment turns and at which speeds.
 const BOWL_TOOLS = ["hook", "beater", "whisk"];
@@ -96,9 +111,10 @@ function buildSite(lang) {
     <a href="${P}/" class="logo" aria-label="ATARIA"><img src="/img/logo.png" alt="ATARIA" width="64" height="44"></a>
     <nav class="topnav" aria-label="${T("Разделы", "Бөлімдер")}">
       <div class="dd">
-        <a href="${P}/sm23/" class="${active !== null && active !== "recipes" && active !== "attachments" ? "on" : ""}">${T("Кухонная машина", "Асүй комбайны")}</a>
+        <a href="${P}/sm23/" class="${active !== null && !["recipes", "attachments", "today", "plan", "list"].includes(active) ? "on" : ""}">${T("Кухонная машина", "Асүй комбайны")}</a>
         <div class="dd-menu">${productNav(sm, "").map((x) => `<a href="${x.href}">${x.l}</a>`).join("")}</div>
       </div>
+      <a href="${P}/sm23/today/" class="${active === "today" ? "on" : ""}">${T("Сегодня", "Бүгін")}</a>
       <a href="${P}/sm23/recipes/" class="${active === "recipes" ? "on" : ""}">${T("Рецепты", "Рецепттер")}</a>
       <a href="${P}/sm23/attachments/" class="${active === "attachments" ? "on" : ""}">${T("Насадки", "Қондырмалар")}</a>
       <a href="${P}/airfryer/" class="soon-link">Аэрогриль <i>${T("скоро", "жақында")}</i></a>
@@ -114,7 +130,9 @@ function buildSite(lang) {
 <div class="drawer" id="drawer" hidden>
   <div class="drawer-in">
     <button class="x" id="close-menu">${T("Закрыть", "Жабу")}</button>
-    <p class="eyebrow">${T("Кухонная машина AT-SM23", "Асүй комбайны AT-SM23")}</p>
+    <p class="eyebrow">${T("Моя кухня", "Менің асүйім")}</p>
+    ${[["today", T("Что приготовить сегодня", "Бүгін не дайындаймыз")], ["plan", T("Меню на неделю", "Апталық мәзір")], ["list", T("Список покупок", "Сатып алу тізімі")]].map(([k, l]) => `<a href="${P}/sm23/${k}/">${l}</a>`).join("")}
+    <p class="eyebrow" style="margin-top:22px">${T("Кухонная машина AT-SM23", "Асүй комбайны AT-SM23")}</p>
     ${productNav(sm, "").map((x) => `<a href="${x.href}">${x.l}</a>`).join("")}
     <p class="eyebrow" style="margin-top:22px">${T("Скоро", "Жақында")}</p>
     <a href="${P}/airfryer/">${esc(af.name)}</a>
@@ -142,7 +160,7 @@ function buildSite(lang) {
 </footer>`;
   }
 
-  function page({ url, title, desc, body, active = null, image, extraHead = "", bare = false }) {
+  function page({ url, title, desc, body, active = null, image, extraHead = "", bare = false, noindex = false }) {
     const full = title.includes("ATARIA") ? title : `${title} · ATARIA`;
     const og = image ? `${SITE}/${image}` : `${SITE}/img/m-hero.jpg`;
     emit(url, `<!doctype html>
@@ -158,12 +176,16 @@ function buildSite(lang) {
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${kk ? "kk_KZ" : "ru_RU"}">
 <meta name="theme-color" content="#17110E">
-<link rel="canonical" href="${SITE}${P}${url}">
+${noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${SITE}${P}${url}">
 <link rel="alternate" hreflang="ru" href="${SITE}${url}">
 <link rel="alternate" hreflang="kk" href="${SITE}/kk${url}">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/${kk ? "manifest-kk" : "manifest"}.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATARIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/img/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-mask-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -177,8 +199,10 @@ ${bare ? "" : header(active, url)}
 ${body}
 </main>
 ${bare ? "" : footer()}
+${bare ? "" : `<nav class="appbar" aria-label="${T("Главные разделы", "Негізгі бөлімдер")}">${[["today", T("Сегодня", "Бүгін"), ICONS.today], ["recipes", T("Рецепты", "Рецепттер"), ICONS.book], ["plan", T("Меню", "Мәзір"), ICONS.plan], ["list", T("Покупки", "Тізім"), ICONS.list], ["", T("Машина", "Машина"), ICONS.mixer]].map(([k, l, ic]) => { const on = k ? active === k : !["today", "recipes", "plan", "list"].includes(active); return `<a href="${P}/sm23/${k ? k + "/" : ""}"${on ? ' class="on" aria-current="page"' : ""} data-tab="${k || "home"}">${ic}<span>${l}</span></a>`; }).join("")}</nav>`}
 <script src="/motion.js" defer></script>
 <script src="/site.js" defer></script>
+<script src="/app.js" defer></script>
 <script src="/anim.js" defer></script>
 </body>
 </html>
@@ -205,8 +229,11 @@ ${bare ? "" : footer()}
     <div class="ph">${media(a)}</div>
     <div class="body"><span class="meta">${esc(a.group)}${a.speed ? ` · ${T("скорость", "жылдамдық")} ${esc(a.speed)}` : ""}</span><h3>${esc(a.name)}</h3><span class="meta">${esc(a.short)}</span></div></a>`).join("")}</div>`;
 
+  const small = (img) => { const x = img.replace(/\.jpg$/, "-s.jpg"); return fs.existsSync(path.join(ROOT, x)) ? x : img; };
+  const heart = (r) => `<button type="button" class="fav" data-fav="${r.id}" aria-pressed="false" aria-label="${T("В избранное", "Таңдаулыға")}: ${esc(r.title)}">${ICONS.heart}</button>`;
+  const cardImg = (r) => `<img src="/${esc(small(r.image))}" srcset="/${esc(small(r.image))} 720w, /${esc(r.image)} 1500w" sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw" alt="${esc(r.title)}" loading="lazy" width="720" height="478">`;
   const recGrid = (p, list, cls = "") => `<div class="grid ${cls}">${list.map((r) => `<a class="card" href="${P}/${p.id}/recipes/${r.id}/">
-    <div class="ph">${r.image ? `<img src="/${esc(r.image)}" alt="${esc(r.title)}" loading="lazy">` : noImg(r)}<span class="time">${ICONS.clock}${esc(r.time)}</span></div>
+    <div class="ph">${r.image ? cardImg(r) : noImg(r)}<span class="time">${ICONS.clock}${esc(r.time)}</span>${heart(r)}</div>
     <div class="body"><span class="meta">${esc(r.tag)}${r.nutrition ? ` · ${r.nutrition.kcal} ${T("ккал", "ккал")}` : ""}</span><h3>${esc(r.title)}</h3>
       <div class="chips">${r.attachments.map((id) => `<span class="chip">${esc(att(p, id)?.name || id)}</span>`).join("")}</div></div></a>`).join("")}</div>`;
 
@@ -290,7 +317,7 @@ ${bare ? "" : footer()}
     <p class="eyebrow">ATARIA AT-SM23</p>
     <h1>${T("Готовьте на кухонной машине по шагам", "Асүй машинасында қадамдап дайындаңыз")}</h1>
     <p class="lead">${T("Какую насадку поставить, на какой скорости включать и что приготовить. С граммами и таймером.", "Қандай қондырма орнату керек, қай жылдамдықта қосу керек және не дайындауға болады. Грамммен және таймермен.")}</p>
-    <div class="actions"><a class="btn" href="${P}/sm23/start/">${T("Первый запуск за 5 шагов", "Алғашқы іске қосу — 5 қадам")} <i>→</i></a><a class="btn ghost" href="${P}/sm23/recipes/">${T("Все рецепты", "Барлық рецепттер")}</a></div>
+    <div class="actions"><a class="btn" href="${P}/sm23/start/">${T("Первый запуск за 5 шагов", "Алғашқы іске қосу — 5 қадам")} <i>→</i></a><a class="btn ghost" href="${P}/sm23/today/">${T("Что приготовить сегодня", "Бүгін не дайындаймыз")}</a></div>
     <button class="hero-search" id="hero-search" type="button">${ICONS.search}<span>${T("Найти: тесто, фарш, взбить сливки", "Іздеу: қамыр, қайма, кілегей көпіршіту")}</span></button>
   </div>
 </section>
@@ -563,9 +590,10 @@ ${bare ? "" : footer()}
       active: "recipes",
       body: `<div class="wrap">${crumbs([[HOME, `${P}/sm23/`], [sm.kind, `${P}/sm23/`], [L.recipes, ""]])}${layout(sm, "recipes", `
       ${pageHead(sm.name, L.recipes, T("Точные граммы, скорости и время. Откройте рецепт и нажмите «Готовить по шагам»: крупный текст и таймер прямо в телефоне.", "Нақты граммдар, жылдамдықтар және уақыт. Рецептті ашып, «Қадамдап дайындау» түймесін басыңыз: ірі мәтін және таймер телефоныңызда."))}
-      <div class="filters" id="filters">${tags.map((t, i) => `<button data-tag="${esc(t)}" data-all="${i === 0 ? 1 : 0}" class="${i === 0 ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
-      <div class="grid mag" id="rgrid">${sm.recipes.map((r) => `<a class="card" data-tag="${esc(r.tag)}" href="${P}/sm23/recipes/${r.id}/">
-        <div class="ph">${r.image ? `<img src="/${esc(r.image)}" alt="${esc(r.title)}" loading="lazy">` : noImg(r)}<span class="time">${ICONS.clock}${esc(r.time)}</span></div>
+      <div class="filters" id="filters">${tags.map((t, i) => `<button data-tag="${esc(t)}" data-all="${i === 0 ? 1 : 0}" class="${i === 0 ? "on" : ""}">${esc(t)}</button>`).join("")}<button data-fast="30">${T("До 30 минут", "30 минутқа дейін")}</button><button data-favs="1">${T("Избранное", "Таңдаулы")}</button></div>
+      <p class="note" id="nofav" hidden>${T("Здесь появятся рецепты, которые вы отметите сердечком.", "Мұнда жүрекшемен белгілеген рецепттер шығады.")}</p>
+      <div class="grid mag" id="rgrid">${sm.recipes.map((r) => `<a class="card" data-tag="${esc(r.tag)}" data-id="${r.id}" data-min="${mins(r)}" href="${P}/sm23/recipes/${r.id}/">
+        <div class="ph">${r.image ? cardImg(r) : noImg(r)}<span class="time">${ICONS.clock}${esc(r.time)}</span>${heart(r)}</div>
         <div class="body"><span class="meta">${esc(r.tag)} · ${esc(r.servings)}${r.nutrition ? ` · ${r.nutrition.kcal} ${T("ккал", "ккал")}` : ""}</span><h3>${esc(r.title)}</h3>${r.nutrition ? `<span class="kbju">${kbju(r)}</span>` : ""}
         <div class="chips">${r.attachments.map((id) => `<span class="chip">${esc(att(sm, id)?.name || id)}</span>`).join("")}</div></div></a>`).join("")}</div>`)}</div>`,
     });
@@ -593,6 +621,12 @@ ${bare ? "" : footer()}
         </div>
         <div class="actions"><button class="btn" id="cook">${T("Готовить по шагам", "Қадамдап дайындау")}</button>
           ${r.attachments.map((id) => `<a class="btn ghost" href="${P}/sm23/attachments/${id}/">${esc(att(sm, id)?.name || id)}</a>`).join("")}</div>
+        <div class="mine" data-id="${r.id}">
+          <button type="button" data-do="fav" aria-pressed="false">${ICONS.heart}<span>${T("В избранное", "Таңдаулыға")}</span></button>
+          <button type="button" data-do="list">${ICONS.list}<span>${T("В покупки", "Тізімге")}</span></button>
+          <button type="button" data-do="plan">${ICONS.plan}<span>${T("В меню", "Мәзірге")}</span></button>
+          <button type="button" data-do="share">${ICONS.share}<span>${T("Поделиться", "Бөлісу")}</span></button>
+        </div>
         <div class="recipe-cols">
           <div class="ing-box" id="ingbox" data-base="${r.base || 4}" data-yield="${esc(r.servings)}" data-scale-yield="${r.scaleYield ? 1 : 0}" data-note="${r.attachments.some((a) => ["hook", "whisk"].includes(a)) ? esc(T("Большую порцию готовьте партиями: чаша рассчитана на 7 л, не перегружайте машину.", "Үлкен порцияны бөліп дайындаңыз: тостаған 7 л-ге арналған, машинаны артық жүктемеңіз.")) : ""}" data-people="${esc(T("На {n} чел.", "{n} адамға"))}"><h3>${T("Что понадобится", "Не қажет")}</h3>
             <p class="people-q">${T("На сколько человек готовим?", "Неше адамға дайындаймыз?")}</p>
@@ -605,23 +639,25 @@ ${bare ? "" : footer()}
             <table class="ing">${r.ingredients.map((i) => { const [n, q] = splitIng(i); return `<tr><td>${esc(n)}</td><td data-q="${esc(q)}">${esc(q)}</td></tr>`; }).join("")}</table>
             <p class="scale-note" id="scale-note" hidden></p>
           </div>
-          <div><h3 class="h-s">${T("Как готовить", "Қалай дайындау керек")}</h3><div class="rsteps">${r.steps.map((s, i) => `<div class="rstep"><div class="n">${i + 1}${art(s.art, "draw")}</div><div><p>${esc(s.text)}</p><div class="tags">
+          <div class="how"><h3 class="h-s">${T("Как готовить", "Қалай дайындау керек")}</h3><div class="rsteps">${r.steps.map((s, i) => `<div class="rstep"><div class="n">${i + 1}${art(s.art, "draw")}</div><div><p>${esc(s.text)}</p><div class="tags">
             ${s.attachment ? `<span class="chip">${esc(att(sm, s.attachment)?.name || "")}</span>` : ""}
             ${s.speed ? `<span class="chip">${T("скорость", "жылдамдық")} ${esc(s.speed)}</span>` : ""}
             ${s.minutes ? `<span class="chip">${esc(minutesLabel(s.minutes))}</span>` : ""}
             ${s.sim ? `<button type="button" class="chip see3d" data-cook="${i}">${T("Показать в 3D", "3D көрсету")}</button>` : ""}</div></div></div>`).join("")}</div></div>
         </div>
+        <section class="block-section my-note"><h3>${T("Моя заметка", "Менің жазбам")}</h3><p class="made" id="made" hidden></p>
+          <textarea id="note" data-id="${r.id}" rows="3" maxlength="1000" placeholder="${T("Например: сахара меньше, печь на 5 минут дольше", "Мысалы: қантты азайту, 5 минут ұзағырақ пісіру")}" aria-label="${T("Моя заметка к рецепту", "Рецептке менің жазбам")}"></textarea><p class="hint">${T("Видно только вам, хранится на этом телефоне.", "Тек сізге көрінеді, осы телефонда сақталады.")}</p></section>
         ${reviewBlock(sm)}
         <section class="block-section"><div class="sec-head"><h2>${T("Ещё рецепты", "Тағы рецепттер")}</h2><a href="${P}/sm23/recipes/">${T("Все →", "Барлығы →")}</a></div>${recGrid(sm, [...others.slice(idx), ...others.slice(0, idx)].slice(0, 3))}</section>
         <script type="application/json" id="recipe-data">${JSON.stringify({ id: r.id, title: r.title, doneUrl: `${P}/sm23/recipes/${r.id}/done/`, labels, steps: r.steps.map((s) => ({ ...s, attachmentName: s.attachment ? att(sm, s.attachment)?.name : "", svg: art(s.art, "draw") })) })}</script>`, side)}</div>`,
       });
       page({
-        url: `/sm23/recipes/${r.id}/done/`,
+        url: `/sm23/recipes/${r.id}/done/`, noindex: true,
         title: `${r.title}: ${T("готово", "дайын")}`,
         desc: T("Приятного аппетита!", "Ас болсын!"),
         image: r.image,
         active: "recipes",
-        body: `<section class="done wrap">
+        body: `<section class="done wrap" data-done="${r.id}">
         ${art("plate", "draw")}
         <p class="eyebrow">${esc(r.title)}</p><h1>${T("Приятного аппетита!", "Ас болсын!")}</h1><p class="lead">${T("Надеемся, получилось вкусно.", "Дәмді болды деп үміттенеміз.")}</p>
       </section>
@@ -629,6 +665,17 @@ ${bare ? "" : footer()}
       <section class="block-section"><div class="sec-head"><h2>${T("Что приготовить ещё", "Тағы не дайындаймыз")}</h2></div>${recGrid(sm, others.slice(0, 4))}</section></div>`,
       });
     });
+  }
+
+  // ---------- My kitchen: today, shopping list, week plan (filled in by app.js from this phone's storage) ----------
+  {
+    const strip = (id, title, desc, h1, lead, inner) => page({ url: `/sm23/${id}/`, title, desc, active: id, body: `<div class="wrap mine-page">${h1 ? `<div class="page-head"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>` : ""}<div id="app" data-page="${id}">${inner}</div><noscript><p class="note">${T("Для этого раздела нужен JavaScript.", "Бұл бөлімге JavaScript керек.")}</p></noscript></div>` });
+    strip("today", T("Что приготовить сегодня", "Бүгін не дайындаймыз"), T("Блюдо дня, быстрые рецепты и подбор по продуктам, которые есть дома.", "Күн тағамы, жылдам рецепттер және үйдегі өнімдер бойынша іріктеу."), "", "", "");
+    strip("list", T("Список покупок", "Сатып алу тізімі"), T("Продукты из рецептов одним списком: отмечайте в магазине и отправляйте родным.", "Рецепттердегі өнімдер бір тізімде: дүкенде белгілеп, жақындарыңызға жіберіңіз."), T("Список покупок", "Сатып алу тізімі"), "", "");
+    strip("plan", T("Меню на неделю", "Апталық мәзір"), T("Составьте меню на семь дней и соберите продукты одним списком.", "Жеті күнге мәзір құрып, өнімдерді бір тізімге жинаңыз."), T("Меню на неделю", "Апталық мәзір"), T("Выберите блюда по дням, а продукты соберём в один список.", "Тағамдарды күндерге бөліңіз, өнімдерді бір тізімге жинаймыз."), "");
+    const tips = [...sm.attachments.flatMap((a) => a.tips.map((t) => ({ k: a.name, t, u: `${P}/sm23/attachments/${a.id}/` }))), ...sm.care.map((c) => ({ k: c.title, t: c.text, u: `${P}/sm23/care/` }))];
+    files.set(kk ? "app-data-kk.json" : "app-data.json", JSON.stringify({ tips, pantry: Object.entries(PANTRY).map(([k, v]) => [k, kk ? v[2] : v[1]]),
+      recipes: sm.recipes.map((r) => ({ id: r.id, t: r.title, i: "/img/" + path.basename(r.image ? small(r.image) : "m-hero.jpg"), time: r.time, m: mins(r), tag: r.tag, k: r.nutrition?.kcal, a: r.attachments.map((id) => att(sm, id)?.name || id), meal: MEAL[r.id], has: r.has, ing: r.ingredients.map(splitIng) })) }));
   }
 
   // ---------- Care ----------

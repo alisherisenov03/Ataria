@@ -1,1 +1,73 @@
-{"name":"ATARIA — рецепты и инструкции","short_name":"ATARIA","start_url":"/sm23/","display":"standalone","background_color":"#F6F2EC","theme_color":"#F6F2EC","lang":"ru","icons":[{"src":"img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"img/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+ "id": "/sm23/today/",
+ "name": "ATARIA: рецепты и помощник на кухне",
+ "short_name": "ATARIA",
+ "description": "Блюдо дня, рецепты по шагам, меню на неделю и список покупок",
+ "start_url": "/sm23/today/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#241E1B",
+ "theme_color": "#17110E",
+ "lang": "ru",
+ "categories": [
+  "food",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-mask-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Список покупок",
+   "url": "/sm23/list/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Меню на неделю",
+   "url": "/sm23/plan/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Все рецепты",
+   "url": "/sm23/recipes/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

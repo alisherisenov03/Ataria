@@ -1,0 +1,73 @@
+{
+ "id": "/sm23/today/",
+ "name": "ATARIA: рецепттер және асүй көмекшісі",
+ "short_name": "ATARIA",
+ "description": "Күн тағамы, қадамдық рецепттер, апталық мәзір және сатып алу тізімі",
+ "start_url": "/kk/sm23/today/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#241E1B",
+ "theme_color": "#17110E",
+ "lang": "kk",
+ "categories": [
+  "food",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-mask-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Сатып алу тізімі",
+   "url": "/kk/sm23/list/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Апталық мәзір",
+   "url": "/kk/sm23/plan/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Барлық рецепттер",
+   "url": "/kk/sm23/recipes/",
+   "icons": [
+    {
+     "src": "/img/icon-mask-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
