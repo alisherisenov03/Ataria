@@ -42,14 +42,14 @@ def pose(f,co,L):
     s=[q for q in SHOTS if q[1]<=f<q[2]][0]; t=(f-s[1])/(s[2]-s[1]-1); c=co.data
     P=dict(top=0,rimL=0,rimR=0,key=0,fill=0,sweep=0,wall=0)
     if s[0]=='logo':       # свет скользит по логотипу
-        co.location=(lerp(-13,-6,t),-62,lerp(33,35.5,t)); at=(lerp(-1.6,.2,t),-8.8,36.0); c.lens=95; c.dof.focus_distance=(Vector((-.6,-8.8,36.2))-co.location).length; c.dof.aperture_fstop=1.4
+        co.location=(lerp(-13,-6,t),-62,lerp(33,35.5,t)); at=(lerp(-1.1,-.2,t),-8.8,36.0); c.lens=90; c.dof.focus_distance=(Vector((-.6,-8.8,36.2))-co.location).length; c.dof.aperture_fstop=1.4
         e=ease(t*1.05); L['sweep'].location=(lerp(-75,38,e),-52,66); look(L['sweep'],(0,-8,36)); P.update(sweep=62000,top=28000,rimL=22000); L['rimL'].location=(-95,45,42); look(L['rimL'],(0,0,22))
     elif s[0]=='dial':     # хром ручки и рычага, дисплей загорелся
-        co.location=(lerp(40,27,t),lerp(-60,-66,t),lerp(20,27,t)); at=(12.4,-10,lerp(13.6,16.6,t)); c.lens=72; c.dof.focus_distance=(Vector((13,-13.5,12))-co.location).length; c.dof.aperture_fstop=2.2
-        L['sweep'].location=(lerp(-20,62,ease(t)),-75,46); look(L['sweep'],(12,-10,14)); P.update(sweep=72000,top=55000,rimR=42000,key=55000,wall=60000); q=0; L['wall'].location=(60,-200,50); look(L['wall'],(10,0,15)); L['key'].location=(-60,-95,60); look(L['key'],(0,0,22)); L['rimR'].location=(95,50,45); look(L['rimR'],(0,0,22))
+        co.location=(lerp(40,27,t),lerp(-60,-66,t),lerp(20,27,t)); at=(12.2,-10,lerp(17.2,19.4,t)); c.lens=66; c.dof.focus_distance=(Vector((13,-13.5,12))-co.location).length; c.dof.aperture_fstop=2.2
+        L['sweep'].location=(lerp(18,78,ease(t)),-75,46); look(L['sweep'],(12,-10,14)); P.update(sweep=72000,top=55000,rimR=42000,key=55000,wall=60000); q=0; L['wall'].location=(60,-200,50); look(L['wall'],(10,0,15)); L['key'].location=(-60,-95,60); look(L['key'],(0,0,22)); L['rimR'].location=(95,50,45); look(L['rimR'],(0,0,22))
     else:                  # облёт
         e=.45*t+.55*ease(t); a=math.radians(lerp(-296,-73,e)); r=lerp(166,172,ease(t)); z=lerp(17,44,ease(t))
-        co.location=(r*math.cos(a),r*math.sin(a),z); at=(-1.8,0,lerp(21,20.5,t)); c.lens=lerp(66,60,ease(t)); c.dof.focus_distance=r-9; c.dof.aperture_fstop=5
+        co.location=(r*math.cos(a),r*math.sin(a),z); at=(-1.8,0,lerp(21,20.5,t)); c.lens=lerp(63,58,ease(t)); c.dof.focus_distance=r-9; c.dof.aperture_fstop=5
         i=ease(t*4); L['sweep'].location=(0,-90,95); look(L['sweep'],(0,0,25)); P.update(wall=120000*i,top=165000*i,rimL=135000*lerp(.5,1,i),rimR=135000*lerp(.35,1,i),key=175000*i,fill=95000*i)
         # крупные боковые софтбоксы плавно идут за камерой: блики текут по чаше
         for n,da,rr,zz in (('key',-54,125,60),('fill',42,125,40),('wall',-14,205,48)): q=a+math.radians(da); L[n].location=(rr*math.cos(q),rr*math.sin(q),zz); look(L[n],(0,0,22))

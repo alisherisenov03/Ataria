@@ -179,7 +179,7 @@ def build():
     lathe('lever_hole',[(0,.62),(.62,.62)],satin,(px,y0,pz),'Y',48)
     # ручка скоростей
     kx,kz=13.0,10.6; y0=fy(kx,kz)
-    lathe('dial',fil([(4.35,-1.5),(4.35,.95),(4.15,1.25),(3.1,1.05),(3.0,.5),(0,.5)],.16),chrome,(kx,y0,kz),'Y',256)
+    lathe('dial',fil([(4.35,-1.5),(4.35,.95),(4.15,1.25),(3.1,1.05),(3.0,.5),(0,.5)],.16),P('ringchrome',(.95,.95,.96),1,.24)[0],(kx,y0,kz),'Y',256)
     me=bpy.data.meshes.new('scale'); vs=[];fs=[];uv=[]; n=128
     for i in range(n):
         a=2*math.pi*i/n
