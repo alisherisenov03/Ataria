@@ -45,7 +45,7 @@ def build():
     box('floor',-R,R,-R,R,F-2,F,oak); box('ceil',-R,R,-R,R,C,C+2,plaster)
     light((0,0,C-3),(0,0,0),520,520,90000,(1,.74,.50),175)
     # остров
-    box('top',-78,74,-46,46,-4,0,marble(),.5); box('island',-72,68,-41,41,F,-4,wood)
+    box('top',-84,84,-64,52,-4,0,marble(),.5); box('island',-78,78,-58,46,F,-4,wood)
     # --- стена +Y (финал): рейка и ниша с полками
     box('wY',-R,R,R,R+4,F,C,plaster); boxes('slatsY',[(x,x+3.6,R-3.5,R,F,C) for x in range(-R,R,6) if not -160<x<74],wood)
     box('nicheback',-160,74,R-1,R,F,C,plaster); boxes('niche_fr',[(-164,-158,R-38,R,F,C),(72,78,R-38,R,F,C),(-164,78,R-38,R,150,C),(-160,74,R-38,R,F,-8)],cab)

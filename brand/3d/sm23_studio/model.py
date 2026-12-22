@@ -68,8 +68,9 @@ def graphite():
     """матовый графит с мелкой искрой краски + швы, нарисованные в шейдере"""
     m,N,L,b=P('graphite',(.021,.0205,.020),.55,.40,Specular_IOR_Level=.5)
     g=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],s.inputs[0])
-    n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=22; n.inputs['Detail'].default_value=1; L.new(g.outputs['Position'],n.inputs[0])
-    bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.05; bp.inputs['Distance'].default_value=.02; L.new(n.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+    n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=15; n.inputs['Detail'].default_value=2.5; n.inputs['Roughness'].default_value=.62; L.new(g.outputs['Position'],n.inputs[0])
+    fl=N.new('ShaderNodeTexVoronoi'); fl.inputs['Scale'].default_value=34; L.new(g.outputs['Position'],fl.inputs['Vector']); fc=N.new('ShaderNodeSeparateColor'); L.new(fl.outputs['Color'],fc.inputs[0]); fr=N.new('ShaderNodeMapRange'); fr.inputs[1].default_value=.90; fr.inputs[2].default_value=1; fr.inputs[3].default_value=1; fr.inputs[4].default_value=3.0; L.new(fc.outputs[0],fr.inputs[0])
+    bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1; bp.inputs['Distance'].default_value=.0062; L.new(n.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
     def M(op,a,c=None,d=None):
         q=N.new('ShaderNodeMath'); q.operation=op
         for i,v in enumerate((a,c,d)):
@@ -83,9 +84,9 @@ def graphite():
     a=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',z,zs)),.055),M('GREATER_THAN',x,2.5))
     c=M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',z,40.52)),.05)
     # поперечный стык крышки сверху
-    seam=M('MAXIMUM',a,c)
-    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; L.new(seam,mix.inputs[0]); mix.inputs[6].default_value=(.021,.0205,.020,1); mix.inputs[7].default_value=(.0015,.0015,.0015,1); L.new(mix.outputs[2],b.inputs['Base Color'])
-    L.new(M('SUBTRACT',.55,M('MULTIPLY',seam,.55)),b.inputs['Metallic']); L.new(M('ADD',.40,M('MULTIPLY',seam,.6)),b.inputs['Roughness'])
+    e_=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',x,5.6)),.05),M('GREATER_THAN',z,41.0)); seam=M('MAXIMUM',M('MAXIMUM',a,c),e_)
+    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; L.new(seam,mix.inputs[0]); mix.inputs[6].default_value=(.021,.0205,.020,1); mix.inputs[7].default_value=(.0015,.0015,.0015,1); fm=N.new('ShaderNodeVectorMath'); fm.operation='SCALE'; L.new(mix.outputs[2],fm.inputs[0]); L.new(fr.outputs[0],fm.inputs['Scale']); L.new(fm.outputs[0],b.inputs['Base Color'])
+    L.new(M('SUBTRACT',.55,M('MULTIPLY',seam,.55)),b.inputs['Metallic']); L.new(M('ADD',.43,M('MULTIPLY',seam,.55)),b.inputs['Roughness'])
     L.new(M('SUBTRACT',.5,M('MULTIPLY',seam,.5)),b.inputs['Specular IOR Level'])
     return m
 def decal(name,img,emit=0,rough=.5,col=(.80,.82,.84)):
@@ -144,13 +145,13 @@ def rr2(cx,cz,w,h,r,n=10):
     return o
 def build():
     G=graphite(); dark=P('dark',(.006,.006,.007),0,.35)[0]; chrome=P('chrome',(.93,.93,.94),1,.05)[0]
-    satin=P('satin',(.62,.63,.65),1,.32)[0]; wire=P('wire',(.8,.8,.81),1,.12)[0]
+    satin,N,L,b=P('satin',(.62,.63,.65),1,.30); g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=26; n.inputs['Detail'].default_value=2; L.new(g.outputs['Position'],n.inputs[0]); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1; bp.inputs['Distance'].default_value=.007; L.new(n.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal']); wire=P('wire',(.8,.8,.81),1,.12)[0]
     # полированная сталь: зеркало с едва заметной вертикальной неровностью
-    steel,N,L,b=P('steel',(.86,.86,.865),1,.045)
+    steel,N,L,b=P('steel',(.86,.86,.865),1,.045); g=N.new('ShaderNodeNewGeometry'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.05,.05,7); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=4; L.new(g.outputs['Position'],mp.inputs[0]); L.new(mp.outputs[0],n.inputs[0]); q=N.new('ShaderNodeMapRange'); q.inputs[3].default_value=.02; q.inputs[4].default_value=.085; L.new(n.outputs[0],q.inputs[0]); L.new(q.outputs[0],b.inputs['Roughness'])
     inner=P('steel_in',(.75,.75,.76),1,.28)[0]
     clear=bpy.data.materials.new('clear'); clear.use_nodes=True; N,L=clear.node_tree.nodes,clear.node_tree.links; N.clear()   # тонкий прозрачный пластик: пропускает свет, блестит под углом
-    t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.90,.91,.93,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.03; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial')
-    hf=N.new('ShaderNodeMath'); hf.operation='MULTIPLY'; hf.inputs[1].default_value=.55; L.new(f.outputs[0],hf.inputs[0]); L.new(hf.outputs[0],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
+    t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.94,.95,.965,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.03; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial')
+    hf=N.new('ShaderNodeMath'); hf.operation='MULTIPLY'; hf.inputs[1].default_value=.26; L.new(f.outputs[0],hf.inputs[0]); L.new(hf.outputs[0],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
     clip=P('clip',(.75,.76,.78),0,.25)[0]
     B=body(); B.data.materials.append(G); bvh=BVHTree.FromPolygons([v.co for v in B.data.vertices],[p.vertices for p in B.data.polygons])
     def fy(x,z):
@@ -172,7 +173,7 @@ def build():
     # дисплей
     cx,cz=13.45,27.1; y0=fy(cx,cz); plate('disp_back',rr2(cx,cz,7.15,5.5,1.15),.62+.6,satin,y0+.6,.16,4)
     plate('disp_glass',rr2(cx,cz,6.0,4.4,.6),.1,P('glassblk',(.002,.002,.0025),0,.04)[0],y0-.56,.05,2)
-    me=bpy.data.meshes.new('disp'); w,h=5.6,4.04; yy=y0-.667; me.from_pydata([(cx-w/2,yy,cz-h/2),(cx+w/2,yy,cz-h/2),(cx+w/2,yy,cz+h/2),(cx-w/2,yy,cz+h/2)],[],[(0,1,2,3)]); l=me.uv_layers.new()
+    me=bpy.data.meshes.new('disp'); w,h=5.6,4.04; yy=y0-.663; me.from_pydata([(cx-w/2,yy,cz-h/2),(cx+w/2,yy,cz-h/2),(cx+w/2,yy,cz+h/2),(cx-w/2,yy,cz+h/2)],[],[(0,1,2,3)]); l=me.uv_layers.new()
     for i,q in enumerate(((0,0),(1,0),(1,1),(0,1))): l.data[i].uv=q
     add('disp',me,decal('m_disp','display.png',emit=2.2,rough=.05))
     # рычаг-полумесяц
@@ -186,23 +187,33 @@ def build():
     lathe('lever_hole',[(0,.62),(.62,.62)],satin,(px,y0,pz),'Y',48)
     # ручка скоростей
     kx,kz=13.0,10.6; y0=fy(kx,kz)
-    lathe('dial',fil([(4.35,-1.5),(4.35,.95),(4.15,1.25),(3.1,1.05),(3.0,.5),(0,.5)],.16),P('ringchrome',(.95,.95,.96),1,.24)[0],(kx,y0,kz),'Y',256)
+    ringc=P('ringchrome',(.95,.95,.96),1,.13)[0]
+    lathe('dial',fil([(4.35,-1.5),(4.35,.80),(4.22,.98),(4.02,.98),(3.92,1.16),(3.1,1.02),(3.0,.5),(0,.5)],.07),ringc,(kx,y0,kz),'Y',256)
+    for i in range(116):   # «верёвочка» по краю
+        a=2*math.pi*i/116; bpy.ops.mesh.primitive_uv_sphere_add(segments=14,ring_count=9,radius=1,location=(kx+4.12*math.cos(a),y0-1.0,kz+4.12*math.sin(a))); o=bpy.context.object; o.name='bead'; o.scale=(.175,.12,.088); o.rotation_euler=(0,-a+.55,0); o.data.materials.append(ringc); bpy.ops.object.shade_smooth()
     me=bpy.data.meshes.new('scale'); vs=[];fs=[];uv=[]; n=128
     for i in range(n):
         a=2*math.pi*i/n
-        for rr in (3.3,4.18): vs.append((kx+rr*math.cos(a),y0-(1.05+(rr-3.1)/1.1*.2)-.02,kz+rr*math.sin(a))); uv.append((.5+rr*math.cos(a)/8.8,.5+rr*math.sin(a)/8.8))
+        for rr in (3.12,3.90): vs.append((kx+rr*math.cos(a),y0-(1.02+(rr-3.1)/.82*.14)-.045,kz+rr*math.sin(a))); uv.append((.5+rr*math.cos(a)/8.46,.5+rr*math.sin(a)/8.46))
     for i in range(n): j=(i+1)%n; fs.append((2*i,2*i+1,2*j+1,2*j))
     me.from_pydata(vs,[],fs); l=me.uv_layers.new()
     for lp in me.loops: l.data[lp.index].uv=uv[lp.vertex_index]
     add('scale',me,decal('m_scale','dial.png',rough=.4,col=(.004,.004,.004)))
     # синее кольцо подсветки вокруг ручки
     gl_=P('m_glow',(.01,.01,.02),0,.3)[3]; gl_.inputs['Emission Color'].default_value=(.045,.06,1,1); gl_.inputs['Emission Strength'].default_value=0
-    lathe('glow',fil([(2.97,.52),(2.97,1.16),(3.2,1.16),(3.27,1.0)],.05),bpy.data.materials['m_glow'],(kx,y0,kz),'Y',192)
-    pr=[(2.95,.5),(2.95,1.2),(2.9,1.3),(2.9,4.2),(2.8,4.42)]
-    kn=lathe('knob',pr,chrome,(kx,y0,kz),'Y',360,((2,3),.075)); kn.data.set_sharp_from_angle(angle=math.radians(20))
+    lathe('glow',fil([(2.95,.52),(2.95,1.10),(3.08,1.12),(3.12,1.0)],.04),bpy.data.materials['m_glow'],(kx,y0,kz),'Y',192)
+    lathe('collar',fil([(2.93,.5),(2.93,1.30),(2.62,1.42)],.06),ringc,(kx,y0,kz),'Y',192)
+    T=108; ns=8; hs=[(1.30,.0),(1.42,1),(4.12,1),(4.30,.55),(4.40,.0)]; R=[]   # 108 трапециевидных зубцов
+    for h,k in hs:
+        q=[]
+        for i in range(T*ns):
+            f=(i%ns)/ns; t=max(0,min(1,(abs(f-.5)-.12)/.22)); rr=2.60+.27*(1-t)*k; a=2*math.pi*i/(T*ns); q.append((kx+rr*math.cos(a),y0-h,kz+rr*math.sin(a)))
+        R.append(q)
+    n=T*ns; fs=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(hs)-1) for j in range(n)]
+    me=bpy.data.meshes.new('knob'); me.from_pydata([p for q in R for p in q],[],fs); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free(); kn=add('knob',me,chrome); me.set_sharp_from_angle(angle=math.radians(22))
     # торец: круговая шлифовка (веер бликов)
-    cap,N,L,b=P('cap',(.80,.80,.81),1,.24,Anisotropic=.85); tg=N.new('ShaderNodeTangent'); tg.direction_type='RADIAL'; tg.axis='Y'; L.new(tg.outputs[0],b.inputs['Tangent'])
-    co=lathe('knob_cap',[(0,0),(.4,0),(1.4,0),(2.4,0),(2.78,0)],cap,(0,0,0),'Y',256); co.location=(kx,y0-4.42,kz)
+    cap,N,L,b=P('cap',(.80,.80,.81),1,.24,Anisotropic=.92); g=N.new('ShaderNodeTexCoord'); v=N.new('ShaderNodeVectorMath'); v.operation='LENGTH'; L.new(g.outputs['Object'],v.inputs[0]); n=N.new('ShaderNodeTexNoise'); n.noise_dimensions='1D'; n.inputs['Scale'].default_value=55; n.inputs['Detail'].default_value=2; L.new(v.outputs['Value'],n.inputs['W']); q=N.new('ShaderNodeMapRange'); q.inputs[3].default_value=.13; q.inputs[4].default_value=.36; L.new(n.outputs[0],q.inputs[0]); L.new(q.outputs[0],b.inputs['Roughness']); tg=N.new('ShaderNodeTangent'); tg.direction_type='RADIAL'; tg.axis='Y'; L.new(tg.outputs[0],b.inputs['Tangent'])
+    co=lathe('knob_cap',[(0,0),(.4,0),(1.4,0),(2.3,0),(2.52,0),(2.6,-.06)],cap,(0,0,0),'Y',256); co.location=(kx,y0-4.42,kz)
     plate('mark',[(kx-.17,kz+2.1),(kx,kz+1.62),(kx+.17,kz+2.1),(kx,kz+2.58)],.012,P('mk',(.03,.03,.03),0,.4)[0],y0-4.42,.004,1)
     piv=bpy.data.objects.new('piv_knob',None); bpy.context.scene.collection.objects.link(piv); piv.location=(kx,y0,kz)
     # узел под головой
@@ -262,6 +273,9 @@ def build():
     gl([(4.3,40.5),(4.3,35.6),(3.7,34.0),(2.2,33.4),(0,33.35),(-2.2,33.4),(-3.7,34.0),(-4.3,35.6),(-4.3,40.5)])
     for z,w in ((39.4,2.0),(38.7,1.5)): gl([(-w,z),(w,z)],r=.05)
     for a,b_ in (((-.95,37.4),(.95,37.4)),((.95,37.4),(0,35.6)),((0,35.6),(-.95,37.4))): gl([a,b_],r=.05,n=6)
+    # резиновые ножки и шнур
+    for x,y in ((-14,-5.5),(-14,5.5),(14,-5.5),(14,5.5)): lathe('foot_r',[(0,0),(1.3,0),(1.3,.6)],dark,(x,y,0),n=32)
+    tube('cord',bez([(19.5,7.6,3.4),(22,10,2.6),(25,15,.45),(20,26,.38),(4,33,.38),(-12,37,.38),(-16,48,.38),(-15,52,-1),(-15,53,-12)],16),.36,dark)
     bpy.context.view_layer.update()
     for o in list(bpy.data.objects):
         p='piv_knob' if o.name in ('knob','knob_cap','mark') else 'piv_whisk' if o.name=='hubw' or o.name.split('.')[0]=='w' else None
