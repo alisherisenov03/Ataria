@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 
-<script>document.documentElement.classList.add("anim")</script>
+<script>document.documentElement.classList.add("anim");if(window.WebGL2RenderingContext)document.documentElement.classList.add("gl")</script>
 </head>
 <body class="">
 <header class="top">
@@ -80,6 +80,13 @@
             <div class="block"><h3>Чего не делать</h3><ul class="clean warn"><li>Не включайте крюк выше скорости 2: тесто тяжёлое, мотору так тяжелее.</li></ul></div>
           </div>
         </div>
+        <section class="block-section"><div class="sec-head"><h2>Посмотрите в работе</h2></div><div class="lab" data-lab="{&quot;tool&quot;:&quot;hook&quot;,&quot;tools&quot;:{&quot;hook&quot;:{&quot;name&quot;:&quot;Крюк для теста&quot;,&quot;max&quot;:2,&quot;for&quot;:&quot;Дрожжевое и плотное тесто&quot;,&quot;range&quot;:&quot;1–2&quot;}},&quot;t&quot;:{&quot;idle&quot;:&quot;Выберите скорость, и машина заработает.&quot;,&quot;speed&quot;:&quot;скорость&quot;,&quot;first&quot;:&quot;Начинайте всегда с первой: так мука не разлетится.&quot;,&quot;limit&quot;:&quot;Крюк работает только на скоростях 1–2.&quot;,&quot;clear&quot;:&quot;Показать стальную чашу&quot;,&quot;steel&quot;:&quot;Показать, что внутри&quot;}}"><div class="stage3d"><img class="stage-poster" src="/img/sm23-3d.jpg?v=7e4b6f0d" alt="ATARIA AT-SM23: машина на каменном подиуме" loading="lazy" width="1200" height="900"><span class="stage-hint" aria-hidden="true">Поверните машину</span></div>
+      <div class="lab-ctl">
+        
+        <div class="lab-dial"><p class="eyebrow">Скорость</p><div role="group" aria-label="Скорость"><button type="button" data-speed="0" aria-pressed="true">0</button><button type="button" data-speed="1" aria-pressed="false">1</button><button type="button" data-speed="2" aria-pressed="false">2</button><button type="button" data-speed="3" aria-pressed="false">3</button><button type="button" data-speed="4" aria-pressed="false">4</button><button type="button" data-speed="5" aria-pressed="false">5</button><button type="button" data-speed="6" aria-pressed="false">6</button></div></div>
+        <p class="lab-note" aria-live="polite">Выберите скорость, и машина заработает.</p>
+        <button type="button" class="lab-bowl">Показать стальную чашу</button>
+      </div></div></section>
         <section class="block-section"><div class="sec-head"><h2>Рецепты с этой насадкой</h2></div><div class="grid "><a class="card" href="/sm23/recipes/besh/">
     <div class="ph"><img src="/img/f-besh.jpg?v=b6ae482b" alt="Тесто для бешбармака" loading="lazy"><span class="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>40 мин</span></div>
     <div class="body"><span class="meta">Национальное</span><h3>Тесто для бешбармака</h3>

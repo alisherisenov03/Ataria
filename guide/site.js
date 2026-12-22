@@ -176,7 +176,7 @@ if (cookBtn) {
     const clearTimer = () => { clearInterval(timer); timer = null; };
     const stopAlarm = () => { clearInterval(beepTimer); beepTimer = null; ringing = false; stopKeep(); };
     const hardStop = () => { clearTimer(); endAt = 0; left = 0; saveT(null); stopAlarm(); pushCancel(); };
-    const close = () => { hardStop(); wake?.release?.(); document.removeEventListener("visibilitychange", onVis); el.remove(); document.body.style.overflow = ""; };
+    const close = () => { hardStop(); simT.forEach(clearTimeout); simV?.dispose(); simV = null; wake?.release?.(); document.removeEventListener("visibilitychange", onVis); el.remove(); document.body.style.overflow = ""; };
     const beep = () => {
       if (!ctx) return;
       [0, .32].forEach((d) => {
@@ -203,11 +203,35 @@ if (cookBtn) {
       if (!el.isConnected) return;
       const rem = remaining(), tt = $("#tt", el);
       if (tt && !ringing) tt.textContent = fmt(rem);
+      if (simV && endAt && r.steps[i].sim) simV.set({ time: Math.min(rem, 900) });
       if (endAt && rem <= 0) ring();
     };
     const loop = () => { clearTimer(); timer = setInterval(tick, 500); };
     function onVis() { if (document.visibilityState === "visible") { lock(); tick(); } }
     document.addEventListener("visibilitychange", onVis);
+    // 3D scene of the step: one stage for the whole session, moved into each redraw. If it cannot start, the drawing stays.
+    let sim = null, simV = null, simOff = !document.documentElement.classList.contains("gl"), simI = -1, simT = [];
+    const run = (s) => {
+      simT.forEach(clearTimeout); simT = [];
+      if (!simV) return;
+      const base = { tool: s.sim.tool, open: 1, load: 1, lid: 1, ext: true, time: Math.min(remaining() || (s.minutes || 10) * 60, 900) };
+      s.sim.sp.slice(0, 2).forEach((sp, k) => simT.push(setTimeout(() => simV.set(k ? { speed: sp } : { ...base, speed: sp }), k * 6000 + 400)));
+      simT.push(setTimeout(() => simV.set({ speed: 0 }), 45000)); // saves the battery on long steps; a tap starts it again
+    };
+    const show = (s) => {
+      const box = $("#see", el), fresh = simI !== i; simI = i;
+      if (!s.sim || simOff) { simT.forEach(clearTimeout); if (!fresh) box.classList.add("still"); return; }
+      if (!sim) { sim = document.createElement("div"); sim.className = "stage3d"; }
+      box.classList.add("has3d"); box.append(sim);
+      if (simV) { if (fresh) run(s); return; }
+      if (sim.dataset.busy) return;
+      sim.dataset.busy = 1;
+      import("/lab.js").then((m) => m.open3d(sim)).then((v) => {
+        if (!el.isConnected) { v.dispose(); return; }
+        simV = v; sim.addEventListener("click", () => { if (!simV.state.speed && r.steps[i].sim) run(r.steps[i]); });
+        if (r.steps[i].sim) run(r.steps[i]);
+      }).catch(() => { simOff = true; sim.remove(); $("#see", el)?.classList.remove("has3d"); });
+    };
     const draw = () => {
       const s = r.steps[i];
       const shown = ringing ? t.alarm : fmt(remaining() || s.minutes * 60);
@@ -215,12 +239,14 @@ if (cookBtn) {
         <div class="bar"><span class="eyebrow">${esc(r.title)} · ${esc(t.step)} ${i + 1} ${esc(t.of)} ${r.steps.length}</span><button class="x" id="cx">${esc(t.close)}</button></div>
         <div class="prog"><i style="width:${((i + 1) / r.steps.length) * 100}%"></i></div>
         <div class="main">
+          <div class="see" id="see">${s.svg || ""}</div>
           <p class="txt">${esc(s.text)}</p>
           <div class="chips">${s.attachmentName ? `<span class="chip">${esc(s.attachmentName)}</span>` : ""}${s.speed ? `<span class="chip">${esc(t.speed)} ${esc(s.speed)}</span>` : ""}</div>
           ${s.minutes ? `<div class="timer${ringing ? " ring" : ""}"><span class="t" id="tt">${esc(shown)}</span><button class="btn ghost" id="tgo">${esc(ringing ? t.stopSound : endAt ? t.pause : t.start)}</button></div>` : ""}
         </div>
         <div class="nav"><button class="btn ghost" id="prev" ${i === 0 ? "disabled" : ""}>${esc(t.back)}</button>
           <button class="btn" id="next">${esc(i === r.steps.length - 1 ? t.done : t.next)}</button></div>`;
+      show(s);
       $("#cx", el).onclick = close;
       $("#prev", el).onclick = () => { if (i > 0) { hardStop(); i--; draw(); } };
       $("#next", el).onclick = () => { hardStop(); if (i < r.steps.length - 1) { i++; draw(); } else { close(); location.href = r.doneUrl; } };
@@ -239,6 +265,7 @@ if (cookBtn) {
     if (endAt) { unlock(); loop(); tick(); }
   };
   cookBtn.addEventListener("click", () => open());
+  document.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => open(+b.dataset.cook)));
   const sv = readT();
   if (sv && sv.id === r.id && Date.now() - sv.endAt < 6 * 3600 * 1000) open(sv.i, sv.endAt);
 }
@@ -286,3 +313,12 @@ if (splitScreen) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); return; }
   new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.1 }).observe(v);
 })();
+
+// Line drawings: each one is drawn when it scrolls into view.
+(() => {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll("main .art.draw").forEach((a) => io.observe(a));
+})();
+
+// 3D blocks load only when the visitor gets close to them.
+if (document.querySelector(".lab, .tour")) import("/lab.js").then((m) => m.init()).catch(() => document.documentElement.classList.remove("gl"));

@@ -2,6 +2,7 @@
 // Run from the guide/ folder: node tools/build.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { ART, art, STEP_ART } from "./art.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE = JSON.parse(fs.readFileSync(path.join(ROOT, "content.json"), "utf8"));
@@ -45,6 +46,19 @@ const ICONS = {
   care: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3c3 4 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 3-6 6-10z"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.2"/></svg>',
 };
+
+// Every step has a picture; steps in the bowl also get a 3D scene: which attachment turns and at which speeds.
+const BOWL_TOOLS = ["hook", "beater", "whisk"];
+for (const r of BASE.products.find((p) => p.id === "sm23").recipes) {
+  const keys = (STEP_ART[r.id] || "").split(" ");
+  if (keys.length !== r.steps.length || keys.some((k) => !ART[k])) throw new Error(`tools/art.mjs: STEP_ART.${r.id} must name ${r.steps.length} pictures, one per step`);
+  let tool = null;
+  r.steps.forEach((s, i) => {
+    if (s.attachment) tool = s.attachment;
+    s.art = keys[i];
+    if (s.speed && BOWL_TOOLS.includes(tool)) s.sim = { tool, sp: s.speed.match(/\d/g).map(Number) };
+  });
+}
 
 const files = new Map();
 const pageUrls = [];
@@ -153,7 +167,7 @@ function buildSite(lang) {
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 ${extraHead}
-<script>document.documentElement.classList.add("anim")</script>
+<script>document.documentElement.classList.add("anim");if(window.WebGL2RenderingContext)document.documentElement.classList.add("gl")</script>
 </head>
 <body class="${bare ? "choose" : ""}">
 ${bare ? "" : header(active, url)}
@@ -216,6 +230,26 @@ ${bare ? "" : footer()}
     care: T("Уход", "Күтім"),
   };
 
+  // ---------- 3D: the machine you can turn, switch on and take a closer look at ----------
+  const poster = `<img class="stage-poster" src="/img/sm23-3d.jpg" alt="${esc(sm.name)}: ${T("машина на каменном подиуме", "тас тұғырдағы машина")}" loading="lazy" width="1200" height="900">`;
+  const stage = `<div class="stage3d">${poster}<span class="stage-hint" aria-hidden="true">${T("Поверните машину", "Машинаны бұрыңыз")}</span></div>`;
+  function lab(tools, tool = tools[0]) {
+    const data = { tool, tools: Object.fromEntries(tools.map((id) => { const s = sm.speeds.find((x) => x.attachment === id); return [id, { name: att(sm, id).name, max: id === "hook" ? 2 : 6, for: s.for, range: s.range }]; })),
+      t: { idle: T("Выберите скорость, и машина заработает.", "Жылдамдықты таңдаңыз, машина жұмыс істей бастайды."), speed: T("скорость", "жылдамдық"), first: T("Начинайте всегда с первой: так мука не разлетится.", "Әрдайым біріншіден бастаңыз: сонда ұн шашылмайды."), limit: T("Крюк работает только на скоростях 1–2.", "Ілгек тек 1–2 жылдамдықта жұмыс істейді."), clear: T("Показать стальную чашу", "Болат тостағанды көрсету"), steel: T("Показать, что внутри", "Ішін көрсету") } };
+    return `<div class="lab" data-lab="${esc(JSON.stringify(data))}">${stage}
+      <div class="lab-ctl">
+        ${tools.length > 1 ? `<div class="lab-tools" role="group" aria-label="${T("Насадка", "Қондырма")}">${tools.map((id) => `<button type="button" data-tool="${id}" aria-pressed="${id === tool}">${art(id)}<span><b>${esc(att(sm, id).name)}</b>${T("скорость", "жылдамдық")} ${esc(data.tools[id].range)}</span></button>`).join("")}</div>` : ""}
+        <div class="lab-dial"><p class="eyebrow">${T("Скорость", "Жылдамдық")}</p><div role="group" aria-label="${T("Скорость", "Жылдамдық")}">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<button type="button" data-speed="${k}" aria-pressed="${k === 0}">${k}</button>`).join("")}</div></div>
+        <p class="lab-note" aria-live="polite">${data.t.idle}</p>
+        <button type="button" class="lab-bowl">${data.t.clear}</button>
+      </div></div>`;
+  }
+  // A guided tour: one 3D stage, the text of the current item and Back / Next. Without WebGL the plain list after it is shown instead.
+  const tour = (items, named) => `<div class="tour" data-tour="${esc(JSON.stringify(items.map((x) => x.set)))}">${stage}
+      <div class="tour-tabs${named ? " named" : ""}" role="group">${items.map((x, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${esc(x.title)}">${named ? esc(x.title) : i + 1}</button>`).join("")}</div>
+      <div class="tour-txt" aria-live="polite">${items.map((x, i) => `<div${i ? " hidden" : ""}><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
+      <div class="tour-nav"><button type="button" class="btn ghost" data-go="-1" disabled>${T("Назад", "Артқа")}</button><button type="button" class="btn" data-go="1">${T("Дальше", "Әрі қарай")}</button></div></div>`;
+
   // ---------- Chooser (first screen) ----------
   page({
     url: "/",
@@ -230,7 +264,7 @@ ${bare ? "" : footer()}
 <section class="split-screen" aria-label="${T("Выбор техники", "Техниканы таңдау")}">
   <a class="half" href="${P}/sm23/">
     <img src="/img/m-side.jpg" alt="${T("Кухонная машина ATARIA AT-SM23", "ATARIA AT-SM23 асүй машинасы")}">
-    <div class="cap"><p class="eyebrow">${T("Кухонная машина", "Асүй машинасы")}</p><h2>AT-SM23</h2><p class="sub">${T("Насадки, скорости и 21 рецепт", "Қондырмалар, жылдамдықтар және 21 рецепт")}</p><span class="cta">${T("Открыть", "Ашу")} <i>→</i></span></div>
+    <div class="cap"><p class="eyebrow">${T("Кухонная машина", "Асүй машинасы")}</p><h2>AT-SM23</h2><p class="sub">${T(`Насадки, скорости и рецепты: ${sm.recipes.length}`, `Қондырмалар, жылдамдықтар және ${sm.recipes.length} рецепт`)}</p><span class="cta">${T("Открыть", "Ашу")} <i>→</i></span></div>
   </a>
   <a class="half soon" href="${P}/airfryer/">
     <img src="/img/af-hero.jpg" alt="${T("Аэрогриль ATARIA", "ATARIA аэрогрилі")}">
@@ -270,6 +304,13 @@ ${bare ? "" : footer()}
   </div>
 </section>
 
+<section class="sect lab-sect">
+  <div class="wrap">
+    <div class="sec-head"><h2>${T("Загляните внутрь чаши", "Тостағанның ішіне қараңыз")}</h2><p class="lead">${T("Поверните машину, смените насадку и включите скорость. Всё как на вашей кухне.", "Машинаны бұрыңыз, қондырманы ауыстырыңыз және жылдамдықты қосыңыз. Бәрі асүйіңіздегідей.")}</p></div>
+    ${lab(BOWL_TOOLS)}
+  </div>
+</section>
+
 <section class="look" id="look" aria-label="${T("Машина вблизи", "Машина жақыннан")}">
   <div class="look-stage">
     <div class="look-frame"><img src="/img/sm23-studio.jpg" alt="${T("ATARIA AT-SM23 в студии", "ATARIA AT-SM23 студияда")}" loading="lazy"></div>
@@ -292,12 +333,12 @@ ${bare ? "" : footer()}
   <div class="wrap">
     <div class="sec-head"><h2>${T("Что хотите сделать?", "Не істегіңіз келеді?")}</h2><p class="lead">${T("Выберите задачу, покажем насадку, скорость и шаги.", "Тапсырманы таңдаңыз, қондырманы, жылдамдықты және қадамдарды көрсетеміз.")}</p></div>
     <div class="tasks">
-      <a href="${P}/sm23/attachments/hook/">${T("Замесить тесто", "Қамыр илеу")} <i>→</i></a>
-      <a href="${P}/sm23/attachments/grinder/">${T("Прокрутить фарш", "Қайма тарту")} <i>→</i></a>
-      <a href="${P}/sm23/attachments/whisk/">${T("Взбить сливки или белки", "Кілегей немесе ақуыз көпіршіту")} <i>→</i></a>
-      <a href="${P}/sm23/attachments/roller/">${T("Раскатать тесто", "Қамыр жаю")} <i>→</i></a>
-      <a href="${P}/sm23/attachments/slicer/">${T("Натереть или нарезать овощи", "Көкөністі үгу немесе кесу")} <i>→</i></a>
-      <a href="${P}/sm23/attachments/noodle/">${T("Нарезать лапшу", "Кеспе кесу")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/hook/">${art("hook")}${T("Замесить тесто", "Қамыр илеу")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/grinder/">${art("grinder")}${T("Прокрутить фарш", "Қайма тарту")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/whisk/">${art("whisk")}${T("Взбить сливки или белки", "Кілегей немесе ақуыз көпіршіту")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/roller/">${art("roller")}${T("Раскатать тесто", "Қамыр жаю")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/slicer/">${art("slicer")}${T("Натереть или нарезать овощи", "Көкөністі үгу немесе кесу")} <i>→</i></a>
+      <a href="${P}/sm23/attachments/noodle/">${art("noodle")}${T("Нарезать лапшу", "Кеспе кесу")} <i>→</i></a>
     </div>
   </div>
 </section>
@@ -392,31 +433,9 @@ ${bare ? "" : footer()}
 <div class="wrap">
   <div class="specs">${sm.specs.map((s) => `<div class="spec"><div class="k">${esc(s.label)}</div><div class="v">${esc(s.value)}</div></div>`).join("")}</div>
 
-  <section class="m3d block-section" aria-label="${T("Машина со всех сторон", "Машина жан-жағынан")}">
-    <div class="sec-head"><h2>${T("Покрутите машину", "Машинаны айналдырып көріңіз")}</h2><p class="lead">${T("Ведите пальцем или мышью по видео, чтобы повернуть машину.", "Машинаны бұру үшін бейнені саусақпен немесе тінтуірмен жылжытыңыз.")}</p></div>
-    <div class="m3d-view" id="orbit" role="img" aria-label="${esc(sm.name)}: ${T("вид со всех сторон", "жан-жағынан көрінісі")}">
-      <video poster="/img/sm23-orbit.jpg" muted loop playsinline preload="metadata"><source src="/video/sm23-orbit.mp4" type="video/mp4"><source src="/video/sm23-orbit.webm" type="video/webm"></video>
-      <span class="m3d-hint" aria-hidden="true">⟷</span>
-    </div>
-    <script>
-    (() => {
-      // Boomerang orbit clip: plays on its own when visible; dragging scrubs the forward half like turning the machine.
-      const box = document.getElementById("orbit"), v = box.querySelector("video");
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let seen = false, drag = null;
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!still && !drag) seen ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.3 }).observe(box);
-      const half = () => (v.duration || 7.4) / 2;
-      box.addEventListener("pointerdown", (e) => {
-        v.pause(); box.classList.add("on");
-        const t = v.currentTime; drag = { x: e.clientX, t: t > half() ? 2 * half() - t : t };
-      });
-      addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        v.currentTime = Math.min(half(), Math.max(0, drag.t + ((e.clientX - drag.x) / box.clientWidth) * half() * 1.6));
-      });
-      addEventListener("pointerup", () => { if (!drag) return; drag = null; if (!still && seen) setTimeout(() => !drag && v.play().catch(() => {}), 2500); });
-    })();
-    </script>
+  <section class="block-section" aria-label="${T("Машина со всех сторон", "Машина жан-жағынан")}">
+    <div class="sec-head"><h2>${T("Покрутите машину", "Машинаны айналдырып көріңіз")}</h2><p class="lead">${T("Поверните машину, смените насадку и включите скорость.", "Машинаны бұрыңыз, қондырманы ауыстырыңыз және жылдамдықты қосыңыз.")}</p></div>
+    ${lab(BOWL_TOOLS)}
   </section>
 
   <div class="tiles block-section">
@@ -449,6 +468,15 @@ ${bare ? "" : footer()}
   });
 
   // ---------- Start ----------
+  const REST = { open: 0, load: 0, speed: 0, ext: true, time: 600 };
+  const START = [
+    { ...REST, view: "full", head: 0, lid: 1, hang: 0 },
+    { ...REST, view: "up", head: 1, lid: 0, hang: 0 },
+    { ...REST, view: "up", head: 1, lid: 0, hang: 1 },
+    { ...REST, view: "full", head: 0, lid: 1, hang: 1 },
+    { view: "run", head: 0, lid: 1, hang: 1, open: 1, load: 1, speed: 1, ext: false, time: 600 },
+  ];
+  const PARTS = ["dial", "lever", "display", "lid", "port"].map((view) => ({ ...REST, view, head: 0, lid: 1, hang: 1, time: 900 }));
   page({
     url: "/sm23/start/",
     title: L.start,
@@ -456,8 +484,10 @@ ${bare ? "" : footer()}
     active: "start",
     body: `<div class="wrap">${crumbs([[HOME, `${P}/sm23/`], [sm.kind, `${P}/sm23/`], [L.start, ""]])}${layout(sm, "start", `
     ${pageHead(T("Первый запуск", "Алғашқы іске қосу"), L.start, T("Пять шагов, и вы готовы к первому замесу.", "Бес қадам, сонда алғашқы илеуге дайынсыз."))}
+    ${tour(sm.quickstart.map((s, i) => ({ ...s, set: START[i] })))}
     <div class="steps">${sm.quickstart.map((s, i) => `<div class="step"><div class="n">${i + 1}</div><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join("")}</div>
     <section class="block-section"><div class="sec-head"><h2>${T("Что где на машине", "Машинада не қайда")}</h2></div>
+      ${tour(sm.parts.map((x, i) => ({ title: x.name, text: x.text, set: PARTS[i] })), true)}
       <div class="split"><div class="ph"><img src="/img/controls.jpg" alt="${T("Дисплей с таймером, рычаг и регулятор скорости", "Таймері бар дисплей, тетік және жылдамдық реттегіші")}" loading="lazy"></div>
       <div class="parts one">${sm.parts.map((x) => `<div class="part"><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div></div>
     </section>
@@ -472,6 +502,7 @@ ${bare ? "" : footer()}
     active: "speeds",
     body: `<div class="wrap">${crumbs([[HOME, `${P}/sm23/`], [sm.kind, `${P}/sm23/`], [L.speeds, ""]])}${layout(sm, "speeds", `
     ${pageHead(T("Подсказка", "Кеңес"), T("Какая скорость для чего", "Қай жылдамдық не үшін"), T("Всегда начинайте со скорости 1 и прибавляйте постепенно. Так мука не разлетится по кухне.", "Әрдайым 1-жылдамдықтан бастап, біртіндеп арттырыңыз. Сонда ұн асүйге шашылмайды."))}
+    ${lab(BOWL_TOOLS)}
     <div class="speeds">${sm.speeds.map((s) => `<a href="${P}/sm23/attachments/${s.attachment}/"><span class="nm">${esc(s.name)}</span><span class="rg">${esc(s.range)}</span><span class="fo">${esc(s.for)}</span></a>`).join("")}</div>
     <div class="split dialrow"><div class="ph"><img src="/img/dial-real.jpg" alt="${T("Регулятор скорости: метки P, 0, 1–6", "Жылдамдық реттегіші: P, 0, 1–6 белгілері")}" loading="lazy"></div>
     <div class="parts one"><div class="part"><h3>${T("Как читать регулятор", "Реттегішті қалай оқу керек")}</h3><p>${T("Ромбик на ручке показывает выбранный режим. Ноль сверху, это выключено. Скорости 1–6 идут вправо по часовой стрелке. Слева от нуля стоит P: импульс, пока вы держите ручку.", "Тұтқадағы ромб таңдалған режимді көрсетеді. Нөл жоғарыда, бұл өшірулі. 1–6 жылдамдықтары сағат тілімен оңға қарай жүреді. Нөлдің сол жағында P тұр: тұтқаны ұстап тұрғанда ғана импульс.")}</p></div></div></div>
@@ -514,6 +545,7 @@ ${bare ? "" : footer()}
             <div class="block"><h3>${T("Чего не делать", "Не істеуге болмайды")}</h3><ul class="clean warn">${a.dont.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>
           </div>
         </div>
+        ${BOWL_TOOLS.includes(a.id) ? `<section class="block-section"><div class="sec-head"><h2>${T("Посмотрите в работе", "Жұмыс кезінде қараңыз")}</h2></div>${lab([a.id])}</section>` : ""}
         ${recs.length ? `<section class="block-section"><div class="sec-head"><h2>${T("Рецепты с этой насадкой", "Осы қондырмасы бар рецепттер")}</h2></div>${recGrid(sm, recs)}</section>` : ""}`, side)}</div>`,
       });
     }
@@ -572,14 +604,15 @@ ${bare ? "" : footer()}
             <table class="ing">${r.ingredients.map((i) => { const [n, q] = splitIng(i); return `<tr><td>${esc(n)}</td><td data-q="${esc(q)}">${esc(q)}</td></tr>`; }).join("")}</table>
             <p class="scale-note" id="scale-note" hidden></p>
           </div>
-          <div><h3 class="h-s">${T("Как готовить", "Қалай дайындау керек")}</h3><div class="rsteps">${r.steps.map((s, i) => `<div class="rstep"><div class="n">${i + 1}</div><div><p>${esc(s.text)}</p><div class="tags">
+          <div><h3 class="h-s">${T("Как готовить", "Қалай дайындау керек")}</h3><div class="rsteps">${r.steps.map((s, i) => `<div class="rstep"><div class="n">${i + 1}${art(s.art, "draw")}</div><div><p>${esc(s.text)}</p><div class="tags">
             ${s.attachment ? `<span class="chip">${esc(att(sm, s.attachment)?.name || "")}</span>` : ""}
             ${s.speed ? `<span class="chip">${T("скорость", "жылдамдық")} ${esc(s.speed)}</span>` : ""}
-            ${s.minutes ? `<span class="chip">${esc(minutesLabel(s.minutes))}</span>` : ""}</div></div></div>`).join("")}</div></div>
+            ${s.minutes ? `<span class="chip">${esc(minutesLabel(s.minutes))}</span>` : ""}
+            ${s.sim ? `<button type="button" class="chip see3d" data-cook="${i}">${T("Показать в 3D", "3D көрсету")}</button>` : ""}</div></div></div>`).join("")}</div></div>
         </div>
         ${reviewBlock(sm)}
         <section class="block-section"><div class="sec-head"><h2>${T("Ещё рецепты", "Тағы рецепттер")}</h2><a href="${P}/sm23/recipes/">${T("Все →", "Барлығы →")}</a></div>${recGrid(sm, [...others.slice(idx), ...others.slice(0, idx)].slice(0, 3))}</section>
-        <script type="application/json" id="recipe-data">${JSON.stringify({ id: r.id, title: r.title, doneUrl: `${P}/sm23/recipes/${r.id}/done/`, labels, steps: r.steps.map((s) => ({ ...s, attachmentName: s.attachment ? att(sm, s.attachment)?.name : "" })) })}</script>`, side)}</div>`,
+        <script type="application/json" id="recipe-data">${JSON.stringify({ id: r.id, title: r.title, doneUrl: `${P}/sm23/recipes/${r.id}/done/`, labels, steps: r.steps.map((s) => ({ ...s, attachmentName: s.attachment ? att(sm, s.attachment)?.name : "", svg: art(s.art, "draw") })) })}</script>`, side)}</div>`,
       });
       page({
         url: `/sm23/recipes/${r.id}/done/`,
@@ -588,6 +621,7 @@ ${bare ? "" : footer()}
         image: r.image,
         active: "recipes",
         body: `<section class="done wrap">
+        ${art("plate", "draw")}
         <p class="eyebrow">${esc(r.title)}</p><h1>${T("Приятного аппетита!", "Ас болсын!")}</h1><p class="lead">${T("Надеемся, получилось вкусно.", "Дәмді болды деп үміттенеміз.")}</p>
       </section>
       <div class="wrap">${reviewBlock(sm, true)}

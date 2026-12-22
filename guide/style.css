@@ -715,3 +715,101 @@ ol.num li::before { font-size: 26px; font-weight: 500; }
 .gal figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
 .gal:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 560px) { .gal figure { flex-basis: 74vw; } .gal { gap: 12px; } }
+
+/* line drawings (tools/art.mjs) */
+.art { display: block; overflow: visible; }
+.art * { fill: none; stroke: var(--accent-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.art .b { stroke-width: 1; opacity: .65; }
+.art .f { stroke: var(--ink); fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .gl .art.draw * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .gl .art.draw .f { fill-opacity: 0; }
+  .gl .art.draw.go *, .cook .art.draw * { animation: art-line 1.2s cubic-bezier(.5, 0, .2, 1) forwards; }
+  .gl .art.draw.go .b, .cook .art.draw .b { animation-delay: .4s; }
+  .gl .art.draw.go .f, .cook .art.draw .f { animation: art-line 1s .5s ease forwards, art-fill .6s 1.2s ease forwards; }
+  .cook .still .art.draw * { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}
+@keyframes art-line { to { stroke-dashoffset: 0; } }
+@keyframes art-fill { to { fill-opacity: 1; } }
+
+.rstep { grid-template-columns: 92px 1fr; gap: 20px; padding: 26px 0; }
+.rstep .n { line-height: 1; }
+.rstep .n .art { width: 84px; height: 84px; margin-top: 10px; }
+.see3d { border: 1px solid var(--accent); background: transparent; color: var(--accent-ink); font-family: inherit; cursor: pointer; }
+.see3d:hover { background: var(--accent); color: var(--on-accent); }
+html:not(.gl) .see3d { display: none; }
+.tasks a { justify-content: flex-start; gap: 18px; }
+.tasks a i { margin-left: auto; }
+.tasks .art { width: 52px; height: 52px; flex: none; }
+.done > .art { width: 132px; height: 132px; margin: 0 auto 18px; }
+
+/* 3D stage */
+.stage3d { position: relative; overflow: hidden; border-radius: 4px; background: #2b2019; }
+.stage3d canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease); }
+.stage3d.ready canvas { opacity: 1; }
+.stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage3d.loading::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: var(--accent); animation: stage-load 1.2s ease-in-out infinite; }
+@keyframes stage-load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.stage-hint { position: absolute; z-index: 1; left: 14px; bottom: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(23, 17, 14, .62); color: #F6EFE6; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.stage3d.ready .stage-hint { opacity: 1; }
+.stage3d:active .stage-hint { opacity: 0; }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; }
+.lab .stage3d { aspect-ratio: 5 / 4; }
+.lab-ctl { display: grid; gap: 22px; }
+.lab-tools { display: grid; border-bottom: 1px solid var(--line); }
+.lab-tools button { display: flex; align-items: center; gap: 16px; padding: 14px 2px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: color .3s; }
+.lab-tools .art { width: 54px; height: 54px; flex: none; opacity: .6; transition: opacity .3s; }
+.lab-tools span { display: grid; }
+.lab-tools b { font-family: var(--display); font-weight: 500; font-size: 24px; line-height: 1.1; }
+.lab-tools button[aria-pressed="true"] { box-shadow: inset 0 2px 0 -1px var(--accent); }
+.lab-tools button[aria-pressed="true"] .art { opacity: 1; }
+.lab-tools button[aria-pressed="true"] b { color: var(--ink); }
+.lab-dial { display: grid; gap: 10px; }
+.lab-dial > div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.lab-dial button { height: 48px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink); font-family: var(--display); font-weight: 500; font-size: 22px; font-variant-numeric: lining-nums; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.lab-dial button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lab-dial button:disabled { opacity: .28; cursor: not-allowed; }
+.lab-note { min-height: 4.8em; font-size: 15px; color: var(--muted); }
+.lab-bowl { justify-self: start; padding: 0 0 3px; border: 0; border-bottom: 1px solid var(--accent); background: transparent; color: var(--accent-ink); font: inherit; font-size: 14px; cursor: pointer; }
+html:not(.gl) .lab { grid-template-columns: 1fr; }
+html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
+.gl .tour + .steps, .gl .tour + .split { display: none; }
+.speeds { margin-top: clamp(32px, 4vw, 56px); }
+
+.tour .stage3d { aspect-ratio: 16 / 10; width: 100%; max-height: 52vh; }
+.tour-tabs { position: relative; display: flex; gap: 8px; margin: 18px 0; overflow-x: auto; scrollbar-width: none; }
+.tour-tabs::-webkit-scrollbar { display: none; }
+.tour-tabs button { flex: 1; height: 44px; border: 0; border-top: 2px solid var(--line); background: transparent; color: var(--muted); font-family: var(--display); font-weight: 500; font-size: 22px; font-variant-numeric: lining-nums; text-align: left; padding: 6px 2px 0; cursor: pointer; }
+.tour-tabs.named button { flex: 0 0 auto; font-family: var(--font); font-size: 14px; padding: 6px 12px 0 2px; white-space: nowrap; }
+.tour-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.tour-txt { min-height: 9.5em; }
+.tour-txt h3 { font-family: var(--display); font-weight: 500; font-size: 28px; line-height: 1.1; margin-bottom: 10px; }
+.tour-txt p { color: var(--muted); max-width: 60ch; }
+.tour-nav { display: flex; gap: 10px; margin: 12px 0 28px; }
+.tour-nav .btn:disabled { opacity: .35; }
+
+/* cook mode: the scene of the step above its text */
+.cook .main { min-height: 0; overflow-y: auto; justify-content: safe center; padding: 14px 0; }
+.see { flex: 0 0 auto; }
+.see > .art { width: min(30vh, 220px); height: min(30vh, 220px); }
+.see .stage3d { height: min(38vh, 380px); }
+.see.has3d > .art { display: none; }
+
+@media (max-width: 800px) {
+  .lab { grid-template-columns: 1fr; }
+  .lab .stage3d, .tour .stage3d { aspect-ratio: 1; margin-inline: -24px; border-radius: 0; }
+  .lab-tools { grid-template-columns: repeat(3, 1fr); border-bottom: 0; }
+  .lab-tools button { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .lab-tools b { font-size: 19px; }
+  .lab-ctl { gap: 16px; }
+}
+@media (max-width: 560px) {
+  .rstep { grid-template-columns: 76px 1fr; gap: 16px; }
+  .rstep .n .art { width: 72px; height: 72px; }
+  .tour-txt { min-height: 13.5em; }
+  .tour-tabs.named + .tour-txt { min-height: 16.5em; }
+  .tour-nav .btn { flex: 1; }
+}
+.recipe-cols > *, .rstep > * { min-width: 0; }
+.rstep p { overflow-wrap: break-word; }
