@@ -4,6 +4,7 @@ import bpy, bmesh, math, os, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 D=os.path.dirname(os.path.abspath(__file__)); BX=-10.7
+GUARD=False
 def smax(a,b,k):  # скругление пересечения
     h=np.maximum(k-np.abs(a-b),0)/k; return np.maximum(a,b)+h*h*k*.25
 def smin(a,b,k): return -smax(-a,-b,k)
@@ -220,15 +221,16 @@ def build():
             for i in (-1,1):
                 for j in (-1,1):
                     aa=a+i*.045; bpy.ops.mesh.primitive_uv_sphere_add(radius=.14,segments=20,ring_count=12,location=(BX+(R+.22)*math.cos(aa),(R+.22)*math.sin(aa),zc+j*.5)); o=bpy.context.object; o.data.materials.append(wire); bpy.ops.object.shade_smooth()
-    # прозрачный экран с воронкой слева
-    pr=fil([(6.95,28.9),(6.95,28.1),(7.6,28.0),(12.9,27.45),(13.2,27.35)],.2); o=lathe('lid',pr,clear,(BX,0,0),n=256); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.18
-    tube('lid_edge',[(BX+13.2*math.cos(a),13.2*math.sin(a),27.45) for a in np.linspace(0,2*math.pi,257)[:-1]],.13,clear,True)
-    ch=[(BX-8.6,4.6),(BX-13.2,6.4),(BX-15.6,7.6),(BX-15.9,0),(BX-15.6,-7.6),(BX-13.2,-6.4),(BX-8.6,-4.6)]
-    zb=[27.9,27.6,28.3,28.4,28.3,27.6,27.9]; zt=[28.6,29.7,30.2,30.2,30.2,29.7,28.6]
-    me=bpy.data.meshes.new('chute'); n=len(ch); me.from_pydata([(x,y,z) for (x,y),z in zip(ch,zb)]+[(x,y,z) for (x,y),z in zip(ch,zt)],[],[(i,i+1,n+i+1,n+i) for i in range(n-1)]); o=add('chute',me,clear,False); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.12
-    tube('chute_edge',[(x,y,z) for (x,y),z in zip(ch,zt)],.1,clear)
-    for s in (-1,1):
-        a=s*math.pi/2+.35*-s; bpy.ops.mesh.primitive_cube_add(size=1,location=(BX+7.05*math.cos(a),7.05*math.sin(a),28.55)); o=bpy.context.object; o.scale=(2.3,.5,.75); o.rotation_euler[2]=a+math.pi/2; o.data.materials.append(clip); q=o.modifiers.new('b','BEVEL'); q.width=.12; q.segments=3
+    # прозрачный экран с воронкой слева (съёмный; выключен ради чистого силуэта)
+    if GUARD:
+        pr=fil([(6.95,28.9),(6.95,28.1),(7.6,28.0),(12.9,27.45),(13.2,27.35)],.2); o=lathe('lid',pr,clear,(BX,0,0),n=256); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.18
+        tube('lid_edge',[(BX+13.2*math.cos(a),13.2*math.sin(a),27.45) for a in np.linspace(0,2*math.pi,257)[:-1]],.13,clear,True)
+        ch=[(BX-8.6,4.6),(BX-13.2,6.4),(BX-15.6,7.6),(BX-15.9,0),(BX-15.6,-7.6),(BX-13.2,-6.4),(BX-8.6,-4.6)]
+        zb=[27.9,27.6,28.3,28.4,28.3,27.6,27.9]; zt=[28.6,29.7,30.2,30.2,30.2,29.7,28.6]
+        me=bpy.data.meshes.new('chute'); n=len(ch); me.from_pydata([(x,y,z) for (x,y),z in zip(ch,zb)]+[(x,y,z) for (x,y),z in zip(ch,zt)],[],[(i,i+1,n+i+1,n+i) for i in range(n-1)]); o=add('chute',me,clear,False); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.12
+        tube('chute_edge',[(x,y,z) for (x,y),z in zip(ch,zt)],.1,clear)
+        for s in (-1,1):
+            a=s*math.pi/2+.35*-s; bpy.ops.mesh.primitive_cube_add(size=1,location=(BX+7.05*math.cos(a),7.05*math.sin(a),28.55)); o=bpy.context.object; o.scale=(2.3,.5,.75); o.rotation_euler[2]=a+math.pi/2; o.data.materials.append(clip); q=o.modifiers.new('b','BEVEL'); q.width=.12; q.segments=3
     # венчик внутри чаши
     lathe('hubw',fil([(0,24.6),(1.1,24.6),(1.1,25.4),(.75,25.8),(.75,28.6)],.1),wire,(BX,0,0),n=64)
     for i in range(6):
