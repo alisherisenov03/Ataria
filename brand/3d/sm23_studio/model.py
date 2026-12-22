@@ -4,7 +4,7 @@ import bpy, bmesh, math, os, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 D=os.path.dirname(os.path.abspath(__file__)); BX=-10.7
-GUARD=False
+GUARD=True
 def smax(a,b,k):  # скругление пересечения
     h=np.maximum(k-np.abs(a-b),0)/k; return np.maximum(a,b)+h*h*k*.25
 def smin(a,b,k): return -smax(-a,-b,k)
@@ -45,8 +45,14 @@ def body():
         q=p.copy(); q[:,a]+=e; w=p.copy(); w[:,a]-=e
         n[:,a]=sdf(*q.T)-sdf(*w.T)
     n/=np.linalg.norm(n,axis=1)[:,None]+1e-9
-    # ставим вершины точно на поверхность
-    for _ in range(2): p-=n*sdf(*p.T)[:,None]
+    # склейка вырожденных треугольников сетки
+    from scipy.spatial import cKDTree
+    pr=cKDTree(p).query_pairs(.028,output_type='ndarray'); rep=np.arange(len(p))
+    if len(pr):
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        k,lab=connected_components(coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(len(p),)*2),directed=False); _,fi=np.unique(lab,return_index=True); rep=fi[lab]
+    fa=rep[fa]; fa=fa[(fa[:,0]!=fa[:,1])&(fa[:,1]!=fa[:,2])&(fa[:,0]!=fa[:,2])]
+    us,inv=np.unique(fa,return_inverse=True); p,n,fa=p[us],n[us],inv.reshape(-1,3)
     c=p[fa]; 
     if ((np.cross(c[:,1]-c[:,0],c[:,2]-c[:,0])*n[fa[:,0]]).sum(1)).mean()<0: fa=fa[:,::-1]
     me=bpy.data.meshes.new('body'); me.from_pydata(p.tolist(),[],fa.tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
@@ -143,8 +149,8 @@ def build():
     steel,N,L,b=P('steel',(.86,.86,.865),1,.045)
     inner=P('steel_in',(.75,.75,.76),1,.28)[0]
     clear=bpy.data.materials.new('clear'); clear.use_nodes=True; N,L=clear.node_tree.nodes,clear.node_tree.links; N.clear()   # тонкий прозрачный пластик: пропускает свет, блестит под углом
-    t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.86,.87,.90,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.03; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial')
-    L.new(f.outputs[0],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
+    t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.90,.91,.93,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.03; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial')
+    hf=N.new('ShaderNodeMath'); hf.operation='MULTIPLY'; hf.inputs[1].default_value=.55; L.new(f.outputs[0],hf.inputs[0]); L.new(hf.outputs[0],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
     clip=P('clip',(.75,.76,.78),0,.25)[0]
     B=body(); B.data.materials.append(G); bvh=BVHTree.FromPolygons([v.co for v in B.data.vertices],[p.vertices for p in B.data.polygons])
     def fy(x,z):
@@ -225,16 +231,23 @@ def build():
             for i in (-1,1):
                 for j in (-1,1):
                     aa=a+i*.045; bpy.ops.mesh.primitive_uv_sphere_add(radius=.14,segments=20,ring_count=12,location=(BX+(R+.22)*math.cos(aa),(R+.22)*math.sin(aa),zc+j*.5)); o=bpy.context.object; o.data.materials.append(wire); bpy.ops.object.shade_smooth()
-    # прозрачный экран с воронкой слева (съёмный; выключен ради чистого силуэта)
+    # прозрачный экран с воронкой слева (фото 02, 03, 06)
     if GUARD:
-        pr=fil([(6.95,28.9),(6.95,28.1),(7.6,28.0),(12.9,27.45),(13.2,27.35)],.2); o=lathe('lid',pr,clear,(BX,0,0),n=256); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.18
-        tube('lid_edge',[(BX+13.2*math.cos(a),13.2*math.sin(a),27.45) for a in np.linspace(0,2*math.pi,257)[:-1]],.13,clear,True)
-        ch=[(BX-8.6,4.6),(BX-13.2,6.4),(BX-15.6,7.6),(BX-15.9,0),(BX-15.6,-7.6),(BX-13.2,-6.4),(BX-8.6,-4.6)]
-        zb=[27.9,27.6,28.3,28.4,28.3,27.6,27.9]; zt=[28.6,29.7,30.2,30.2,30.2,29.7,28.6]
-        me=bpy.data.meshes.new('chute'); n=len(ch); me.from_pydata([(x,y,z) for (x,y),z in zip(ch,zb)]+[(x,y,z) for (x,y),z in zip(ch,zt)],[],[(i,i+1,n+i+1,n+i) for i in range(n-1)]); o=add('chute',me,clear,False); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.12
-        tube('chute_edge',[(x,y,z) for (x,y),z in zip(ch,zt)],.1,clear)
-        for s in (-1,1):
-            a=s*math.pi/2+.35*-s; bpy.ops.mesh.primitive_cube_add(size=1,location=(BX+7.05*math.cos(a),7.05*math.sin(a),28.55)); o=bpy.context.object; o.scale=(2.3,.5,.75); o.rotation_euler[2]=a+math.pi/2; o.data.materials.append(clip); q=o.modifiers.new('b','BEVEL'); q.width=.12; q.segments=3
+        edge=bpy.data.materials.new('clear_edge'); edge.use_nodes=True; N,L=edge.node_tree.nodes,edge.node_tree.links; N.clear()   # торцы пластика ловят свет
+        t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.80,.83,.88,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs[0].default_value=(.95,.97,1,1); g.inputs['Roughness'].default_value=.10; x=N.new('ShaderNodeMixShader'); x.inputs[0].default_value=.22; o=N.new('ShaderNodeOutputMaterial'); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
+        lathe('lid',fil([(6.95,29.0),(7.0,28.1),(7.7,28.0),(12.8,27.62),(13.15,27.5)],.3),clear,(BX,0,0),n=256)
+        ring=lambda r,z:[(BX+r*math.cos(a),r*math.sin(a),z) for a in np.linspace(0,2*math.pi,257)[:-1]]
+        tube('lid_edge',ring(13.2,27.55),.16,edge,True); tube('lid_ring',ring(7.15,28.95),.13,edge,True); tube('lid_ring',ring(7.45,28.05),.09,edge,True)
+        # воронка: раструб со скруглёнными углами
+        def loop(d,z,k):
+            P=[(BX-8.9,4.4-k*.2),(BX-12.6,5.4+d*.5),(BX-15.0-d,6.6+d*.6),(BX-15.7-d,5.2+d*.5),(BX-15.9-d,0),(BX-15.7-d,-5.2-d*.5),(BX-15.0-d,-6.6-d*.6),(BX-12.6,-5.4-d*.5),(BX-8.9,-4.4+k*.2)]
+            return [(x,y,z(x)) for x,y,_ in bez([(p[0],p[1],0) for p in P],10)]
+        lo=loop(0,lambda x:27.9+max(0,(BX-11.5-x))*.12,0); hi=loop(1.3,lambda x:28.7+min(1,max(0,(BX-8.9-x))/3.2)*2.4,1); n=len(lo)
+        me=bpy.data.meshes.new('chute'); me.from_pydata(lo+hi,[],[(i,i+1,n+i+1,n+i) for i in range(n-1)]); add('chute',me,clear)
+        me=bpy.data.meshes.new('chute_floor'); me.from_pydata(lo,[],[tuple(range(n))]); add('chute_floor',me,clear,False)
+        tube('chute_edge',hi,.13,edge); tube('chute_edge',lo,.09,edge)
+        for s in (-1,1):   # белые полупрозрачные защёлки
+            a=s*math.pi/2+.35*-s; bpy.ops.mesh.primitive_cube_add(size=1,location=(BX+7.2*math.cos(a),7.2*math.sin(a),28.5)); o=bpy.context.object; o.scale=(2.2,.45,.75); o.rotation_euler[2]=a+math.pi/2; o.data.materials.append(clip); q=o.modifiers.new('b','BEVEL'); q.width=.12; q.segments=3
     # венчик внутри чаши
     lathe('hubw',fil([(0,24.6),(1.1,24.6),(1.1,25.4),(.75,25.8),(.75,28.6)],.1),wire,(BX,0,0),n=64)
     for i in range(6):
