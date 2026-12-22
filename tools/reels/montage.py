@@ -129,7 +129,7 @@ def build(p, base, total):
     return out
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2: sys.exit(__doc__)
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"): print(__doc__); sys.exit(0)
     f = sys.argv[1]; p = json.load(open(f, encoding="utf8")); p.setdefault("fps", 30); base = os.path.dirname(os.path.abspath(f))
     err, warn, total = check(p, base)
     for w in warn: print("⚠", w)
