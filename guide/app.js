@@ -38,9 +38,9 @@
 
   // ---- shopping list: [{ n, q: [{ q, r }], done }] ----
   const nm = (s) => s.toLowerCase().replace(/ё/g, "е").replace(/\s*\(.*?\)/g, "").trim();
-  function addItems(rows, id) { // rows: [[name, qty]]
+  function addItems(rows, id, no = 0) { // rows: [[name, qty]]; no: which time the dish is in the week plan
     const L = get("list", []);
-    for (const [n, q] of rows) { let it = L.find((x) => nm(x.n) === nm(n) && !x.done); if (!it) L.push((it = { n, q: [], done: false })); it.q = it.q.filter((x) => !(id && x.r === id)); it.q.push({ q: q || "", r: id || "" }); }
+    for (const [n, q] of rows) { let it = L.find((x) => nm(x.n) === nm(n) && !x.done); if (!it) L.push((it = { n, q: [], done: false })); it.q = it.q.filter((x) => !(id && x.r === id && (x.no || 0) === no)); it.q.push({ q: q || "", r: id || "", no }); }
     put("list", L); badge();
   }
   function sum(list) { // "500 г" + "600 г" -> "1,1 кг"; different units stay side by side
@@ -138,7 +138,7 @@
         const pool = D.recipes.filter(DINNER).map((r, i) => ({ r, s: lastDone(r.id) / 1e13 + ((i * 0.618 + seed) % 1) }));
         for (let n = 0; n < 7; n++) { const k = key(day(n)); if (P[k]?.length) continue; const we = [0, 6].includes(day(n).getDay()); const c = pool.filter((x) => !used.has(x.r.id) && (we || x.r.m <= 60)).sort((x, y) => x.s - y.s)[0]; if (c) { P[k] = [c.r.id]; used.add(c.r.id); } }
         put("plan", P); draw(); toast(T("Меню на неделю готово", "Апталық мәзір дайын"), T("Вернуть", "Қайтару"), back); }
-      if ("buy" in b.dataset) { const ids = [0, 1, 2, 3, 4, 5, 6].flatMap((n) => P[key(day(n))] || []); ids.forEach((id) => D.by[id] && addItems(D.by[id].ing, id)); toast(T("Продукты на неделю в списке", "Апталық өнімдер тізімде"), T("Открыть", "Ашу"), () => (location.href = `${PREFIX}/sm23/list/`)); }
+      if ("buy" in b.dataset) { const ids = [0, 1, 2, 3, 4, 5, 6].flatMap((n) => P[key(day(n))] || []); ids.forEach((id, i) => D.by[id] && addItems(D.by[id].ing, id, ids.slice(0, i).filter((x) => x === id).length)); toast(T("Продукты на неделю в списке", "Апталық өнімдер тізімде"), T("Открыть", "Ашу"), () => (location.href = `${PREFIX}/sm23/list/`)); }
       if ("clear" in b.dataset) { put("plan", {}); draw(); toast(T("Меню очищено", "Мәзір тазаланды"), T("Вернуть", "Қайтару"), back); }
     });
     draw();
