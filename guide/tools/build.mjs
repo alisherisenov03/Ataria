@@ -49,6 +49,7 @@ const ICONS = {
 
 // Every step has a picture; steps in the bowl also get a 3D scene: which attachment turns and at which speeds.
 const BOWL_TOOLS = ["hook", "beater", "whisk"];
+const SIDE_TOOLS = ["grinder", "slicer", "roller", "noodle", "blender"]; // side port, and the blender on top
 for (const r of BASE.products.find((p) => p.id === "sm23").recipes) {
   const keys = (STEP_ART[r.id] || "").split(" ");
   if (keys.length !== r.steps.length || keys.some((k) => !ART[k])) throw new Error(`tools/art.mjs: STEP_ART.${r.id} must name ${r.steps.length} pictures, one per step`);
@@ -57,6 +58,7 @@ for (const r of BASE.products.find((p) => p.id === "sm23").recipes) {
     if (s.attachment) tool = s.attachment;
     s.art = keys[i];
     if (s.speed && BOWL_TOOLS.includes(tool)) s.sim = { tool, sp: s.speed.match(/\d/g).map(Number) };
+    else if (SIDE_TOOLS.includes(s.attachment) && s.art === s.attachment) s.sim = { tool: s.attachment, sp: [2] };
   });
 }
 
@@ -234,11 +236,11 @@ ${bare ? "" : footer()}
   const poster = `<img class="stage-poster" src="/img/sm23-3d.jpg" alt="${esc(sm.name)}: ${T("машина на каменном подиуме", "тас тұғырдағы машина")}" loading="lazy" width="1200" height="900">`;
   const stage = `<div class="stage3d">${poster}<span class="stage-hint" aria-hidden="true">${T("Поверните машину", "Машинаны бұрыңыз")}</span></div>`;
   function lab(tools, tool = tools[0]) {
-    const data = { tool, tools: Object.fromEntries(tools.map((id) => { const s = sm.speeds.find((x) => x.attachment === id); return [id, { name: att(sm, id).name, max: id === "hook" ? 2 : 6, for: s.for, range: s.range }]; })),
+    const data = { tool, tools: Object.fromEntries(tools.map((id) => { const s = sm.speeds.find((x) => x.attachment === id), a = att(sm, id); return [id, { name: a.name, max: id === "hook" ? 2 : 6, for: s ? s.for.replace(/\.$/, "") : a.use_for.slice(0, 3).map((u, i) => (i ? u[0].toLowerCase() + u.slice(1) : u)).join(", "), range: s?.range || "", where: a.group, bowl: BOWL_TOOLS.includes(id) }]; })),
       t: { idle: T("Выберите скорость, и машина заработает.", "Жылдамдықты таңдаңыз, машина жұмыс істей бастайды."), speed: T("скорость", "жылдамдық"), first: T("Начинайте всегда с первой: так мука не разлетится.", "Әрдайым біріншіден бастаңыз: сонда ұн шашылмайды."), limit: T("Крюк работает только на скоростях 1–2.", "Ілгек тек 1–2 жылдамдықта жұмыс істейді."), clear: T("Показать стальную чашу", "Болат тостағанды көрсету"), steel: T("Показать, что внутри", "Ішін көрсету") } };
     return `<div class="lab" data-lab="${esc(JSON.stringify(data))}">${stage}
       <div class="lab-ctl">
-        ${tools.length > 1 ? `<div class="lab-tools" role="group" aria-label="${T("Насадка", "Қондырма")}">${tools.map((id) => `<button type="button" data-tool="${id}" aria-pressed="${id === tool}">${art(id)}<span><b>${esc(att(sm, id).name)}</b>${T("скорость", "жылдамдық")} ${esc(data.tools[id].range)}</span></button>`).join("")}</div>` : ""}
+        ${tools.length > 1 ? `<div class="lab-tools" role="group" aria-label="${T("Насадка", "Қондырма")}">${tools.map((id) => `<button type="button" data-tool="${id}" aria-pressed="${id === tool}">${art(id)}<span><b>${esc(att(sm, id).name)}</b>${data.tools[id].range ? `${T("скорость", "жылдамдық")} ${esc(data.tools[id].range)}` : esc(data.tools[id].where)}</span></button>`).join("")}</div>` : ""}
         <div class="lab-dial"><p class="eyebrow">${T("Скорость", "Жылдамдық")}</p><div role="group" aria-label="${T("Скорость", "Жылдамдық")}">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<button type="button" data-speed="${k}" aria-pressed="${k === 0}">${k}</button>`).join("")}</div></div>
         <p class="lab-note" aria-live="polite">${data.t.idle}</p>
         <button type="button" class="lab-bowl">${data.t.clear}</button>
@@ -306,8 +308,8 @@ ${bare ? "" : footer()}
 
 <section class="sect lab-sect">
   <div class="wrap">
-    <div class="sec-head"><h2>${T("Загляните внутрь чаши", "Тостағанның ішіне қараңыз")}</h2><p class="lead">${T("Поверните машину, смените насадку и включите скорость. Всё как на вашей кухне.", "Машинаны бұрыңыз, қондырманы ауыстырыңыз және жылдамдықты қосыңыз. Бәрі асүйіңіздегідей.")}</p></div>
-    ${lab(BOWL_TOOLS)}
+    <div class="sec-head"><h2>${T("Попробуйте все насадки", "Барлық қондырманы байқап көріңіз")}</h2><p class="lead">${T("Поверните машину, смените насадку и включите скорость. Всё как на вашей кухне.", "Машинаны бұрыңыз, қондырманы ауыстырыңыз және жылдамдықты қосыңыз. Бәрі асүйіңіздегідей.")}</p></div>
+    ${lab([...BOWL_TOOLS, ...SIDE_TOOLS])}
   </div>
 </section>
 
@@ -373,19 +375,18 @@ ${bare ? "" : footer()}
 
 <section class="sect gal-sect">
   <div class="wrap">
-    <div class="sec-head"><h2>${T("ATARIA на кухне", "ATARIA асүйде")}</h2><span class="gal-hint">${T("Листайте →", "Сырғытыңыз →")}</span></div>
+    <div class="sec-head"><h2>${T("Со всех сторон", "Жан-жағынан")}</h2><span class="gal-hint">${T("Листайте →", "Сырғытыңыз →")}</span></div>
   </div>
   <div class="gal" tabindex="0" aria-label="${T("Фотографии машины", "Машина суреттері")}">
     ${[
       [T("Матовый графитовый корпус", "Күңгірт графит корпус")],
-      [T("Утренний свет на камне", "Тастағы таңғы жарық")],
-      [T("Тесто для беша и мантов", "Бешбармақ пен мантыға қамыр")],
+      [T("Овальная голова, вид сверху", "Сопақ бас, үстінен көрінісі")],
       [T("Голова поднимается рычагом", "Бас тетікпен көтеріледі")],
-      [T("Фарш для мантов", "Мантыға қайма")],
-      [T("Крем венчиком", "Венчикпен крем")],
-      [T("Тёплый интерьер", "Жылы интерьер")],
+      [T("Чаша 7 литров с крышкой", "Қақпағы бар 7 литрлік тостаған")],
       [T("Таймер TIME + −", "TIME + − таймері")],
-      [T("Подарок для дома", "Үйге сыйлық")],
+      [T("Ручка скоростей P, 0, 1–6", "Жылдамдық тұтқасы P, 0, 1–6")],
+      [T("Боковой разъём под насадки", "Қондырмаларға арналған бүйір ұяшық")],
+      [T("Гладкая и сбоку, и сзади", "Бүйірінен де, артынан да тегіс")],
     ].map(([c], i) => `<figure><img src="/img/g-${String(i + 1).padStart(2, "0")}.jpg" alt="${esc(c)}" loading="lazy" width="960" height="1200"><figcaption>${esc(c)}</figcaption></figure>`).join("")}
   </div>
 </section>
@@ -435,7 +436,7 @@ ${bare ? "" : footer()}
 
   <section class="block-section" aria-label="${T("Машина со всех сторон", "Машина жан-жағынан")}">
     <div class="sec-head"><h2>${T("Покрутите машину", "Машинаны айналдырып көріңіз")}</h2><p class="lead">${T("Поверните машину, смените насадку и включите скорость.", "Машинаны бұрыңыз, қондырманы ауыстырыңыз және жылдамдықты қосыңыз.")}</p></div>
-    ${lab(BOWL_TOOLS)}
+    ${lab([...BOWL_TOOLS, ...SIDE_TOOLS])}
   </section>
 
   <div class="tiles block-section">
@@ -545,7 +546,7 @@ ${bare ? "" : footer()}
             <div class="block"><h3>${T("Чего не делать", "Не істеуге болмайды")}</h3><ul class="clean warn">${a.dont.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>
           </div>
         </div>
-        ${BOWL_TOOLS.includes(a.id) ? `<section class="block-section"><div class="sec-head"><h2>${T("Посмотрите в работе", "Жұмыс кезінде қараңыз")}</h2></div>${lab([a.id])}</section>` : ""}
+        ${true ? `<section class="block-section"><div class="sec-head"><h2>${T("Посмотрите в работе", "Жұмыс кезінде қараңыз")}</h2></div>${lab([a.id])}</section>` : ""}
         ${recs.length ? `<section class="block-section"><div class="sec-head"><h2>${T("Рецепты с этой насадкой", "Осы қондырмасы бар рецепттер")}</h2></div>${recGrid(sm, recs)}</section>` : ""}`, side)}</div>`,
       });
     }

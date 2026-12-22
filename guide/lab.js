@@ -26,7 +26,7 @@ function lab(el) {
     press(tools, tools.find((b) => b.dataset.tool === tool)); press(speeds, speeds[speed]);
     speeds.forEach((b, i) => (b.disabled = i > x.max));
     note.textContent = speed ? `${x.name}, ${t.speed} ${speed}. ${x.for}. ${speed === 1 ? t.first : ""}` : `${t.idle}${x.max < 6 ? " " + t.limit : ""}`;
-    bowl.textContent = open ? t.clear : t.steel;
+    bowl.textContent = open ? t.clear : t.steel; bowl.hidden = !x.bowl;
     v?.set({ tool, speed, open });
   };
   tools.forEach((b) => b.addEventListener("click", () => { tool = b.dataset.tool; speed = Math.min(speed, d.tools[tool].max); draw(); }));

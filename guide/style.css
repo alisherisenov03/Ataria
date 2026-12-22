@@ -798,7 +798,7 @@ html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
 
 @media (max-width: 800px) {
   .lab { grid-template-columns: 1fr; }
-  .lab .stage3d, .tour .stage3d { aspect-ratio: 1; margin-inline: -24px; border-radius: 0; }
+  .lab .stage3d, .tour .stage3d { aspect-ratio: 1; width: auto; max-height: none; margin-inline: -24px; border-radius: 0; }
   .lab-tools { grid-template-columns: repeat(3, 1fr); border-bottom: 0; }
   .lab-tools button { flex-direction: column; align-items: flex-start; gap: 8px; }
   .lab-tools b { font-size: 19px; }
@@ -813,3 +813,8 @@ html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
 }
 .recipe-cols > *, .rstep > * { min-width: 0; }
 .rstep p { overflow-wrap: break-word; }
+
+/* eight attachments: a compact grid on wide screens, a swipe row on phones */
+.lab-bowl[hidden] { display: none; }
+@media (min-width: 801px) { .lab-tools:has(button:nth-child(5)) { grid-template-columns: 1fr 1fr; column-gap: 22px; } .lab-tools:has(button:nth-child(5)) .art { width: 42px; height: 42px; } .lab-tools:has(button:nth-child(5)) b { font-size: 20px; } .lab-tools:has(button:nth-child(5)) button { padding: 10px 2px; gap: 12px; } }
+@media (max-width: 800px) { .lab-tools:has(button:nth-child(5)) { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; scroll-snap-type: x proximity; } .lab-tools:has(button:nth-child(5))::-webkit-scrollbar { display: none; } .lab-tools:has(button:nth-child(5)) button { flex: 0 0 128px; scroll-snap-align: start; } }
