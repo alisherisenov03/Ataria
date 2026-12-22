@@ -176,7 +176,7 @@ if (cookBtn) {
     const clearTimer = () => { clearInterval(timer); timer = null; };
     const stopAlarm = () => { clearInterval(beepTimer); beepTimer = null; ringing = false; stopKeep(); };
     const hardStop = () => { clearTimer(); endAt = 0; left = 0; saveT(null); stopAlarm(); pushCancel(); };
-    const close = () => { hardStop(); simT.forEach(clearTimeout); simV?.dispose(); simV = null; wake?.release?.(); document.removeEventListener("visibilitychange", onVis); el.remove(); document.body.style.overflow = ""; };
+    const close = () => { hardStop(); window.speechSynthesis?.cancel(); window.speechSynthesis?.removeEventListener?.("voiceschanged", heard); simT.forEach(clearTimeout); simV?.dispose(); simV = null; wake?.release?.(); document.removeEventListener("visibilitychange", onVis); el.remove(); document.body.style.overflow = ""; };
     const beep = () => {
       if (!ctx) return;
       [0, .32].forEach((d) => {
@@ -209,6 +209,16 @@ if (cookBtn) {
     const loop = () => { clearTimer(); timer = setInterval(tick, 500); };
     function onVis() { if (document.visibilityState === "visible") { lock(); tick(); } }
     document.addEventListener("visibilitychange", onVis);
+    // reading aloud: only when the phone has a voice for the page language
+    let talk = false, said = -1;
+    const voice = () => window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith(LANG));
+    const say = (text) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/→/g, " — ").replace(/°C/g, LANG === "kk" ? " градус" : " градусов")); u.voice = voice(); u.lang = u.voice.lang; u.rate = .95; speechSynthesis.speak(u); };
+    const heard = () => { if (el.isConnected && !$("#cvoice", el) && voice()) draw(); };
+    window.speechSynthesis?.addEventListener?.("voiceschanged", heard);
+    // swipe left / right between steps (not on the 3D stage: there a finger turns the machine)
+    let sw = null;
+    el.addEventListener("touchstart", (e) => { sw = e.touches.length === 1 && !e.target.closest(".stage3d, button") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    el.addEventListener("touchend", (e) => { if (!sw) return; const dx = e.changedTouches[0].clientX - sw[0], dy = e.changedTouches[0].clientY - sw[1]; sw = null; if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || endAt || ringing) return; if (dx > 0 && i > 0) $("#prev", el).click(); if (dx < 0 && i < r.steps.length - 1) $("#next", el).click(); }, { passive: true });
     // 3D scene of the step: one stage for the whole session, moved into each redraw. If it cannot start, the drawing stays.
     let sim = null, simV = null, simOff = !document.documentElement.classList.contains("gl"), simI = -1, simT = [];
     const run = (s) => {
@@ -237,19 +247,29 @@ if (cookBtn) {
       const shown = ringing ? t.alarm : fmt(remaining() || s.minutes * 60);
       el.innerHTML = `
         <div class="bar"><span class="eyebrow">${esc(r.title)} · ${esc(t.step)} ${i + 1} ${esc(t.of)} ${r.steps.length}</span><button class="x" id="cx">${esc(t.close)}</button></div>
+        <div class="tools"><button type="button" id="cing">${esc(t.ing)}</button>${voice() ? `<button type="button" id="cvoice" aria-pressed="${talk}">${esc(talk ? t.quiet : t.read)}</button>` : ""}</div>
         <div class="prog"><i style="width:${((i + 1) / r.steps.length) * 100}%"></i></div>
         <div class="main">
           <div class="see" id="see">${s.svg || ""}</div>
           <p class="txt">${esc(s.text)}</p>
           <div class="chips">${s.attachmentName ? `<span class="chip">${esc(s.attachmentName)}</span>` : ""}${s.speed ? `<span class="chip">${esc(t.speed)} ${esc(s.speed)}</span>` : ""}</div>
+          ${r.steps[i + 1] ? `<p class="then"><span>${esc(t.then)}</span> ${esc(r.steps[i + 1].text)}</p>` : ""}
           ${s.minutes ? `<div class="timer${ringing ? " ring" : ""}"><span class="t" id="tt">${esc(shown)}</span><button class="btn ghost" id="tgo">${esc(ringing ? t.stopSound : endAt ? t.pause : t.start)}</button></div>` : ""}
         </div>
         <div class="nav"><button class="btn ghost" id="prev" ${i === 0 ? "disabled" : ""}>${esc(t.back)}</button>
           <button class="btn" id="next">${esc(i === r.steps.length - 1 ? t.done : t.next)}</button></div>`;
       show(s);
       $("#cx", el).onclick = close;
+      try { localStorage.setItem("at_cook", JSON.stringify({ id: r.id, i, t: Date.now() })); } catch (e) { /* ignore */ }
+      if (talk && said !== i) { said = i; say(s.text); }
+      $("#cvoice", el)?.addEventListener("click", () => { talk = !talk; if (talk) { said = i; say(s.text); } else speechSynthesis.cancel(); draw(); });
+      $("#cing", el).onclick = () => {
+        const d = document.createElement("dialog"); d.className = "sheet";
+        d.innerHTML = `<div class="sheet-in"><div class="sheet-top"><h3>${esc(t.ing)}</h3><button type="button" class="x">${esc(t.close)}</button></div><table class="ing">${document.querySelector(".ing-box .ing").innerHTML}</table></div>`;
+        document.body.append(d); d.showModal(); d.addEventListener("click", (e) => { if (e.target === d || e.target.closest(".x")) d.close(); }); d.addEventListener("close", () => d.remove());
+      };
       $("#prev", el).onclick = () => { if (i > 0) { hardStop(); i--; draw(); } };
-      $("#next", el).onclick = () => { hardStop(); if (i < r.steps.length - 1) { i++; draw(); } else { close(); location.href = r.doneUrl; } };
+      $("#next", el).onclick = () => { hardStop(); if (i < r.steps.length - 1) { i++; draw(); } else { close(); try { localStorage.removeItem("at_cook"); } catch (e) { /* ignore */ } location.href = r.doneUrl; } };
       const go = $("#tgo", el);
       if (go) go.onclick = () => {
         if (ringing) { stopAlarm(); draw(); return; }
@@ -266,6 +286,11 @@ if (cookBtn) {
   };
   cookBtn.addEventListener("click", () => open());
   document.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => open(+b.dataset.cook)));
+  // stopped halfway today: offer to go on from the same step
+  try {
+    const c = JSON.parse(localStorage.getItem("at_cook"));
+    if (c && c.id === r.id && c.i > 0 && c.i < r.steps.length && Date.now() - c.t < 12 * 3600e3) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t.goon.replace("{n}", c.i + 1); b.onclick = () => { b.remove(); open(c.i); }; cookBtn.before(b); cookBtn.classList.add("ghost"); }
+  } catch (e) { /* ignore */ }
   const sv = readT();
   if (sv && sv.id === r.id && Date.now() - sv.endAt < 6 * 3600 * 1000) open(sv.i, sv.endAt);
 }

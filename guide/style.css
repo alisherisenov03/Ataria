@@ -884,3 +884,9 @@ html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
 /* inside the installed app and on the personal pages the long site footer is only in the way */
 .alone .foot { display: none; } @media (max-width: 960px) { .foot:has(~ .appbar .on:is([data-tab="today"], [data-tab="plan"], [data-tab="list"])) { display: none; } }
 @media (max-width: 800px) { .day { grid-template-columns: 1fr; gap: 18px; } .day-ph { margin-inline: -24px; border-radius: 0; } .qt-b { grid-template-columns: repeat(3, 1fr); } .mine-page { padding-top: 20px; } }
+
+.cook .tools { display: flex; gap: 10px; margin-top: 14px; } .cook .tools button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--font); cursor: pointer; } .cook .tools [aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.cook .then { color: var(--muted); font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .cook .then span { color: var(--accent-ink); }
+.sheet .ing { width: 100%; }
+.cook .main > * { flex-shrink: 0; }
+@media (max-height: 720px) { .cook .main { gap: 14px; } .see > .art { width: 22vh; height: 22vh; } .see .stage3d { height: 32vh; } .cook .txt { font-size: 22px; } .cook .timer .t { font-size: 38px; } }

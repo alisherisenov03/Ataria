@@ -231,7 +231,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
 
   const small = (img) => { const x = img.replace(/\.jpg$/, "-s.jpg"); return fs.existsSync(path.join(ROOT, x)) ? x : img; };
   const heart = (r) => `<button type="button" class="fav" data-fav="${r.id}" aria-pressed="false" aria-label="${T("В избранное", "Таңдаулыға")}: ${esc(r.title)}">${ICONS.heart}</button>`;
-  const cardImg = (r) => `<img src="/${esc(small(r.image))}" srcset="/${esc(small(r.image))} 720w, /${esc(r.image)} 1500w" sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw" alt="${esc(r.title)}" loading="lazy" width="720" height="478">`;
+  const cardImg = (r) => `<img src="/${esc(small(r.image))}" srcset="/${esc(small(r.image))} 720w, /${esc(r.image)} 1500w" sizes="(max-width: 960px) 240px, 33vw" alt="${esc(r.title)}" loading="lazy" width="720" height="478">`;
   const recGrid = (p, list, cls = "") => `<div class="grid ${cls}">${list.map((r) => `<a class="card" href="${P}/${p.id}/recipes/${r.id}/">
     <div class="ph">${r.image ? cardImg(r) : noImg(r)}<span class="time">${ICONS.clock}${esc(r.time)}</span>${heart(r)}</div>
     <div class="body"><span class="meta">${esc(r.tag)}${r.nutrition ? ` · ${r.nutrition.kcal} ${T("ккал", "ккал")}` : ""}</span><h3>${esc(r.title)}</h3>
@@ -602,7 +602,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
       const side = `<p class="eyebrow" style="margin-top:26px">${T("Все рецепты", "Барлық рецепттер")}</p><nav>${sm.recipes.map((x) => `<a href="${P}/sm23/recipes/${x.id}/" class="${x.id === r.id ? "on" : ""}">${esc(x.title)}</a>`).join("")}</nav>`;
       const ld = { "@context": "https://schema.org", "@type": "Recipe", name: r.title, image: `${SITE}/${r.image || "img/m-hero.jpg"}`, description: r.intro, inLanguage: lang,
         recipeYield: r.servings, recipeIngredient: r.ingredients, recipeInstructions: r.steps.map((s) => ({ "@type": "HowToStep", text: s.text })) };
-      const labels = { step: T("шаг", "қадам"), of: T("из", "/"), close: T("Закрыть", "Жабу"), start: T("Запустить таймер", "Таймерді қосу"), pause: T("Пауза", "Кідірту"), back: T("Назад", "Артқа"), next: T("Дальше", "Әрі қарай"), done: T("Готово", "Дайын"), speed: T("скорость", "жылдамдық"), alarm: T("Время вышло!", "Уақыт бітті!"), stopSound: T("Выключить сигнал", "Дыбысты өшіру"), notifyTitle: T("Таймер ATARIA", "ATARIA таймері"), notifyBody: T("Время вышло — загляните на кухню", "Уақыт бітті — асүйге қараңыз"), resume: T("Таймер идёт", "Таймер жүріп жатыр") };
+      const labels = { ing: T("Продукты", "Өнімдер"), read: T("Читать вслух", "Дауыстап оқу"), quiet: T("Не читать", "Оқымау"), then: T("Дальше:", "Келесі:"), goon: T("Продолжить с шага {n}", "{n}-қадамнан жалғастыру"), step: T("шаг", "қадам"), of: T("из", "/"), close: T("Закрыть", "Жабу"), start: T("Запустить таймер", "Таймерді қосу"), pause: T("Пауза", "Кідірту"), back: T("Назад", "Артқа"), next: T("Дальше", "Әрі қарай"), done: T("Готово", "Дайын"), speed: T("скорость", "жылдамдық"), alarm: T("Время вышло!", "Уақыт бітті!"), stopSound: T("Выключить сигнал", "Дыбысты өшіру"), notifyTitle: T("Таймер ATARIA", "ATARIA таймері"), notifyBody: T("Время вышло — загляните на кухню", "Уақыт бітті — асүйге қараңыз"), resume: T("Таймер идёт", "Таймер жүріп жатыр") };
       page({
         url: `/sm23/recipes/${r.id}/`,
         title: r.title,
@@ -726,6 +726,9 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
   });
 
   const index = [
+    { t: T("Что приготовить сегодня", "Бүгін не дайындаймыз"), u: `${P}/sm23/today/`, k: T("Моя кухня", "Менің асүйім"), x: T("блюдо дня завтрак обед ужин таймер что есть дома продукты", "күн тағамы таңғы ас түскі ас кешкі ас таймер үйде не бар") },
+    { t: T("Меню на неделю", "Апталық мәзір"), u: `${P}/sm23/plan/`, k: T("Моя кухня", "Менің асүйім"), x: T("план меню неделя", "жоспар мәзір апта") },
+    { t: T("Список покупок", "Сатып алу тізімі"), u: `${P}/sm23/list/`, k: T("Моя кухня", "Менің асүйім"), x: T("покупки магазин продукты купить", "дүкен өнімдер сатып алу") },
     ...sm.recipes.map((r) => ({ t: r.title, u: `${P}/sm23/recipes/${r.id}/`, k: T("Рецепт", "Рецепт"), x: [r.intro, r.tag, ...r.ingredients].join(" ") })),
     ...sm.attachments.map((a) => ({ t: a.name, u: `${P}/sm23/attachments/${a.id}/`, k: T("Насадка", "Қондырма"), x: [a.what, a.short, ...a.use_for].join(" ") })),
     ...sm.faq.map((f) => ({ t: f.q, u: `${P}/sm23/help/`, k: T("Вопрос", "Сұрақ"), x: f.a })),
