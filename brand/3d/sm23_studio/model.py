@@ -184,17 +184,21 @@ def build():
     me=bpy.data.meshes.new('scale'); vs=[];fs=[];uv=[]; n=128
     for i in range(n):
         a=2*math.pi*i/n
-        for rr in (3.12,4.18): vs.append((kx+rr*math.cos(a),y0-(1.05+(rr-3.1)/1.1*.2)-.02,kz+rr*math.sin(a))); uv.append((.5+rr*math.cos(a)/8.8,.5+rr*math.sin(a)/8.8))
+        for rr in (3.3,4.18): vs.append((kx+rr*math.cos(a),y0-(1.05+(rr-3.1)/1.1*.2)-.02,kz+rr*math.sin(a))); uv.append((.5+rr*math.cos(a)/8.8,.5+rr*math.sin(a)/8.8))
     for i in range(n): j=(i+1)%n; fs.append((2*i,2*i+1,2*j+1,2*j))
     me.from_pydata(vs,[],fs); l=me.uv_layers.new()
     for lp in me.loops: l.data[lp.index].uv=uv[lp.vertex_index]
     add('scale',me,decal('m_scale','dial.png',rough=.4,col=(.004,.004,.004)))
+    # синее кольцо подсветки вокруг ручки
+    gl_=P('m_glow',(.01,.01,.02),0,.3)[3]; gl_.inputs['Emission Color'].default_value=(.045,.06,1,1); gl_.inputs['Emission Strength'].default_value=0
+    lathe('glow',fil([(2.97,.52),(2.97,1.16),(3.2,1.16),(3.27,1.0)],.05),bpy.data.materials['m_glow'],(kx,y0,kz),'Y',192)
     pr=[(2.95,.5),(2.95,1.2),(2.9,1.3),(2.9,4.2),(2.8,4.42)]
     kn=lathe('knob',pr,chrome,(kx,y0,kz),'Y',360,((2,3),.075)); kn.data.set_sharp_from_angle(angle=math.radians(20))
     # торец: круговая шлифовка (веер бликов)
     cap,N,L,b=P('cap',(.80,.80,.81),1,.24,Anisotropic=.85); tg=N.new('ShaderNodeTangent'); tg.direction_type='RADIAL'; tg.axis='Y'; L.new(tg.outputs[0],b.inputs['Tangent'])
     co=lathe('knob_cap',[(0,0),(.4,0),(1.4,0),(2.4,0),(2.78,0)],cap,(0,0,0),'Y',256); co.location=(kx,y0-4.42,kz)
     plate('mark',[(kx-.17,kz+2.1),(kx,kz+1.62),(kx+.17,kz+2.1),(kx,kz+2.58)],.012,P('mk',(.03,.03,.03),0,.4)[0],y0-4.42,.004,1)
+    piv=bpy.data.objects.new('piv_knob',None); bpy.context.scene.collection.objects.link(piv); piv.location=(kx,y0,kz)
     # узел под головой
     lathe('hub',fil([(0,28.6),(6.6,28.6),(6.9,29.0),(7.1,31.6)],.3),G,(BX,0,0))
     lathe('hub_ring',fil([(5,27.7),(6.7,27.7),(6.75,28.7),(5,28.7)],.12),dark,(BX,0,0))
@@ -236,6 +240,7 @@ def build():
     for i in range(6):
         a=math.pi*i/6; pr=bez([(.8,24.7),(3.4,22.4),(4.3,19.6),(3.3,15.5),(1.6,12.2),(0,10.9),(-1.6,12.2),(-3.3,15.5),(-4.3,19.6),(-3.4,22.4),(-.8,24.7)],10)
         tube('w',[(BX+r*math.cos(a),r*math.sin(a),z+.05*i) for r,z in [(p[0],p[1]) for p in pr]],.1,wire,res=4)
+    piv=bpy.data.objects.new('piv_whisk',None); bpy.context.scene.collection.objects.link(piv); piv.location=(BX,0,0)
     # панель-защёлка на торце головы: контур, три черты, треугольник
     gr=P('groove',(.001,.001,.001),0,.9,Specular_IOR_Level=0)[0]
     def fx(y,z):
@@ -244,4 +249,8 @@ def build():
     gl([(4.3,40.5),(4.3,35.6),(3.7,34.0),(2.2,33.4),(0,33.35),(-2.2,33.4),(-3.7,34.0),(-4.3,35.6),(-4.3,40.5)])
     for z,w in ((39.4,2.0),(38.7,1.5)): gl([(-w,z),(w,z)],r=.05)
     for a,b_ in (((-.95,37.4),(.95,37.4)),((.95,37.4),(0,35.6)),((0,35.6),(-.95,37.4))): gl([a,b_],r=.05,n=6)
+    bpy.context.view_layer.update()
+    for o in list(bpy.data.objects):
+        p='piv_knob' if o.name in ('knob','knob_cap','mark') else 'piv_whisk' if o.name=='hubw' or o.name.split('.')[0]=='w' else None
+        if p: o.parent=bpy.data.objects[p]; o.matrix_parent_inverse=bpy.data.objects[p].matrix_world.inverted()
     return B

@@ -15,8 +15,9 @@ def boom(a,v):
 def air(a,l,v):
     w=np.sin(np.clip((t-a)/l,0,1)*np.pi)**2
     for c in (0,1): out[:,c]+=sosfilt(butter(2,[250,2200],'band',fs=R,output='sos'),g.normal(size=n))*w*v
-for a,v in ((0.05,.35),(2,.5),(4,.75)): boom(a,v)
-air(.2,1.8,.05); air(2.1,1.7,.045); air(5.5,4.5,.035)
+for a,v in ((0.05,.35),(2,.5),(4.5,.75)): boom(a,v)
+air(.2,1.8,.05); air(2.1,1.7,.045); air(5.8,4.5,.035)
+q=np.maximum(t-2.95,0); out+=(np.sin(2*np.pi*1900*q)*np.exp(-q*170)*(t>=2.95)*.22+np.sin(2*np.pi*520*q)*np.exp(-q*70)*(t>=2.95)*.2)[:,None]  # щелчок ручки
 # тонкий хрустальный призвук в финале
 for f,a in ((1174.7,9.3),(1762,9.45),(2349.3,9.6)):
     q=np.maximum(t-a,0); out+=(np.sin(2*np.pi*f*q)*np.exp(-q*1.8)*(t>=a)*np.clip(q/.01,0,1)*.018)[:,None]

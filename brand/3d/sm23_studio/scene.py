@@ -3,7 +3,7 @@ python3 scene.py anim DIR A B STEP [W] [SPP]  (готовые кадры про�
 import bpy, math, sys, os
 from mathutils import Vector
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D); import model
-FPS=24; SHOTS=[('logo',0,48),('dial',48,96),('orbit',96,288)]; TOTAL=288
+FPS=24; SHOTS=[('logo',0,48),('dial',48,108),('orbit',108,288)]; TOTAL=288
 def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
 def lerp(a,b,t): return a+(b-a)*t
 def look(o,p): o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
@@ -55,6 +55,11 @@ def pose(f,co,L):
         for n,da,rr,zz in (('key',-54,125,60),('fill',42,125,40),('wall',-14,205,48)): q=a+math.radians(da); L[n].location=(rr*math.cos(q),rr*math.sin(q),zz); look(L[n],(0,0,22))
         for n,da in (('rimL',-128,),('rimR',128,)): q=a+math.radians(da); L[n].location=(115*math.cos(q),115*math.sin(q),46); look(L[n],(0,0,22))
     look(co,at)
+    # ручка 0 -> 1: щелчок, загораются синий дисплей и синее кольцо, венчик вращается
+    on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
+    bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72)*math.radians(9)
+    def st(m,v): [n for n in bpy.data.materials[m].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Emission Strength'].default_value=v
+    st('m_disp',1.5*lit); st('m_glow',3.2*lit)
     for k,v in P.items(): L[k].data.energy=v; L[k].hide_render=v<=0
 def cfg(sc,W,spp):
     r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=W*16//9; r.resolution_percentage=100; r.fps=FPS; r.use_persistent_data=True; y=sc.cycles

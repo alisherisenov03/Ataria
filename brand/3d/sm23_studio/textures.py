@@ -17,13 +17,13 @@ def seg(x,y,w,h,t,on,c):
     L,R,T,M,Bt=t/2,w-t/2,t/2,h/2,h-t/2
     A={'a':hz(T,L,R),'b':vt(R,T,M),'c':vt(R,M,Bt),'d':hz(Bt,L,R),'e':vt(L,M,Bt),'f':vt(L,T,M),'g':hz(M,L,R)}
     for k in on: d.polygon(A[k],fill=c)
-c=(225,235,255); dw,dh=205,370; y0=150; xs=[215,475,790,1050]
+d.rounded_rectangle((130,95,1334,575),14,fill=(34,24,205)); c=(232,244,255); dw,dh=205,370; y0=150; xs=[215,475,790,1050]
 for x,n in zip(xs,'0030'): seg(x,y0,dw,dh,40,{'0':'abcdef','3':'abcdg'}[n],c)
 for yy in (y0+110,y0+240): d.ellipse((718,yy,754,yy+36),fill=c)
 glow=im.filter(ImageFilter.GaussianBlur(26)).point(lambda v:int(v*.35))
 from PIL import ImageChops
 r,g,b=glow.split(); glow=Image.merge('RGB',(r.point(lambda v:int(v*.45)),g.point(lambda v:int(v*.55)),b))
-im=ImageChops.add(im,glow); d=ImageDraw.Draw(im); g2=(150,155,165)
+im=im; d=ImageDraw.Draw(im); g2=(120,140,215)
 for x,t in ((420,'TIME'),(732,'+'),(1044,'-')):
     d.ellipse((x-105,740,x+105,950),outline=g2,width=8)
     if t=='TIME': d.text((x,845),t,font=font(64,600),fill=g2,anchor='mm')
