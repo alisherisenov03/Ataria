@@ -3,7 +3,8 @@ python3 scene.py anim DIR A B STEP [W] [SPP]  (готовые кадры про�
 import bpy, math, sys, os
 from mathutils import Vector
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D); import model
-STYLE=os.environ.get('STYLE','gold')   # gold | red | emerald
+STYLE=os.environ.get('STYLE','room')   # room | gold | red | emerald
+ROOM=STYLE=='room'
 MONO={'red':((.060,.0025,.004),(.30,.020,.020)),'emerald':((.0015,.016,.011),(.010,.105,.070))}.get(STYLE)
 FPS=24; SHOTS=[('logo',0,48),('dial',48,108),('orbit',108,288)]; TOTAL=288
 def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
@@ -53,6 +54,7 @@ def setup():
     fl=model.P('floor',(.006,.006,.0065),0,.22,Specular_IOR_Level=.45)[0]
     n=fl.node_tree; t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.05; g=n.nodes.new('ShaderNodeNewGeometry'); n.links.new(g.outputs['Position'],t.inputs[0]); r=n.nodes.new('ShaderNodeMapRange'); r.inputs[3].default_value=.17; r.inputs[4].default_value=.30; n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],n.nodes['Principled BSDF'].inputs['Roughness'])
     bpy.ops.mesh.primitive_plane_add(size=6000,location=(0,0,0)); bpy.context.object.data.materials.append(fl)
+    if ROOM: import room; bpy.data.objects.remove(bpy.context.object); room.build()
     if MONO:
         bpy.data.objects.remove(bpy.context.object); pm=model.P('podium',tuple(v*.42 for v in MONO[1]),0,.42,Specular_IOR_Level=.35)[0]
         q=model.lathe('podium',model.fil([(0,0),(36,0),(36,-300)],1.2,8),pm,n=256); q.data.set_sharp_from_angle(angle=math.radians(40))
@@ -76,7 +78,7 @@ def setup():
     area('fill',(85,-80,35),(5,0,20),34,110,1,(.9,.94,1),110)
     area('sweep',(0,-60,75),(0,0,30),10,60,1,(1,.98,.95),90)
     area('wall',(0,-200,45),(0,0,25),230,120,1,(.95,.97,1),180,0.1)
-    backdrop()
+    if not ROOM: backdrop()
     gc=(1,.95,.90) if MONO else (1,.58,.22)
     for n in ('rimL','rimR'): L[n].data.color=gc
     L['sweep'].data.color=(1,.97,.93) if MONO else (1,.74,.45)
@@ -99,11 +101,14 @@ def pose(f,co,L):
         for n,da,rr,zz in (('key',-54,125,60),('fill',42,125,40),('wall',-14,205,48)): q=a+math.radians(da); L[n].location=(rr*math.cos(q),rr*math.sin(q),zz); look(L[n],(0,0,22))
         for n,da in (('rimL',-150,),('rimR',150,)): q=a+math.radians(da); L[n].location=(115*math.cos(q),115*math.sin(q),46); look(L[n],(0,0,22))
     look(co,at)
-    bn=bpy.data.materials['m_back'].node_tree.nodes; bn['cam'].outputs[0].default_value=math.atan2(-co.location.y,-co.location.x); bn['gain'].outputs[0].default_value=1.0 if s[0]!='orbit' else ease(t*4)*.75+.25
+    if not ROOM: bn=bpy.data.materials['m_back'].node_tree.nodes; bn['cam'].outputs[0].default_value=math.atan2(-co.location.y,-co.location.x); bn['gain'].outputs[0].default_value=1.0 if s[0]!='orbit' else ease(t*4)*.75+.25
     # ручка 0 -> 1: щелчок, загораются синий дисплей и синее кольцо, венчик вращается
     on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
     bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72)*math.radians(9)
     def st(m,v): [n for n in bpy.data.materials[m].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Emission Strength'].default_value=v
+    if ROOM:
+        for q,g in (('rimL',.5),('rimR',.5),('key',1.0),('fill',.9),('wall',.7),('top',.8)): P[q]*=g
+        if s[0]=='orbit': c.dof.aperture_fstop=1.8
     if MONO:
         for q in ('rimL','rimR'): P[q]*=.55
         P['top']*=1.25
@@ -113,7 +118,7 @@ def pose(f,co,L):
 def cfg(sc,W,spp):
     r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=W*16//9; r.resolution_percentage=100; r.fps=FPS; r.use_persistent_data=True; y=sc.cycles
     y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=.04; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=8; y.glossy_bounces=5; y.transmission_bounces=6; y.transparent_max_bounces=10; y.diffuse_bounces=2; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4
-    sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=0
+    sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3 if ROOM else 0
 if __name__=='__main__':
     m=sys.argv[1]; sc,co,L=setup(); A=sys.argv
     if m=='still':
