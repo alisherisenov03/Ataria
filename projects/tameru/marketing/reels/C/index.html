@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Qazna Reel C</title>
+<style>
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-cyrillic-800-normal.woff2)format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116,U+04D8-04D9,U+0492-0493,U+049A-049B,U+04A2-04A3,U+04AE-04AF,U+04BA-04BB,U+0456}
+@font-face{font-family:Unb;font-weight:800;src:url(../fonts/unbounded-latin-800-normal.woff2)format('woff2');unicode-range:U+0000-00FF,U+20B8,U+2013-2014}
+:root{--ink:#0F1B33;--navy:#15244A;--navy2:#1D3060;--jade:#19B884;--jade50:#E3F7EF;--mist:#EEF2F8;--gold:#F2B544;--muted:#5A6478}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink)}
+body{font-family:Inter,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0}
+.dark{background:radial-gradient(1200px 900px at 50% 30%,#1D3060 0%,#15244A 40%,#0F1B33 100%);color:#fff}
+.light{background:var(--mist)}
+.abs{position:absolute}
+.bg{position:absolute;left:-40px;top:-40px;width:1160px;height:2000px;object-fit:cover;will-change:transform}
+.shade{position:absolute;inset:0}
+.chip{display:inline-block;padding:14px 30px;border-radius:40px;background:rgba(15,27,51,.55);border:2px solid rgba(255,255,255,.22);font:700 36px Inter;color:#fff;margin:0 6px;backdrop-filter:blur(8px)}
+.h{font-family:Unb,Inter,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.08}
+.c{left:0;right:0;text-align:center}
+.qaz{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.card{background:#fff;border-radius:40px;box-shadow:0 12px 48px rgba(15,27,51,.10)}
+.dream{position:absolute;width:270px;height:270px;border-radius:44px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:700 34px Inter}
+.dream svg{width:110px;height:110px}
+.coin{position:absolute;width:86px;height:86px;border-radius:50%;background:#2A3D6B;border:4px solid #3C5288;color:#C8D3E6;display:flex;align-items:center;justify-content:center;font:800 40px Inter}
+/* phone */
+.phone{position:absolute;left:140px;top:430px;width:800px;height:1180px;border-radius:84px;background:#0B1426;padding:22px;box-shadow:0 40px 90px rgba(15,27,51,.35)}
+.screen{width:100%;height:100%;border-radius:64px;background:#E9EEF5;overflow:hidden;position:relative}
+.chead{position:relative;z-index:2;height:170px;background:var(--ink);display:flex;align-items:flex-end;padding:0 36px 26px;gap:22px;color:#fff}
+.chead img{width:84px;height:84px;border-radius:50%;background:var(--jade50)}
+.chead b{font:700 36px Inter;display:block}.chead span{font:500 26px Inter;color:#9FB0CC}
+.bub{position:absolute;max-width:600px;padding:22px 28px;border-radius:32px;font:500 32px/1.3 Inter;box-shadow:0 4px 14px rgba(15,27,51,.08)}
+.me{right:28px;background:#D7F5E6;border-bottom-right-radius:10px}
+.bot{left:28px;background:#fff;border-bottom-left-radius:10px}
+.bot small{display:block;font:600 24px Inter;color:var(--muted);margin-top:4px}
+.wave{display:flex;align-items:center;gap:7px;height:50px}
+.wave i{display:block;width:8px;border-radius:4px;background:var(--jade)}
+.play{width:52px;height:52px;border-radius:50%;background:var(--jade);margin-right:12px;position:relative}
+.play:after{content:"";position:absolute;left:20px;top:14px;border-left:17px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.rcpt{width:170px;height:210px;background:#fff;border-radius:10px;padding:16px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12);transform:rotate(-4deg)}
+.rcpt i{display:block;height:9px;border-radius:5px;background:#D5DCE7;margin:10px 0}
+.pdf{display:flex;align-items:center;gap:18px}
+.pdf .f{width:70px;height:86px;border-radius:12px;background:var(--navy2);color:#fff;font:800 22px Inter;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}
+.tag{display:inline-block;padding:6px 16px;border-radius:16px;background:var(--jade50);color:#0E7A57;font:700 24px Inter;margin-top:8px}
+/* budget */
+.seg{height:70px;display:inline-block}
+.leg{display:flex;align-items:center;gap:22px;padding:22px 0;border-top:2px solid #EEF2F8;font:700 36px Inter}
+.leg:first-of-type{border-top:0}
+.leg .sw{width:34px;height:34px;border-radius:10px}
+.leg span{font:500 26px Inter;color:var(--muted);display:block}
+.leg .sum{margin-left:auto;font:800 38px Inter}
+/* goals */
+.goal{position:absolute;left:70px;right:70px;height:230px;border-radius:40px;background:rgba(15,27,51,.62);border:2px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35);padding:34px 40px;color:#fff}
+.goal .top{display:flex;align-items:center;gap:26px}
+.egg{width:74px;height:92px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 30%,#FFE4A0,#F2B544 55%,#C98A1E)}
+.goal b{font:700 40px Inter;display:block}.goal span{font:500 28px Inter;color:#9FB0CC}
+.goal .pct{margin-left:auto;font:800 48px Unb,Inter;color:#fff}
+.gbar{height:22px;border-radius:11px;background:rgba(255,255,255,.12);margin-top:26px;overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:11px;background:var(--jade)}
+.badge{display:inline-block;margin-left:12px;padding:4px 14px;border-radius:14px;background:rgba(25,184,132,.2);color:#7FE3BE;font:700 22px Inter;vertical-align:middle}
+.btn{position:absolute;left:100px;right:100px;height:150px;border-radius:75px;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;font:800 44px Unb,Inter;box-shadow:0 20px 50px rgba(25,184,132,.45)}
+.verb{display:inline-block;padding:14px 34px;border-radius:40px;background:rgba(255,255,255,.85);border:2px solid #D5E9E0;font:700 40px Inter;color:var(--ink);margin:0 8px;box-shadow:0 8px 24px rgba(15,27,51,.08)}
+
+.notif{position:absolute;left:60px;right:60px;height:150px;border-radius:40px;background:rgba(238,242,248,.92);backdrop-filter:blur(16px);display:flex;align-items:center;gap:26px;padding:0 34px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.notif .ic{width:84px;height:84px;border-radius:22px;background:var(--navy2);display:flex;align-items:center;justify-content:center}
+.notif b{font:700 34px Inter;display:block;color:var(--ink)}.notif span{font:500 30px Inter;color:var(--muted)}
+.notif em{margin-left:auto;font:600 26px Inter;color:var(--muted);font-style:normal;align-self:flex-start;margin-top:30px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:20px}
+.cal div{height:74px;border-radius:16px;background:#F3F6FA;font:600 28px Inter;color:#8E9BB5;display:flex;align-items:center;justify-content:center;position:relative}
+.cal .wd{background:none;height:40px;font:700 24px Inter;color:#A9B4C8}
+.cal .on{color:#fff}
+.row{display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid #EEF2F8;font:700 34px Inter}
+.row .sw{width:30px;height:30px;border-radius:9px}.row span{display:block;font:500 26px Inter;color:var(--muted)}
+.row .sum{margin-left:auto;font:800 34px Inter}
+.pay{position:absolute;left:70px;right:70px;border-radius:40px;background:#fff;box-shadow:0 20px 60px rgba(15,27,51,.14);padding:44px}
+.pbtn{height:120px;border-radius:60px;margin-top:34px;display:flex;align-items:center;justify-content:center;font:800 42px Unb,Inter;color:#fff;background:var(--navy2)}
+.tap{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(15,27,51,.18);border:5px solid rgba(255,255,255,.9)}
+.conf{position:absolute;width:18px;height:28px;border-radius:5px}
+
+.vid{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.ts{text-shadow:0 4px 26px rgba(0,0,0,.55)}
+.trow{position:absolute;left:80px;right:80px;height:210px;border-radius:44px;background:#fff;box-shadow:0 16px 50px rgba(15,27,51,.12);display:flex;align-items:center;gap:34px;padding:0 44px;font:800 44px/1.2 Unb,Inter}
+.trow span{display:block;font:500 30px/1.3 Inter;color:var(--muted);margin-top:8px}
+.trow svg{width:110px;height:110px;flex:none}
+</style></head>
+<body><div id="stage">
+<section class="scene dark" id="s1"><canvas class="bg vid" id="v1" width="1080" height="1920"></canvas>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(15,27,51,.75) 0%,rgba(15,27,51,.5) 28%,rgba(15,27,51,0) 45%)"></div>
+  <div class="abs c h ts" id="s1a" style="top:270px;font-size:84px;color:#fff">Зарплата пришла</div>
+  <div class="abs c h ts" id="s1b" style="top:385px;font-size:84px;color:#fff">и куда-то <span style="color:#3FD9A6">делась?</span></div>
+</section>
+<section class="scene light" id="s2"><canvas class="bg vid" id="v2" width="1080" height="1920"></canvas>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.9) 0%,rgba(238,242,248,.7) 18%,rgba(238,242,248,0) 29%)"></div>
+  <div class="abs c h" id="s2a" style="top:205px;font-size:100px">Это <span style="color:#0E9468">Qaz</span></div>
+  <div class="abs c" id="s2b" style="top:335px;font:700 44px Inter;color:var(--ink)">помощник по деньгам в WhatsApp</div>
+</section>
+<section class="scene light" id="s3"><img class="bg" id="bg3" src="../A3/ill/4_life.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.92) 0%,rgba(238,242,248,.75) 22%,rgba(238,242,248,.15) 40%,rgba(238,242,248,.1) 100%)"></div>
+  <div class="abs c h" id="s3t" style="top:250px;font-size:80px">Записывает траты</div>
+  <div class="abs c" id="s3s" style="top:370px;font:700 44px Inter;color:#0E7A57">текстом</div>
+  <div class="phone" id="ph" style="top:500px;height:1240px"><div class="screen">
+    <div class="chead"><img src="../../../brand/mascot-128.png"><div><b>Qaz · Qazna</b><span>в сети</span></div></div>
+    <div class="bub me" id="m1" style="top:205px;font-size:38px">такси 2000</div>
+    <div class="bub bot" id="r1" style="top:315px">Записал: <b>Такси −2 000 ₸</b><br><span class="tag">Транспорт</span></div>
+    <div class="bub me" id="m2" style="top:480px"><div style="display:flex;align-items:center"><div class="play"></div><div class="wave" id="wv"></div><span style="font:600 24px Inter;color:#3B6B57;margin-left:14px">0:03</span></div></div>
+    <div class="bub bot" id="r2" style="top:600px">Записал: <b>Кофе −1 200 ₸</b><br><span class="tag">Кафе</span></div>
+    <div class="bub me" id="m3" style="top:765px;padding:18px"><div class="rcpt" style="height:186px"><div style="font:800 20px Inter;text-align:center">ЧЕК</div><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i><div style="font:800 20px Inter;text-align:right">8 450</div></div></div>
+    <div class="bub bot" id="r3" style="top:1015px">Чек: <b>Продукты −8 450 ₸</b><br><span class="tag">Еда</span></div>
+  </div></div>
+</section>
+<section class="scene light" id="s4">
+  <img class="bg" id="bg4" src="../A3/ill/5_desk.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.94) 0%,rgba(238,242,248,.9) 25%,rgba(238,242,248,0) 42%)"></div>
+  <div class="abs c h" id="s4t" style="top:250px;font-size:80px">Видно, куда<br><span style="color:#0E9468">уходят деньги</span></div>
+  <div class="card abs" id="bud" style="left:70px;right:70px;top:500px;padding:46px 50px 26px">
+    <div style="font:600 34px Inter;color:var(--muted)">Бюджет на декабрь</div>
+    <div class="h" style="font-size:110px;margin:14px 0 34px" id="inc">0 ₸</div>
+    <div style="border-radius:24px;overflow:hidden;display:flex;height:70px;background:#EEF2F8">
+      <i class="seg" id="g1" style="background:#1D3060;width:0"></i><i class="seg" id="g2" style="background:#8FA3C7;width:0"></i><i class="seg" id="g3" style="background:#19B884;width:0"></i></div>
+    <div style="margin-top:26px">
+      <div class="leg" id="l1"><div class="sw" style="background:#1D3060"></div><div>Платежи<span>рассрочка, коммуналка, садик</span></div><div class="sum">180 000 ₸</div></div>
+      <div class="leg" id="l2"><div class="sw" style="background:#8FA3C7"></div><div>На жизнь<span>еда, транспорт, остальное</span></div><div class="sum">200 000 ₸</div></div>
+      <div class="leg" id="l3"><div class="sw" style="background:#19B884"></div><div>В копилку<span>на ваши цели</span></div><div class="sum" style="color:#0E7A57">70 000 ₸</div></div>
+    </div>
+  </div>
+  <img class="qaz" id="s4q" src="../../../brand/qaz-praise.png" style="width:360px;left:660px;top:1290px">
+</section>
+<section class="scene light" id="s5">
+  <img class="bg" id="bg5" src="../B/ill/3_morning.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.94) 0%,rgba(238,242,248,.9) 25%,rgba(238,242,248,0) 42%)"></div>
+  <div class="abs c h" id="s5t" style="top:260px;font-size:78px">Напомнит<br><span style="color:#0E9468">заранее</span></div>
+  <div class="notif" id="m1x" style="top:520px;height:190px;background:rgba(255,255,255,.95)"><img src="../../../brand/mascot-128.png" style="width:90px;height:90px;border-radius:22px;background:var(--jade50)"><div><b>Qaz · через 2 дня</b><span>Рассрочка за холодильник —<br>24 000 ₸, 12 декабря</span></div><em>08:30</em></div>
+  <div class="notif" id="m2x" style="top:740px;height:190px;background:rgba(255,255,255,.95)"><img src="../../../brand/mascot-128.png" style="width:90px;height:90px;border-radius:22px;background:var(--jade50)"><div><b>Qaz · сегодня платёж</b><span>Холодильник — 24 000 ₸.<br>Не забудьте оплатить</span></div><em>08:30</em></div>
+  <img class="qaz" id="s5q" src="../../../brand/qaz-remind.png" style="width:380px;left:60px;top:1010px">
+</section>
+<section class="scene dark" id="s6"><canvas class="bg vid" id="v3" width="1080" height="1920"></canvas>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(15,27,51,.6) 0%,rgba(15,27,51,.35) 25%,rgba(15,27,51,0) 42%)"></div>
+  <div class="abs c h ts" id="s6t" style="top:250px;font-size:84px;color:#fff">Копите на мечту</div>
+  <div class="abs" id="q1" style="left:190px;width:700px;top:365px;height:96px;border-radius:48px;background:rgba(15,27,51,.6);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;gap:24px;padding:0 34px;color:#fff;font:700 36px Inter"><span>Отпуск</span><div class="gbar" style="flex:1;margin:0"><i id="b1"></i></div><span id="p1" style="width:84px;text-align:right">0%</span></div>
+</section>
+<section class="scene light" id="s7"><img class="bg" id="bg7" src="../A3/ill/8_waves.jpg">
+  <div class="abs c h" id="s7t" style="top:260px;font-size:80px">Просто<br><span style="color:#0E9468">и спокойно</span></div>
+  <div class="trow" id="t1" style="top:540px"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="55" fill="#E3F7EF"/><g fill="none" stroke="#19B884" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="32" y="50" width="46" height="34" rx="7"/><path d="M40 50V40a15 15 0 0 1 30 0v10"/></g></svg><div>Без доступа к банку<span>карты подключать не нужно</span></div></div>
+  <div class="trow" id="t2" style="top:790px"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="55" fill="#E3F7EF"/><g fill="none" stroke="#19B884" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="55" cy="55" r="28"/><path d="M27 55H83M55 27c-18 18-18 38 0 56M55 27c18 18 18 38 0 56"/></g></svg><div>Русский и қазақша<span>отвечает на вашем языке</span></div></div>
+  <div class="trow" id="t3" style="top:1040px"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="55" fill="#E3F7EF"/><g fill="none" stroke="#19B884" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 78l4-15a26 26 0 1 1 10 10z"/></g></svg><div>WhatsApp и приложение<span>пишите там, где удобно</span></div></div>
+</section>
+<section class="scene light" id="s8"><img class="bg" id="bg8" src="../A3/ill/7_nest.jpg">
+  <div class="shade" style="background:linear-gradient(180deg,rgba(238,242,248,.35),rgba(238,242,248,.35) 60%,rgba(238,242,248,.1))"></div>
+  <img class="qaz" id="s8q" src="../../../brand/qaz.png" style="width:300px;left:390px;top:230px;filter:drop-shadow(0 24px 30px rgba(15,27,51,.25))">
+  <div class="abs c h" id="logo" style="top:650px;font-size:140px">Qazna</div>
+  <div class="abs c h" id="free" style="top:835px;font-size:60px;color:#0E7A57">Первые 3 дня<br>бесплатно</div>
+  <div class="btn" id="btn" style="top:1035px">Написать Qaz в WhatsApp</div>
+  <div class="abs c" id="disc" style="top:1215px;font:600 28px/1.4 Inter;color:var(--ink)">Дальше Plus от 1 999 ₸ в месяц<br>Суммы в ролике — пример</div>
+</section>
+</div>
+<script>
+const CFG=window.CFG,CL=window.CLIPS;window.DUR=CFG.dur;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eb=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function set(id,o,tx=0,ty=0,s=1,r=0){const e=$(id);e.style.opacity=o;e.style.transform=`translate(${tx}px,${ty}px) scale(${s}) rotate(${r}deg)`}
+function pop(id,t,at,dur=.45,dy=60){const p=seg(t,at,at+dur);set(id,eo(p),0,(1-eo(p))*dy,.9+.1*eb(p))}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+function kb(id,t,a,b,s0,s1,dx,dy){const p=eio(seg(t,a-.3,b+.3));$(id).style.transform=`translate(${dx*p}px,${dy*p}px) scale(${s0+(s1-s0)*p})`}
+const wv=$('wv');for(let i=0;i<20;i++)wv.appendChild(document.createElement('i'));
+// AI clips: frames are preloaded and drawn on a canvas, so any time t gives the same picture
+const FR={};
+const SH={v1:190,v2:130,v3:190};
+const CROP={v1:[300,300],v2:[330,330],v3:[400,60]}; // 4:5: visible window (from, to), pans over the scene // shift the clip down to free space for the title; the top rows are stretched over the gap
+window.ready=(async()=>{for(const k of Object.keys(CL)){FR[k]=[];for(let i=1;i<=CL[k].n;i++){const m=new Image();m.src=`clips/${k}/${String(i).padStart(4,'0')}.jpg`;FR[k].push(m)}await Promise.all(FR[k].map(m=>m.decode()))}})();
+function clip(k,t,a,b){const c=CL[k],f=FR[k];if(!f||!f.length)return;const len=c.n/c.fps,sp=Math.min(1,len/(b-a+.15));const i=cl(Math.floor((t-a+.15)*sp*c.fps),0,c.n-1);const g=$(k).getContext('2d'),dy=SH[k];if(window.F45){const [y0,y1]=CROP[k],e=eio(seg(t,a+1.2,b-1.4));const y=k==='v3'?y0-130*eio(seg(t,a+.7,a+1.4))-(y0-130-y1)*eio(seg(t,b-1.8,b-1)):y0+(y1-y0)*e;g.drawImage(f[i],0,-y,1080,1920);return}if(dy)g.drawImage(f[i],0,0,1080,6,0,0,1080,dy+2);g.drawImage(f[i],0,dy,1080,1920)}
+function render(t){
+  const S=CFG.scenes,D=CFG.dur;
+  for(const id of ['s1','s2','s3','s4','s5','s6','s7','s8']){const e=$(id);if(!S[id]){e.style.display='none';continue}
+    const [a,b]=S[id],f=.3;const i=a===0?1:seg(t,a-f/2,a+f/2);const o=(b>=D||t<b+f/2)?i:0;e.style.opacity=o;e.style.display=o>0?'block':'none'}
+  const on=id=>S[id]&&$(id).style.display!=='none';
+  if(on('s1')){const [a,b]=S.s1;clip('v1',t,a,b);const x=seg(t,.0,.25);set('s1a',1,0,0,1+.04*(1-eo(x)));pop('s1b',t,CFG.t1b,.4,40)}
+  if(on('s2')){const [a,b]=S.s2;clip('v2',t,a,b);pop('s2a',t,a+.35,.4,40);pop('s2b',t,a+.9,.4,30)}
+  if(on('s3')){const [a,b]=S.s3,c=CFG.chat;kb('bg3',t,a,b,1.08,1,-30,-20);pop('s3t',t,a+.05,.4,40);
+    {const p=seg(t,a,a+.45);set('ph',eo(p),0,(1-eo(p))*300)}
+    $('s3s').textContent=t<c[2]?'текстом':t<c[4]?'голосом':'по фото чека';const at=t<c[2]?a+.3:t<c[4]?c[2]:c[4];pop('s3s',t,at,.3,16);
+    ['m1','r1','m2','r2','m3','r3'].forEach((m,i)=>pop(m,t,c[i],.3,40));
+    {const sc=-290*eio(seg(t,c[4]-.35,c[4]+.05));['m1','r1','m2','r2','m3','r3'].forEach(m=>$(m).style.marginTop=sc+'px')}
+    [...wv.children].forEach((x,i)=>{const act=t>c[2]&&t<c[3];x.style.height=(act?12+Math.abs(Math.sin(t*14+i*1.7))*34:10+((i*37)%28))+'px'})}
+  if(on('s4')){const [a,b]=S.s4;kb('bg4',t,a,b,1,1.1,20,30);pop('s4t',t,a+.05,.45,50);
+    {const p=seg(t,a+.2,a+.7);set('bud',eo(p),0,(1-eo(p))*200)}
+    $('inc').textContent=fmt(Math.round(eio(seg(t,a+.4,a+1.3))*450)*1000);
+    [['g1','l1',40,1.1],['g2','l2',44.4,1.6],['g3','l3',15.6,2.1]].forEach(([g,l,w,d])=>{$(g).style.width=eio(seg(t,a+d,a+d+.6))*w+'%';pop(l,t,a+d,.35,20)});
+    const q=seg(t,a+2.5,a+3);set('s4q',eo(q),0,(1-eo(q))*200+Math.sin(t*3)*8,1,Math.sin(t*2)*3)}
+  if(on('s5')){const [a,b]=S.s5;kb('bg5',t,a,b,1,1.1,0,20);pop('s5t',t,a+.05,.45,50);
+    [['m1x',a+.5],['m2x',a+1.8]].forEach(([id,at])=>{const p=seg(t,at,at+.4);set(id,eo(p),0,(1-eo(p))*-140,.92+.08*eb(p))});
+    const q=seg(t,a+.9,a+1.4);set('s5q',eo(q),(1-eo(q))*-200,Math.sin(t*3)*8,1,Math.sin(t*2)*3)}
+  if(on('s6')){const [a,b]=S.s6;clip('v3',t,a,b);pop('s6t',t,a+.1,.45,40);const p=seg(t,a+.6,a+1);set('q1',eo(p),0,(1-eo(p))*40);const out=window.F45?1:1-seg(t,b-1.25,b-.95);$('s6t').style.opacity*=out;$('q1').style.opacity*=out;const f=eio(seg(t,a+.9,a+2.6))*62;$('b1').style.width=f+'%';$('p1').textContent=Math.round(f)+'%'}
+  if(on('s7')){const [a,b]=S.s7;kb('bg7',t,a,b,1.1,1,0,0);pop('s7t',t,a+.05,.4,40);['t1','t2','t3'].forEach((x,i)=>pop(x,t,CFG.tr[i],.4,70))}
+  if(on('s8')){const [a,b]=S.s8;kb('bg8',t,a,b,1,1.08,0,-20);const p=seg(t,a,a+.5);set('s8q',eo(p),0,(1-eo(p))*200+Math.sin(t*2.6)*10,.8+.2*eb(p),Math.sin(t*1.8)*3);
+    pop('logo',t,a+.1,.4,50);pop('free',t,CFG.free,.4,40);const c=CFG.btn,q=seg(t,c-.3,c+.15);set('btn',eo(q),0,(1-eo(q))*80,(.9+.1*eb(q))*(t>c+.5?1+.03*Math.sin((t-c-.5)*6):1));$('disc').style.opacity=seg(t,c,c+.4)}
+}
+window.render=render;
+</script></body></html>
