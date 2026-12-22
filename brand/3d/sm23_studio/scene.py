@@ -3,13 +3,15 @@ python3 scene.py anim DIR A B STEP [W] [SPP]  (готовые кадры про�
 import bpy, math, sys, os
 from mathutils import Vector
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D); import model
+STYLE=os.environ.get('STYLE','gold')   # gold | red | emerald
+MONO={'red':((.060,.0025,.004),(.30,.020,.020)),'emerald':((.0015,.016,.011),(.010,.105,.070))}.get(STYLE)
 FPS=24; SHOTS=[('logo',0,48),('dial',48,108),('orbit',108,288)]; TOTAL=288
 def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
 def lerp(a,b,t): return a+(b-a)*t
 def look(o,p): o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 def backdrop():
     """цилиндр-задник: золотое свечение (идёт за камерой) + размытые огни (стоят на месте и плывут при облёте)"""
-    bpy.ops.mesh.primitive_cylinder_add(vertices=256,radius=430,depth=700,location=(0,0,350),end_fill_type='NOTHING'); o=bpy.context.object; o.name='backdrop'; bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_cylinder_add(vertices=256,radius=430,depth=1100 if MONO else 700,location=(0,0,100 if MONO else 350),end_fill_type='NOTHING'); o=bpy.context.object; o.name='backdrop'; bpy.ops.object.shade_smooth()
     m=bpy.data.materials.new('m_back'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; N.clear(); o.data.materials.append(m)
     def V(x): return x
     def M(op,*a):
@@ -24,7 +26,7 @@ def backdrop():
     c=M('DIVIDE',M('ADD',M('MULTIPLY',x,M('COSINE',ca.outputs[0])),M('MULTIPLY',y,M('SINE',ca.outputs[0]))),430.0)
     an=M('ARCCOSINE',M('MINIMUM',M('MAXIMUM',c,-1.0),1.0))
     def ga(sa,z0,sz): return M('EXPONENT',M('MULTIPLY',-1.0,M('ADD',M('POWER',M('DIVIDE',an,sa),2.0),M('POWER',M('ABSOLUTE',M('DIVIDE',M('SUBTRACT',z,z0),sz)),2.0))))
-    halo=M('ADD',M('MULTIPLY',ga(.17,72.0,58.0),.15),M('MULTIPLY',ga(.36,85.0,115.0),.028))
+    halo=M('ADD',M('MULTIPLY',ga(.13,66.0,46.0),.15),M('MULTIPLY',ga(.28,72.0,88.0),.03))
     lo=N.new('ShaderNodeMapRange'); lo.interpolation_type='SMOOTHSTEP'; L.new(z,lo.inputs[0]); lo.inputs[1].default_value=-5; lo.inputs[2].default_value=62; halo=M('MULTIPLY',halo,lo.outputs[0])
     # огни
     th=M('ARCTAN2',y,x); co=N.new('ShaderNodeCombineXYZ'); L.new(M('MULTIPLY',th,430.0/62),co.inputs[0]); L.new(M('DIVIDE',z,62.0),co.inputs[1])
@@ -38,8 +40,10 @@ def backdrop():
         d=M('MULTIPLY',mr.outputs[0],M('MULTIPLY',M('GREATER_THAN',cs.outputs[0],.6),M('MULTIPLY',br,M('ADD',.25,cs.outputs[2]))))
         tot=d if tot is None else M('ADD',tot,d)
     fade=M('MULTIPLY',lo.outputs[0],M('EXPONENT',M('MULTIPLY',-1.0,M('POWER',M('ABSOLUTE',M('DIVIDE',M('SUBTRACT',z,105.0),90.0)),2.0))))
-    e=N.new('ShaderNodeEmission'); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(1,.40,.10,1); mx.inputs[7].default_value=(1,.66,.32,1); L.new(M('MINIMUM',M('MULTIPLY',halo,6.0),1.0),mx.inputs[0]); L.new(mx.outputs[2],e.inputs[0])
-    L.new(M('MULTIPLY',k.outputs[0],M('ADD',halo,M('MULTIPLY',tot,fade))),e.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE' if hasattr(m.cycles,'emission_sampling') else None
+    if MONO:   # единый цвет: мягкий градиент того же тона
+        halo=M('ADD',.34,M('MULTIPLY',ga(.34,45.0,130.0),.66))
+    e=N.new('ShaderNodeEmission'); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(*MONO[0],1) if MONO else (1,.40,.10,1); mx.inputs[7].default_value=(*MONO[1],1) if MONO else (1,.62,.27,1); L.new(M('MINIMUM',halo if MONO else M('MULTIPLY',halo,6.0),1.0),mx.inputs[0]); L.new(mx.outputs[2],e.inputs[0])
+    L.new(M('MULTIPLY',k.outputs[0],halo),e.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE' if hasattr(m.cycles,'emission_sampling') else None
 def setup():
     if os.path.exists(D+'/_model.blend') and os.path.getmtime(D+'/_model.blend')>os.path.getmtime(D+'/model.py'): bpy.ops.wm.open_mainfile(filepath=D+'/_model.blend')
     else:
@@ -49,6 +53,9 @@ def setup():
     fl=model.P('floor',(.006,.006,.0065),0,.22,Specular_IOR_Level=.45)[0]
     n=fl.node_tree; t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.05; g=n.nodes.new('ShaderNodeNewGeometry'); n.links.new(g.outputs['Position'],t.inputs[0]); r=n.nodes.new('ShaderNodeMapRange'); r.inputs[3].default_value=.17; r.inputs[4].default_value=.30; n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],n.nodes['Principled BSDF'].inputs['Roughness'])
     bpy.ops.mesh.primitive_plane_add(size=6000,location=(0,0,0)); bpy.context.object.data.materials.append(fl)
+    if MONO:
+        bpy.data.objects.remove(bpy.context.object); pm=model.P('podium',tuple(v*.42 for v in MONO[1]),0,.42,Specular_IOR_Level=.35)[0]
+        q=model.lathe('podium',model.fil([(0,0),(36,0),(36,-300)],1.2,8),pm,n=256); q.data.set_sharp_from_angle(angle=math.radians(40))
     L={}
     def area(name,loc,at,sx,sy,pw,col=(1,1,1),spread=180,soft=.22):
         l=bpy.data.lights.new(name,'AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=pw; l.color=col; l.spread=math.radians(spread); o=bpy.data.objects.new(name,l); o.location=loc; look(o,at); o.visible_camera=False; sc.collection.objects.link(o); L[name]=o
@@ -70,6 +77,9 @@ def setup():
     area('sweep',(0,-60,75),(0,0,30),10,60,1,(1,.98,.95),90)
     area('wall',(0,-200,45),(0,0,25),230,120,1,(.95,.97,1),180,0.1)
     backdrop()
+    gc=(1,.95,.90) if MONO else (1,.58,.22)
+    for n in ('rimL','rimR'): L[n].data.color=gc
+    L['sweep'].data.color=(1,.97,.93) if MONO else (1,.74,.45)
     c=bpy.data.cameras.new('cam'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.clip_end=9000; c.dof.use_dof=True; c.dof.aperture_blades=9; co=bpy.data.objects.new('cam',c); sc.collection.objects.link(co); sc.camera=co
     return sc,co,L
 def pose(f,co,L):
@@ -94,6 +104,10 @@ def pose(f,co,L):
     on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
     bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72)*math.radians(9)
     def st(m,v): [n for n in bpy.data.materials[m].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Emission Strength'].default_value=v
+    if MONO:
+        for q in ('rimL','rimR'): P[q]*=.55
+        P['top']*=1.25
+        bn['gain'].outputs[0].default_value=1.0
     st('m_disp',1.5*lit); st('m_glow',3.2*lit)
     for k,v in P.items(): L[k].data.energy=v; L[k].hide_render=v<=0
 def cfg(sc,W,spp):
