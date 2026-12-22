@@ -113,6 +113,8 @@ def pose(f,co,L):
         for q in ('rimL','rimR'): P[q]*=.55
         P['top']*=1.25
         bn['gain'].outputs[0].default_value=1.0
+    for q in bpy.data.materials:   # в облёте софтбокс не должен засвечивать стекло дисплея
+        if q.name in ('m_disp','glassblk'): [n for n in q.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Specular IOR Level'].default_value=.03 if s[0]=='orbit' else .5
     st('m_disp',1.5*lit); st('m_glow',3.2*lit)
     for k,v in P.items(): L[k].data.energy=v; L[k].hide_render=v<=0
 def cfg(sc,W,spp):
