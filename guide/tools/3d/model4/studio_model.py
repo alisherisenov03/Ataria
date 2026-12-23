@@ -15,25 +15,31 @@ def rrect(x,y,x0,x1,hy,rl,rr):
     return np.minimum(np.maximum(qx,qy),0)+np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2)-r
 def slab(z,z0,z1): return np.abs(z-(z0+z1)/2)-(z1-z0)/2
 def step(a,b,t): t=np.clip((t-a)/(b-a),0,1); return t*t*(3-2*t)
+def _prof():
+    from scipy.interpolate import PchipInterpolator
+    f=PchipInterpolator([-2,.5,2.85,3.1,3.4,4.0,4.6,5.1,5.4,5.9,6.6,7.2,9],[0,0,0,.2,.5,.72,1.02,1.5,1.85,2.08,2.18,2.35,2.9]); z=np.linspace(-2,9,1101)
+    from scipy.ndimage import gaussian_filter1d as gf
+    g=gf(f(z),12); return z,g,np.gradient(g,z)
+BZ,BG,BS=_prof()   # отступ внутрь на высоте z
 def sdf(x,y,z):
     w=step(24.5,30.5,z)          # колонна чуть уже головы
     pl=rrect(x,y,-20.8,19.75+.85*w,8.5+.3*w,7.4,6.4)
     bd=np.maximum(pl,z-40.5)
     # проём под чашу: прямоугольник со скруглёнными углами, вычитается с мягкой кромкой
-    op=rrect(x+30,z-19.4,-30,34.1,11.6,5.2,5.2)
+    op=rrect(x+30,z-19.35,-30,34.1,11.65,5.4,5.4)
     bd=smax(bd,-op,3.4)
     rec=np.maximum(np.maximum(np.abs(y)-6.2,19.15-x),np.abs(z-18)-12.6)
-    bd=smax(bd,-rec,1.6); bd=np.maximum(bd,4-z)
+    bd=smax(bd,-rec,1.6); bd=np.maximum(bd,np.maximum(4-z,np.minimum(-1.3-x,20-z)))
     c1=smax(rrect(x,y,-20.45,20.25,8.45,7.1,6.1),slab(z,38,41.45),.35)
     c2=smax(rrect(x,y,-19.9,19.7,7.9,6.7,5.7),slab(z,38,42.3),.7)
     bd=np.minimum(bd,np.minimum(c1,c2))
-    lo=smax(smax(rrect(x,y,-21.2,21.2,10.4,9.4,9.0),z-6.6,3.6),.5-z,.5)
-    up=smax(rrect(x,y,-18.9,20.0,8.7,8.0,7.2),z-8.3,2.4)
+    # основание в две ступени (refs 01, 04, 06, 11): бортик 3 см, покатая ступенька внутрь, кромка под чашу
+    g=np.interp(z,BZ,BG); dg=np.interp(z,BZ,BS); d0=rrect(x,y,-21.2,21.2,10.4,9.4,9.0)
+    base=smax((d0+g)/np.sqrt(1+dg*dg),z-7.7,1.3)
     k=np.maximum(step(3.5,8,z),.02)
-    base=smin(lo,up,1.8*k)
     r=np.sqrt((x-BX)**2+y**2)
     base=smax(base,-np.maximum(r-7.6,7.35-z),.5)
-    return smax(smin(bd,base,4.4*k),.5-z,.3)
+    return smax(smin(bd,base,(.3+1.2*step(4,10,x))*k),.5-z,.3)
 def body():
     from skimage.measure import marching_cubes
     h=.17; X=np.arange(-22.5,22.5,h,dtype=np.float32); Y=np.arange(-11.5,11.5,h,dtype=np.float32); Z=np.arange(-.3,43.4,h,dtype=np.float32)
@@ -211,11 +217,11 @@ def build():
     # чаша
     R=13.0; pr=[]
     for t in np.linspace(0,1,60):
-        a=t*math.pi/2; e=2.25; pr.append((6.3+(R-6.3)*math.sin(a)**(2/e),8.4+12.6*(1-math.cos(a)**(2/e))))
-    pr=[(0,8.35),(6.0,8.35)]+pr+[(R+.03,24),(R+.05,27.1)]
+        a=t*math.pi/2; e=2.25; pr.append((6.3+(R-6.3)*math.sin(a)**(2/e),7.5+13.5*(1-math.cos(a)**(2/e))))
+    pr=[(0,7.45),(6.0,7.45)]+pr+[(R+.03,24),(R+.05,27.1)]
     lathe('bowl',pr,steel,(BX,0,0),n=256); lathe('bowl_in',[(max(r-.12,0),h+.12) for r,h in pr],inner,(BX,0,0),n=256)
     tube('rim',[(BX+(R+.1)*math.cos(a),(R+.1)*math.sin(a),27.15) for a in np.linspace(0,2*math.pi,257)[:-1]],.2,steel,True)
-    lathe('foot',fil([(6.9,7.2),(6.9,8.1),(6.3,8.6)],.2),dark,(BX,0,0))
+    lathe('foot',fil([(6.9,6.4),(6.9,7.6),(6.3,8.0)],.2),dark,(BX,0,0))
     for s in (-1,1):   # две горизонтальные ручки под ободом
         hw=math.radians(36); zc=24.0; ax=s*math.pi/2; q=[]
         for u in np.linspace(-1,1,41):
