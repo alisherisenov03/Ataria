@@ -52,4 +52,4 @@ for i,a in enumerate(J.get('ring',[])):   # звон стали
 ir=g.normal(size=(int(1.9*R),2))*np.exp(-np.arange(int(1.9*R))/R*3.4)[:,None]; rv=np.stack([fftconvolve(wet[:,c],ir[:,c])[:n] for c in (0,1)],1); rv=sosfilt(butter(2,[180,6500],'band',fs=R,output='sos'),rv,axis=0); rv*=.045
 for d,v in ((B*.75,.30),(B*1.5,.16)): s=int(d*R); rv[s:]+=wet[:-s,::-1]*v*.5
 hp=sosfilt(butter(2,28,'high',fs=R,output='sos'),dry+rv,axis=0)*(duck*.55+.45)[:,None]; hp*=np.clip((T-t)/1.1,0,1)[:,None]**1.2
-o=np.tanh(hp/np.percentile(np.abs(hp),99.7)*.95)*.80; wavfile.write(sys.argv[2],R,(o*32767).astype(np.int16)); print('ok',T)
+o=np.tanh(hp/np.percentile(np.abs(hp),99.7)*.95)*.80; o*=(1 if drop<=0 else J.get('pre',.55)+(1-J.get('pre',.55))*np.clip((t-drop+1.3)/1.25,0,1)**2)[:,None]; wavfile.write(sys.argv[2],R,(o*32767).astype(np.int16)); print('ok',T)
