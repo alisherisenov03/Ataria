@@ -2,6 +2,7 @@
 import os
 import secrets
 import sqlite3
+import threading
 from datetime import datetime
 
 DB = os.environ.get("TAMERU_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tameru.sqlite3"))
@@ -36,6 +37,7 @@ MIGRATIONS = [("users", "lang text"), ("users", "profile text"), ("users", "hous
 class Store:
     def __init__(self, path=DB):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        self.lock = threading.RLock()  # соединение одно на все потоки сервера: запросы идут по очереди
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
@@ -53,20 +55,20 @@ class Store:
         others = [r["id"] for r in self.q("select id from users where household=? or id=?", hid, hid) if r["id"] != uid]
         own = ("sent", "log", "tokens", "inbox")
         budget = ("tx", "inst", "bills", "goals", "members", "cashback", "debts", "deposits")
-        for t in own + (() if others else budget):
-            self.db.execute(f"delete from {t} where user=?", (uid,))
-        self.db.execute("delete from referrals where user=? or friend=?", (uid, uid))
-        self.db.execute("delete from users where id=?", (uid,))
-        self.db.commit()
+        with self.lock, self.db:
+            for t in own + (() if others else budget):
+                self.db.execute(f"delete from {t} where user=?", (uid,))
+            self.db.execute("delete from referrals where user=? or friend=?", (uid, uid))
+            self.db.execute("delete from users where id=?", (uid,))
         return not others
 
     def q(self, sql, *args):
-        return [dict(r) for r in self.db.execute(sql, args).fetchall()]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(sql, args).fetchall()]
 
     def x(self, sql, *args):
-        cur = self.db.execute(sql, args)
-        self.db.commit()
-        return cur.lastrowid
+        with self.lock, self.db:  # commit сам; при ошибке — откат
+            return self.db.execute(sql, args).lastrowid
 
     def user(self, uid, name=None):
         r = self.q("select * from users where id=?", uid)
