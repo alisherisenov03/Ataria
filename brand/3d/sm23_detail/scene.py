@@ -106,4 +106,4 @@ if __name__=='__main__':
     for f in fr:
         p=os.path.abspath(f'{A[2]}/f{f:04d}.png')
         if A[1]!='still' and os.path.exists(p): continue
-        pose(f,co,L); sc.frame_set(f); sc.render.motion_blur_shutter=.22+.23*TL.ease((f-140)/30); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()
+        pose(f,co,L); sc.frame_set(f); sc.render.motion_blur_shutter=.22+.10*TL.ease((f-140)/30); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()
