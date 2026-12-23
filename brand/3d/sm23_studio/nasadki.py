@@ -114,20 +114,41 @@ def knife():
         loft('kn',[[f(x,y,0) for x,y in pr],[f(x,y,.42) for x,y in pr],[f(x*.985,y*.8,.5) for x,y in pr]],M['pol'])
     lathe('kn_hub',fil([(.38,0),(.85,0),(.85,.75),(.38,.75)],.08),M['pol'],n=48); bpy.ops.mesh.primitive_plane_add(size=.62,location=(0,0,.72)); bpy.context.object.data.materials.append(M['hole'])
 def jar():
-    """стеклянный кувшин блендера 1,5 л"""
-    lathe('jr_base',fil([(0,0),(5.3,0),(5.5,.3),(5.3,2.4),(4.9,3.0),(4.9,3.9),(0,3.9)],.2),M['black'],n=160); lathe('jr_rib',fil([(5.35,.9),(5.5,.95),(5.5,1.1),(5.33,1.15)],.03),M['wire'],n=160)
-    n=240; prof=[(4.2,3.9),(4.55,4.6),(4.75,6),(5.05,10),(5.35,15),(5.6,19.5),(5.75,21.2),(6.0,21.7),(6.0,22.3),(5.8,22.5)]
+    """кувшин блендера 1,5 л по refs/10: широкий почти прямой стакан 13 см, скруглённый низ, чёрное основание, плоская крышка, квадратная ручка. Высота 27 см"""
+    k,g,e=M['black'],M['jar'],M['edge']
+    lathe('jr_base',fil([(0,0),(6.05,0),(6.2,.25),(6.12,1.5),(5.75,3.6),(5.5,4.9),(5.2,5.15),(0,5.15)],.22),k,n=160); lathe('jr_groove',fil([(6.0,1.28),(6.17,1.32),(6.16,1.42),(6.0,1.46)],.02),M['hole'],n=160)
+    n=288; Q=np.linspace(0,2*math.pi,n+1)[:-1]
+    prof=[(4.75,5.0),(4.95,5.4),(5.35,6.2),(5.8,7.2),(6.12,8.3),(6.28,9.5),(6.34,11),(6.38,13),(6.42,15),(6.46,17),(6.5,19),(6.53,20.5),(6.56,22),(6.6,23.6),(6.75,24.6),(7.0,25.3),(7.15,25.8),(7.1,26.0)]
+    prof=[(np.interp(z,[a[1] for a in prof],[a[0] for a in prof]),z) for z in np.unique(np.r_[np.linspace(5,26,64),[a[1] for a in prof]])]
+    spout=lambda q,z: 1.05*max(0,(z-23.4)/2.6)**1.6*math.exp(-((abs(q-math.pi))/.30)**2)   # носик напротив ручки
+    def fl(q,z):   # 8 вертикальных граней-желобков со скруглёнными концами
+        w=((q/(math.pi/4)+.5)%1-.5)*2; h=max(0,min(1,(z-7.4)/1.8))*max(0,min(1,(21.6-z)/1.8)); h=math.sqrt(max(0,1-(1-h)**2)); return -.30*h*math.exp(-(abs(w)/.34)**4)
     for off,nm in ((0,'jr_out'),(-.42,'jr_in')):
         R=[]
         for r,z in prof:
-            k=max(0,min(1,(z-5)/2))*max(0,min(1,(20.5-z)/2)); R.append([((r+off+(.17 if off==0 else .24)*k*abs(math.cos(4*q))**.35-.12*k)*math.cos(q),(r+off+(.17 if off==0 else .24)*k*abs(math.cos(4*q))**.35-.12*k)*math.sin(q),z+(.35 if off else 0)) for q in np.linspace(0,2*math.pi,n+1)[:-1]])
-        loft(nm,R,M['jar'],(off!=0,False))
-    tube('jr_rim',[(5.8*math.cos(a),5.8*math.sin(a),22.4) for a in np.linspace(0,2*math.pi,129)[:-1]],.2,M['edge'],True)
-    hp=bez([(5.3,0,19.6),(7.0,0,20.1),(8.9,0,19.6),(9.6,0,17.6),(9.5,0,13.0),(8.9,0,9.2),(7.3,0,8.0),(4.9,0,8.3)],14); sweep('jr_handle',hp,lambda t:ell(.62,.95,24,.8),M['jar']); 
-    lathe('jr_lid',fil([(0,24.6),(2.3,24.6),(2.5,24.2),(5.6,24.0),(6.35,23.7),(6.4,22.6),(5.9,22.4)],.25),M['black'],n=160); lathe('jr_cap',fil([(0,25.5),(1.9,25.5),(2.05,25.3),(2.1,24.4)],.15),M['grey'],n=96)
-    lathe('jr_hub',fil([(0,5.4),(.6,5.4),(.8,4.9),(1.5,4.4),(1.6,4.2)],.1),M['pol'],n=48)
-    for i in range(4):
-        a=math.pi/2*i+.4; c,s=math.cos(a),math.sin(a); u=1.1 if i%2 else -.3; loft('jr_bl',[[(c*x-s*y,s*x+c*y,5.15+u*x/3+dz) for x,y in ((.3,-.4),(2.4,-.35),(2.9,.05),(2.3,.35),(.3,.4))] for dz in (0,.1)],M['pol'])
+            if off and z<6.0: continue
+            R.append([((r+off+(1 if off==0 else 1.25)*fl(q,z)+spout(q,z))*math.cos(q),(r+off+(1 if off==0 else 1.25)*fl(q,z)+spout(q,z))*math.sin(q),z) for q in Q])
+        loft(nm,R,g,(False,False))
+    tube('jr_rim',[((6.92+spout(q,26))*math.cos(q),(6.92+spout(q,26))*math.sin(q),26.0) for q in Q],.17,e,True); tube('jr_foot',[(5.05*math.cos(q),5.05*math.sin(q),5.3) for q in Q],.2,e,True)
+    # ручка: толстый стеклянный пруток, верх почти горизонтальный, низ наклонён к стакану
+    hp=bez([(6.3,0,21.9),(7.3,0,21.95),(8.6,0,21.8),(10.1,0,21.4),(10.95,0,20.2),(11.05,0,18.0),(11.0,0,15.0),(10.95,0,12.4),(10.6,0,11.2),(9.6,0,10.4),(8.0,0,9.7),(6.1,0,9.0)],12)
+    sec=lambda t: ell(.82+.45*max(0,1-min(t,1-t)/.07)**2,.98+.45*max(0,1-min(t,1-t)/.07)**2,32,.8)
+    sweep('jr_handle',hp,sec,g); sweep('jr_handle_in',hp,lambda t:ell(.5,.62,24,.8),g)
+    for v in (-.8,.8): tube('jr_he',[(p[0],p[1]+v,p[2]) for p in hp[4:-4]],.07,e)
+    # крышка: плоский диск с тонким краем и пробка внутри стакана
+    lathe('jr_lid',fil([(0,27.0),(2.75,27.0),(2.85,26.86),(4.6,26.86),(6.4,26.55),(7.3,26.2),(7.35,26.05),(6.35,26.02),(6.12,25.8),(6.12,24.9),(5.98,24.8),(5.98,24.5),(6.1,24.4),(6.1,23.7),(5.95,23.5),(5.6,23.5),(5.6,25.5),(0,25.5)],.08),k,n=192)
+    lathe('jr_cap',fil([(0,27.32),(2.35,27.32),(2.55,27.2),(2.6,26.9)],.1),k,n=96)
+    # мерные риски
+    for z,w in ((21.2,.75),(19.4,.45),(16.6,.45),(13.6,.45),(10.8,.45)):
+        a0=math.radians(-112); r=np.interp(z,[6,24],[6.42,6.64])-.0; tube('jr_mark',[((r)*math.cos(a0+d),(r)*math.sin(a0+d),z) for d in np.linspace(-w/r*.7,w/r*.7,9)],.028,M['edge'],res=2)
+    # дно и нож: стальная шайба, гайка, четыре лопасти вверх и две вниз
+    lathe('jr_floor',fil([(0,5.9),(3.5,5.9),(4.0,5.75),(4.0,5.2)],.12),k,n=96); lathe('jr_wash',fil([(1.3,6.1),(2.0,6.1),(2.15,5.9)],.05),M['pol'],n=64); lathe('jr_hub',fil([(0,7.5),(.45,7.5),(.6,7.2),(.6,6.7),(1.15,6.7),(1.25,5.9)],.08),M['pol'],n=48)
+    for i in range(6):
+        a=math.pi/3*i+.35; c,s=math.cos(a),math.sin(a); up=i%3!=2; L=[(.25,7.05,.42),(1.3,7.05,.55),(2.0,7.35 if up else 6.85,.55),(2.5,8.4 if up else 6.6,.45),(2.75,9.6 if up else 6.45,.12)]
+        R=[]
+        for x,z,w in L:
+            nx,nz=(-.05,.05); R.append([(c*(x+u)-s*y,s*(x+u)+c*y,z+v) for y,u,v in ((-w,0,0),(w,0,0),(w,nx,nz),(-w,nx,nz))])
+        loft('jr_bl',R,M['pol'],smooth=False)
 def roller(cut=False):
     """приставка для теста: два вала между хромированными боковинами"""
     c=M['chr2']; L=17.0
@@ -171,4 +192,4 @@ def build():
     put(drum,19.5,-38,kind=0); put(drum,31.5,-34,kind=1); put(drum,26,-47.5,kind=2)
     put(grinder,-38,10,rz=10); put(disc,-36.5,-42,h=.33,n=4); put(disc,-41.5,-38.5,h=.17,n=7); put(knife,-30.5,-45,rz=15)
     put(roller,-37,-18,rz=50); put(roller,-31,-25,rz=50,cut=True)
-    put(jar,40,14,rz=-20); put(slicer,27.5,-13,rz=8)
+    put(jar,41.5,-9,rz=-30); put(slicer,27.5,-13,rz=8)
