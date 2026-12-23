@@ -15,12 +15,16 @@ def put(x,l,a):
     if a<=0: return x
     g,t=l; x=x*(1-g*a)+np.array([236,244,252],np.float32)*g*a
     return x*(1-t*a)+np.array([69,58,125],np.float32)*t*a
-C=['clip1_back.mp4','clip2_side.mp4','clip3_stomach.mp4']
+T='/tmp/claude-0/s/712538678099/scratchpad/'
+# trimmed sources (clean parts only): s1 0-5s @30, s2 0-2.0s @60 interp, s3 0-1.6s @60 interp
+C=[('s1.mp4',4.8,1.0),('s2.mp4',3.8,.95),('s3.mp4',5.2,.8)]   # file, seconds in reel, speed
+def pp(t,L):                                   # smooth forward/back (breathing) time map
+    return (1-np.cos(np.pi*(t%(2*L))/L))/2*L
 hook=layer([('Одна подушка —',font(84,600),300),('три любимые позы',font(92,700),396)])
 cap=[layer([(s,font(104,700),340)]) for s in ('На спине','На боку','На животе')]
 end=layer([('Шёлковая «Бабочка»',font(88,700),310),('ATARIA',font(76,600),420)])
 def frames(p):
-    c=cv2.VideoCapture(D+p); s=c.get(cv2.CAP_PROP_FPS); o=[]; i=0
+    c=cv2.VideoCapture(T+p); s=c.get(cv2.CAP_PROP_FPS); o=[]; i=0
     while True:
         ok,x=c.read()
         if not ok: return s,o
@@ -30,10 +34,10 @@ q=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24
 tail=[]; tot=0
 def emit(x):
     global tot; q.stdin.write(np.clip(x,0,255).astype(np.uint8).tobytes()); tot+=1
-for k,p in enumerate(C):
-    s,F=frames(p); n=int(min(SEC+(1.4 if k==2 else 0),len(F)/s)*FPS); seg=[]
+for k,(p,sec,sp) in enumerate(C):
+    s,F=frames(p); n=int(sec*FPS); L=(len(F)-1)/s; seg=[]
     for i in range(n):
-        j=i/FPS*s; a=int(j); b=min(a+1,len(F)-1); x=F[a] if j-a<.5 else F[b]
+        tt=i/FPS*sp; tt=min(tt,L) if k==0 else pp(tt,L); x=F[min(int(round(tt*s)),len(F)-1)]
         h,w=x.shape[:2]; z=max(W/w,H/h); x=cv2.resize(x,(round(w*z),round(h*z)),interpolation=cv2.INTER_LANCZOS4)
         yy=(x.shape[0]-H)//2; xx=(x.shape[1]-W)//2; x=x[yy:yy+H,xx:xx+W].astype(np.float32)
         if k==0: x=put(x,hook,fade(i,-8,66)); x=put(x,cap[0],fade(i,68,n-6))
