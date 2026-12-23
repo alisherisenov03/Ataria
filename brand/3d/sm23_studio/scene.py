@@ -112,7 +112,7 @@ def pose(f,co,L,s=None):
     if not ROOM: bn=bpy.data.materials['m_back'].node_tree.nodes; bn['cam'].outputs[0].default_value=math.atan2(-co.location.y,-co.location.x); bn['gain'].outputs[0].default_value=1.0 if s[0]!='orbit' else ease(t*4)*.75+.25
     # ручка 0 -> 1: щелчок, загораются синий дисплей и синее кольцо, венчик вращается
     on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
-    bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72)*math.radians(9)
+    bpy.data.objects['piv_knob'].rotation_euler[1]=math.radians(40*on); bpy.data.objects['piv_whisk'].rotation_euler[2]=max(0,f-72-(24 if s[0]=='orbit' else 0))*math.radians(9)
     def st(m,v): [n for n in bpy.data.materials[m].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Emission Strength'].default_value=v
     if ROOM:
         for q,g in (('rimL',.5),('rimR',.5),('key',1.0),('fill',.9),('wall',.7),('top',.8)): P[q]*=g
@@ -124,6 +124,10 @@ def pose(f,co,L,s=None):
         bn['gain'].outputs[0].default_value=1.0
     for q in bpy.data.materials:   # в облёте софтбокс не должен засвечивать стекло дисплея
         if q.name in ('m_disp','glassblk'): [n for n in q.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Specular IOR Level'].default_value=.03 if s[0]!='dial' else .5
+    # облёт, взгляд вдоль борта: скользящий блик красит графит в бежевый, на этом участке плавно гасим краевое отражение краски и контровой
+    d=ease((f-243)/14)*(1-ease((f-300)/18)) if s[0]=='orbit' else 0
+    b=[n for n in bpy.data.materials['graphite'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; k=lerp(1,.12,d)
+    b.inputs['Metallic'].default_value=.55*(1-d); P['rimL']*=1-.8*d; P['rimR']*=1-.8*d; b.inputs['Specular Tint'].default_value=(k,k,k,1); b.inputs['Specular IOR Level'].links[0].from_node.inputs[0].default_value=.5*k
     st('m_disp',1.5*lit); st('m_glow',2.0*lit)
     for k,v in P.items(): L[k].data.energy=v; L[k].hide_render=v<=0
 def cfg(sc,W,spp):
@@ -141,8 +145,8 @@ if __name__=='__main__':
             p=os.path.abspath(f'{A[2]}/f{f:04d}.png')
             if os.path.exists(p): continue
             s=shot(f); sc.render.use_motion_blur=s[0]=='set'
-            if s[0]=='set':    # быстрый проезд: настоящая смазка движения камеры, выдержка 180 градусов
-                sc.render.motion_blur_shutter=.5; sc.render.motion_blur_position='START'; co.animation_data_clear()
+            if s[0]=='set':    # быстрый проезд: настоящая смазка движения камеры, выдержка 90 градусов: табло остаётся читаемым
+                sc.render.motion_blur_shutter=.25; sc.render.motion_blur_position='START'; co.animation_data_clear()
                 for k in (f+1,f):
                     pose(k,co,L,s); co.keyframe_insert('location',frame=k); co.keyframe_insert('rotation_euler',frame=k)
                 sc.frame_set(f)
