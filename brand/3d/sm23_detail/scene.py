@@ -98,8 +98,10 @@ if __name__=='__main__':
     bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'; an=[co]+[o for o in bpy.data.objects if o.name.startswith('G_')]
     for o in bpy.data.objects:
         if o.type in('MESH','CURVE'): o.cycles.use_deform_motion=False
+    pe=None
     for f in sorted({g for f in fr for g in (f-1,f,f+1)}):
         pose(max(0,min(TL.TOTAL,f)),co,L)
+        pe=co.rotation_euler.to_quaternion().to_euler('XYZ',pe) if pe else co.rotation_euler.copy(); co.rotation_euler=pe      # без скачка на 360°: иначе смазка размазывает целый оборот
         if f>-9:
             for o in an: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
     T0=__import__('time').time()
