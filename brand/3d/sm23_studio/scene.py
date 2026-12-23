@@ -6,7 +6,7 @@ D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D); import model
 STYLE=os.environ.get('STYLE','room')   # room | gold | red | emerald
 ROOM=STYLE=='room'
 MONO={'red':((.060,.0025,.004),(.30,.020,.020)),'emerald':((.0015,.016,.011),(.010,.105,.070))}.get(STYLE)
-FPS=24; SHOTS=[('logo',0,48),('dial',48,120),('set',120,216),('orbit',216,366)]; TOTAL=366
+FPS=24; SHOTS=[('logo',0,48),('dial',48,120),('set',120,240),('orbit',240,390)]; TOTAL=390
 def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
 def lerp(a,b,t): return a+(b-a)*t
 def look(o,p): o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
@@ -85,8 +85,9 @@ def setup():
     L['sweep'].data.color=(1,.97,.93) if MONO else (1,.74,.45)
     c=bpy.data.cameras.new('cam'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.clip_end=9000; c.dof.use_dof=True; c.dof.aperture_blades=9; co=bpy.data.objects.new('cam',c); sc.collection.objects.link(co); sc.camera=co
     return sc,co,L
-def pose(f,co,L):
-    s=[q for q in SHOTS if q[1]<=f<q[2]][0]; t=(f-s[1])/(s[2]-s[1]-1); c=co.data
+def shot(f): return [q for q in SHOTS if q[1]<=f<q[2]][0]
+def pose(f,co,L,s=None):
+    s=s or shot(f); t=(f-s[1])/(s[2]-s[1]-1); c=co.data
     P=dict(top=0,rimL=0,rimR=0,key=0,fill=0,sweep=0,wall=0)
     if s[0]=='logo':       # свет скользит по логотипу
         co.location=(lerp(-13,-6,t),-62,lerp(33,35.5,t)); at=(lerp(-1.1,-.2,t),-8.8,36.0); c.lens=90; c.dof.focus_distance=(Vector((-.6,-8.8,36.2))-co.location).length; c.dof.aperture_fstop=1.4
@@ -95,7 +96,7 @@ def pose(f,co,L):
         co.location=(lerp(40,27,t),lerp(-60,-66,t),lerp(20,27,t)); at=(12.2,-10,lerp(17.2,19.4,t)); c.lens=66; c.dof.focus_distance=(Vector((13,-13.5,12))-co.location).length; c.dof.aperture_fstop=2.2
         L['sweep'].location=(lerp(18,78,ease(t)),-75,46); look(L['sweep'],(12,-10,14)); P.update(sweep=72000,top=55000,rimR=95000,key=55000,wall=60000); q=0; L['wall'].location=(60,-200,50); look(L['wall'],(10,0,15)); L['key'].location=(-60,-95,60); look(L['key'],(0,0,22)); L['rimR'].location=(95,50,45); look(L['rimR'],(0,0,22))
     elif s[0]=='set':      # проезд вдоль насадок: крюк, лопатка, венчик, барабаны, раскатка
-        e=.35*t+.65*ease(t); x=lerp(-33,34,e); co.location=(x+lerp(-16,14,e),-98-6*math.sin(math.pi*t),lerp(19,23,e)); at=(x,-33,lerp(14.5,11.5,e)); c.lens=52; c.dof.focus_distance=(Vector((x,-37,9))-co.location).length; c.dof.aperture_fstop=1.6
+        e=.75*t+.25*ease(t); x=lerp(-33,34,e); co.location=(x+lerp(-16,14,e),-98-6*math.sin(math.pi*t),lerp(19,23,e)); at=(x,-33,lerp(14.5,11.5,e)); c.lens=52; c.dof.focus_distance=(Vector((x,-37,9))-co.location).length; c.dof.aperture_fstop=1.6
         P.update(key=70000,fill=38000,rimL=90000,rimR=90000,top=60000,wall=45000)
         L['key'].location=(x-55,-95,62); L['fill'].location=(x+70,-85,34); L['wall'].location=(x*.4,-215,60); L['rimL'].location=(-95,30,46); L['rimR'].location=(100,30,48); L['top'].location=(x*.6,-22,110)
         for q in ('key','fill','wall','rimL','rimR','top'): look(L[q],(x*.8,-30,8))
@@ -139,4 +140,11 @@ if __name__=='__main__':
         for f in range(int(A[3]),int(A[4]),int(A[5])):
             p=os.path.abspath(f'{A[2]}/f{f:04d}.png')
             if os.path.exists(p): continue
-            pose(f,co,L); sc.render.filepath=p; bpy.ops.render.render(write_still=True)
+            s=shot(f); sc.render.use_motion_blur=s[0]=='set'
+            if s[0]=='set':    # быстрый проезд: настоящая смазка движения камеры, выдержка 180 градусов
+                sc.render.motion_blur_shutter=.5; sc.render.motion_blur_position='START'; co.animation_data_clear()
+                for k in (f+1,f):
+                    pose(k,co,L,s); co.keyframe_insert('location',frame=k); co.keyframe_insert('rotation_euler',frame=k)
+                sc.frame_set(f)
+            else: co.animation_data_clear(); pose(f,co,L)
+            sc.render.filepath=p; bpy.ops.render.render(write_still=True)
