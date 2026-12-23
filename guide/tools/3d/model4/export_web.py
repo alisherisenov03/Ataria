@@ -9,8 +9,8 @@ for a, b in ((r'n=256', 'n=112'), (r"'Y',360", "'Y',200"), (r"'Y',256", "'Y',96"
     src = re.sub(a, b, src)
 # the head is wider over the bowl and narrows behind it (refs 03, 11, 19, 20)
 src = src.replace('def sdf(x,y,z):', 'def waist(x): return .8*(1-step(-10.5,-3.5,x))\ndef sdf(x,y,z):\n    w8=waist(x)*step(26,31,z)', 1)
-src = src.replace('8.5+.3*w,7.4,6.4)', '7.75+.25*w+w8,8.2,6.6)').replace('w=step(24.5,30.5,z)','w=step(20.5,33,z)').replace('19.75+.85*w','19.5+1.1*w').replace('19.15-x','18.7-x').replace('8.45,7.1,6.1)', '7.7+w8,8.0,6.4)').replace('7.9,6.7,5.7)', '7.15+w8,7.5,5.9)')
-src = src.replace('return smax(smin(bd,base,(.3+1.2*step(4,10,x))*k),.5-z,.3)', 'return smax(smax(smin(bd,base,(.3+1.2*step(4,10,x))*k),.5-z,.3), -np.maximum(np.sqrt((x-BX)**2+y**2)-7.6,np.maximum(6.3-z,z-16)), .4)').replace('y0=fy(kx,kz)\n', 'y0=fy(kx,kz)-.75\n')  # deeper seat for the bowl (ref 10, 11)
+src = src.replace('8.5+.3*w,7.4,6.4)', '7.75+.25*w+w8,8.2,6.6)').replace('w=step(24.5,30.5,z)','w=step(20.5,33,z)').replace('19.75+.85*w','20.0+.6*w').replace('8.45,7.1,6.1)', '7.7+w8,8.0,6.4)').replace('7.9,6.7,5.7)', '7.15+w8,7.5,5.9)')
+src = src.replace('return smax(smin(bd,base,4.4*k),.5-z,.3)', 'return smax(smax(smin(bd,base,4.4*k),.5-z,.3), -np.maximum(np.sqrt((x-BX)**2+y**2)-7.6,np.maximum(6.3-z,z-16)), .4)').replace('smin(bd,base,4.4*k)', 'smin(bd,base,3.6*k)').replace('y0=fy(kx,kz)\n', 'y0=fy(kx,kz)-.75\n')  # deeper seat for the bowl (ref 10, 11)
 src = src.replace("os.path.abspath(__file__)", "%r" % (D + '/studio_model.py'))
 G = {}
 exec(compile(src, 'studio_model', 'exec'), G)

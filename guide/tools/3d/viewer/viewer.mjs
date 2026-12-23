@@ -122,7 +122,7 @@ export async function mount(host, { onReady, theme = "taupe" } = {}) {
   const rimL = new T.DirectionalLight("#ffc88e", 1.5); rimL.position.set(-1.4, 0.7, -1.1); scene.add(rimL);
   const rimR = new T.DirectionalLight("#ffd3a2", 0.9); rimR.position.set(1.3, 0.9, -1.2); scene.add(rimR);
 
-  const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/3d/sm23-v2.glb?v=2");
+  const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/3d/sm23-v2.glb?v=1");
   scene.add(model); model.updateMatrixWorld(true);
   // parts are named "group__material" in tools/3d/model4/export_web.py
   const parts = {}, all = []; model.traverse((o) => { if (o.isMesh) { const nm = (/__/.test(o.name) ? o : o.parent).name, [g, m] = nm.split("__"); o.userData = { g, m }; (parts[g] ||= []).push(o); all.push(o); } });
