@@ -62,6 +62,10 @@ const MEAL = { besh: "ld", manty: "d", baursaki: "bs", pizza: "d", lagman: "ld",
 const PANTRY = { meat: [/говядин|свинин|баранин/i, "Мясо", "Ет"], bird: [/куриц|курин|индейк/i, "Курица, индейка", "Тауық, күркетауық"], flour: [/^(цельнозерновая |пшеничная )?мука/i, "Мука", "Ұн"], egg: [/яйц|яйцо|белки/i, "Яйца", "Жұмыртқа"], milk: [/молоко|йогурт/i, "Молоко", "Сүт"], cream: [/сливки/i, "Сливки", "Кілегей"], curd: [/творог/i, "Творог", "Ірімшік (творог)"], potato: [/картофел/i, "Картофель", "Картоп"], carrot: [/морков/i, "Морковь", "Сәбіз"], cabbage: [/капуст/i, "Капуста", "Қырыққабат"], beet: [/свёкл/i, "Свёкла", "Қызылша"], pumpkin: [/тыква/i, "Тыква", "Асқабақ"], zucchini: [/кабачок/i, "Кабачок", "Кәді"], broccoli: [/брокколи/i, "Брокколи", "Брокколи"], spinach: [/шпинат/i, "Шпинат", "Шпинат"], apple: [/яблок/i, "Яблоки", "Алма"], banana: [/банан/i, "Бананы", "Банан"], oats: [/овсян/i, "Овсянка", "Сұлы жармасы"], chickpea: [/нут /i, "Нут", "Ноқат"], tomato: [/томат|помидор/i, "Томаты", "Қызанақ"], yeast: [/дрожжи/i, "Дрожжи", "Ашытқы"] };
 for (const r of BASE.products[0].recipes) { if (!MEAL[r.id]) throw new Error(`tools/build.mjs: add ${r.id} to MEAL`); r.has = Object.keys(PANTRY).filter((k) => r.ingredients.some((i) => PANTRY[k][0].test(i))); }
 
+// Owner's rule: stiff (low-water) dough takes up to 300 g of flour at a time. Grams = flour in the base recipe; the page counts the batches.
+const STIFF_MAX = 300, STIFF = ["besh", "manty", "lagman", "pelmeni", "chebureki", "pasta", "tselnozernovaya-pasta"];
+for (const r of BASE.products[0].recipes) if (STIFF.includes(r.id)) { r.stiff = r.ingredients.filter((i) => PANTRY.flour[0].test(i) || /^Мука/.test(i)).reduce((n, i) => n + +(i.match(/— (\d+) г/)?.[1] || 0), 0); if (!r.stiff) throw new Error(`no flour in ${r.id}`); }
+
 // Every step has a picture; steps in the bowl also get a 3D scene: which attachment turns and at which speeds.
 const BOWL_TOOLS = ["hook", "beater", "whisk"];
 const SIDE_TOOLS = ["grinder", "slicer", "roller", "noodle", "blender"]; // side port, and the blender on top
@@ -628,7 +632,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
           <button type="button" data-do="share">${ICONS.share}<span>${T("Поделиться", "Бөлісу")}</span></button>
         </div>
         <div class="recipe-cols">
-          <div class="ing-box" id="ingbox" data-base="${r.base || 4}" data-yield="${esc(r.servings)}" data-scale-yield="${r.scaleYield ? 1 : 0}" data-note="${r.attachments.some((a) => ["hook", "whisk"].includes(a)) ? esc(T("Большую порцию готовьте партиями: чаша рассчитана на 7 л, не перегружайте машину.", "Үлкен порцияны бөліп дайындаңыз: тостаған 7 л-ге арналған, машинаны артық жүктемеңіз.")) : ""}" data-people="${esc(T("На {n} чел.", "{n} адамға"))}"><h3>${T("Что понадобится", "Не қажет")}</h3>
+          <div class="ing-box" id="ingbox" data-base="${r.base || 4}" data-yield="${esc(r.servings)}" data-scale-yield="${r.scaleYield ? 1 : 0}" ${r.stiff ? `data-stiff="${r.stiff}" data-max="${STIFF_MAX}"` : ""} data-note="${!r.stiff && r.attachments.some((a) => ["hook", "whisk"].includes(a)) ? esc(T("Большую порцию готовьте партиями: чаша рассчитана на 7 л, не перегружайте машину.", "Үлкен порцияны бөліп дайындаңыз: тостаған 7 л-ге арналған, машинаны артық жүктемеңіз.")) : ""}" data-people="${esc(T("На {n} чел.", "{n} адамға"))}"><h3>${T("Что понадобится", "Не қажет")}</h3>
             <p class="people-q">${T("На сколько человек готовим?", "Неше адамға дайындаймыз?")}</p>
             <div class="people" id="people" role="group">
               <button type="button" data-n="2"><b>1–2</b><span>${T("одному", "жалғыз")}</span></button>
@@ -638,6 +642,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
             </div>
             <table class="ing">${r.ingredients.map((i) => { const [n, q] = splitIng(i); return `<tr><td>${esc(n)}</td><td data-q="${esc(q)}">${esc(q)}</td></tr>`; }).join("")}</table>
             <p class="scale-note" id="scale-note" hidden></p>
+            ${r.stiff ? `<p class="scale-note batch" id="batch"${r.stiff > STIFF_MAX ? "" : " hidden"}>${T("Тугое тесто: за один замес кладите до 300 г муки.", "Қатты қамыр: бір илегенде 300 г-ға дейін ұн салыңыз.")}</p>` : ""}
           </div>
           <div class="how"><h3 class="h-s">${T("Как готовить", "Қалай дайындау керек")}</h3><div class="rsteps">${r.steps.map((s, i) => `<div class="rstep"><div class="n">${i + 1}${art(s.art, "draw")}</div><div><p>${esc(s.text)}</p><div class="tags">
             ${s.attachment ? `<span class="chip">${esc(att(sm, s.attachment)?.name || "")}</span>` : ""}

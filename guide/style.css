@@ -890,3 +890,5 @@ html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
 .sheet .ing { width: 100%; }
 .cook .main > * { flex-shrink: 0; }
 @media (max-height: 720px) { .cook .main { gap: 14px; } .see > .art { width: 22vh; height: 22vh; } .see .stage3d { height: 32vh; } .cook .txt { font-size: 22px; } .cook .timer .t { font-size: 38px; } }
+
+.batch { font-size: 15px; line-height: 1.5; } .ing-box .batch { margin-top: 16px; padding: 14px 16px; border-radius: 4px; background: #E3D3B8; color: #1F1A17; } .cook .batch { padding-left: 14px; box-shadow: inset 2px 0 0 var(--accent); color: var(--ink); }

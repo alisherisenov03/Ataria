@@ -71,6 +71,17 @@ if (filters) filters.addEventListener("click", (e) => {
   document.querySelectorAll("#rgrid .card").forEach((c) => { c.hidden = b.dataset.all !== "1" && c.dataset.tag !== b.dataset.tag; });
 });
 
+// ---- stiff dough: how many batches for the chosen number of people ----
+let batchText = "";
+function countBatches(f) {
+  const box = document.querySelector("#ingbox"), el = document.querySelector("#batch"); if (!el) return;
+  const g = Math.round((+box.dataset.stiff * f) / 10) * 10, n = Math.ceil(g / +box.dataset.max), one = Math.round(g / n / 10) * 10;
+  batchText = n < 2 ? "" : LANG === "kk"
+    ? `Қамырды ${n} бөліп илеңіз, әрқайсысына шамамен ${one} г ұн: машина қатты қамырға бір салғанда 300 г-ға дейін ұн алады. Су мен жұмыртқаны да тең бөліңіз (жұмыртқаны алдымен шайқаңыз).`
+    : `Месите в ${n} ${n < 5 ? "захода" : "заходов"}, примерно по ${one} г муки: за один замес тугого теста машина берёт до 300 г. Воду и яйца тоже делите поровну (яйца сначала взболтайте).`;
+  el.textContent = batchText; el.hidden = !batchText;
+}
+
 // ---- servings: scale ingredients to the number of people ----
 const ingBox = $("#ingbox");
 if (ingBox) {
@@ -107,6 +118,7 @@ if (ingBox) {
     btns.forEach((b) => b.classList.toggle("on", b === btn));
     cells.forEach((c) => { c.textContent = scaleQty(c.dataset.q, f); });
     if (yieldEl) yieldEl.textContent = ingBox.dataset.scaleYield === "1" ? scaleYield(ingBox.dataset.yield, f) : ingBox.dataset.people.replace("{n}", btn.querySelector("b").textContent);
+    countBatches(f);
     const note = $("#scale-note");
     if (note) { note.hidden = f < 1.5 || !ingBox.dataset.note; note.textContent = ingBox.dataset.note; }
     try { localStorage.setItem("people", String(n)); } catch (e) { /* ignore */ }
@@ -253,6 +265,7 @@ if (cookBtn) {
           <div class="see" id="see">${s.svg || ""}</div>
           <p class="txt">${esc(s.text)}</p>
           <div class="chips">${s.attachmentName ? `<span class="chip">${esc(s.attachmentName)}</span>` : ""}${s.speed ? `<span class="chip">${esc(t.speed)} ${esc(s.speed)}</span>` : ""}</div>
+          ${batchText && (s.attachment === "hook" || s.sim?.tool === "hook") ? `<p class="batch">${esc(batchText)}</p>` : ""}
           ${r.steps[i + 1] ? `<p class="then"><span>${esc(t.then)}</span> ${esc(r.steps[i + 1].text)}</p>` : ""}
           ${s.minutes ? `<div class="timer${ringing ? " ring" : ""}"><span class="t" id="tt">${esc(shown)}</span><button class="btn ghost" id="tgo">${esc(ringing ? t.stopSound : endAt ? t.pause : t.start)}</button></div>` : ""}
         </div>
