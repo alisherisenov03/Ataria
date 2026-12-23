@@ -8,11 +8,15 @@ from timeline import seg, ease
 BL=D+'/_model.blend'
 def look(o,p): o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 def setup():
-    if not os.path.exists(BL) or os.path.getmtime(BL)<max(os.path.getmtime(D+'/'+n) for n in ('model.py','parts.py','kit.py')):
+    if not os.path.exists(BL) or os.path.getmtime(BL)<max(os.path.getmtime(D+'/'+n) for n in ('model.py','parts.py','kit.py','panel.py')):
         import parts; bpy.ops.wm.read_factory_settings(use_empty=True); parts.build(); bpy.ops.wm.save_as_mainfile(filepath=BL)
     bpy.ops.wm.open_mainfile(filepath=BL); sc=bpy.context.scene
     # окружение для отражений: студия с мягким верхом и тёмным низом; камера видит только задник
-    w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N,L=w.node_tree.nodes,w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],sp.inputs[0]); r=N.new('ShaderNodeValToRGB'); mp=N.new('ShaderNodeMapRange'); mp.inputs[1].default_value=-1; L.new(sp.outputs[2],mp.inputs[0]); L.new(mp.outputs[0],r.inputs[0]); L.new(r.outputs[0],bg.inputs[0])
+    w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N,L=w.node_tree.nodes,w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],sp.inputs[0]); r=N.new('ShaderNodeValToRGB'); mp=N.new('ShaderNodeMapRange'); mp.inputs[1].default_value=-1; L.new(sp.outputs[2],mp.inputs[0]); L.new(mp.outputs[0],r.inputs[0])
+    # тёмные и светлые вертикальные щиты вокруг стола: без них хром и сталь отражают пустоту и выглядят «зализанно»
+    at=N.new('ShaderNodeMath'); at.operation='ARCTAN2'; L.new(sp.outputs[1],at.inputs[0]); L.new(sp.outputs[0],at.inputs[1]); nz=N.new('ShaderNodeTexNoise'); nz.noise_dimensions='2D'; nz.inputs['Scale'].default_value=1.55; nz.inputs['Detail'].default_value=.6; cb=N.new('ShaderNodeCombineXYZ')
+    for i,fn in enumerate(('COSINE','SINE')): q=N.new('ShaderNodeMath'); q.operation=fn; L.new(at.outputs[0],q.inputs[0]); L.new(q.outputs[0],cb.inputs[i])
+    L.new(cb.outputs[0],nz.inputs['Vector']); pr=N.new('ShaderNodeMapRange'); pr.interpolation_type='SMOOTHSTEP'; pr.inputs[1].default_value=.43; pr.inputs[2].default_value=.57; pr.inputs[3].default_value=.16; pr.inputs[4].default_value=1.55; L.new(nz.outputs[0],pr.inputs[0]); L.new(r.outputs[0],bg.inputs[0]); L.new(pr.outputs[0],bg.inputs[1])
     e=r.color_ramp.elements; e[0].position=.0; e[0].color=(.006,.020,.015,1); e[1].position=1; e[1].color=(.30,.32,.31,1)
     for p,c in ((.31,(.055,.080,.072,1)),(.46,(.17,.21,.195,1)),(.60,(.27,.33,.31,1)),(.80,(.22,.27,.25,1))): q=e.new(p); q.color=c
     # задник: изумрудный градиент за товаром, видит только камера
@@ -50,22 +54,23 @@ def setup():
 ENERGY=dict(key=150000,fill=62000,rimL=120000,rimR=110000,top=120000,front=52000,low=14000)
 OFFX=M.BX+2.9
 def pose(f,co,L):
-    loc,tg,lens,A,az,d=TL.cam(f); co.location=loc; look(co,tg); c=co.data; c.lens=lens; c.dof.aperture_fstop=.001*lens/A
-    near=1-ease((d-60)/60); foc=d-(1-near)*(8 if f<216 or f>500 else 2); c.dof.focus_distance=foc
+    F=f; f=F-TL.SH
+    loc,tg,lens,A,az,d=TL.cam(F); co.location=loc; look(co,tg); c=co.data; c.lens=lens; c.dof.aperture_fstop=.001*lens/A
+    near=1-ease((d-60)/60); foc=d-(1-near)*(2+6*(1-ease((F-270)/30)+ease((F-545)/40))); c.dof.focus_distance=foc
     a=math.radians(az)-math.pi/2; T=Vector((tg[0]*.6,tg[1]*.6,max(20,tg[2])))
     for n,da,rr,z in (('key',-52,120,38),('fill',46,120,16),('rimL',-146,112,26),('rimR',146,112,26),('front',-8,200,22),('low',0,110,-19)):
         q=a+math.radians(da); L[n].location=T+Vector((rr*math.cos(q),rr*math.sin(q),z)); L[n].location.z=max(L[n].location.z,8 if n=='low' else 30); look(L[n],T)
     L['top'].location=T+Vector((8*math.cos(a),8*math.sin(a),95 if tg[2]<45 else 80)); look(L['top'],T); L['top'].location.z=max(L['top'].location.z,125)
-    sw=ease(f/40) # в начале свет скользит по логотипу
+    sw=ease(F/46) # в начале свет скользит по логотипу
     for n,e in ENERGY.items(): L[n].data.energy=e*(1 if n!='front' else 1)*( .25+.75*sw if n in('key','front','top') else 1)
-    if f<60: q=a+math.radians(-52-46*(1-sw)); L['key'].location=T+Vector((120*math.cos(q),120*math.sin(q),38)); look(L['key'],T)
+    if F<60: q=a+math.radians(-52-46*(1-sw)); L['key'].location=T+Vector((120*math.cos(q),120*math.sin(q),38)); look(L['key'],T)
     O=bpy.data.objects
     for g,(v,*_) in TL.E.items():
         e=O['G_'+g]; b=e.get('b') or list(e.location); e['b']=list(b); k=TL.amount(g,f); e.location=Vector(b)+Vector(v)*k
-    on=ease((f-58)/13); lit=ease((f-38)/7); ringl=ease((f-61)/9)
-    O['G_knob'].rotation_euler[1]=math.radians(40*on)
+    on=ease((F-100)/26); lit=ease((F-34)/14); ringl=ease((F-102)/20)
+    O['G_knob'].rotation_euler[1]=math.radians(40*on); O['G_lever'].rotation_euler[1]=math.radians(26*(ease((F-268)/20)-ease((F-572)/14)))      # замок головы открывается перед разбором
     # кинематика: 13/39, 14/53, водило/сателлит
-    r=max(0,f-40)*9+ (0 if f<264 else 0); R=math.radians(r*3); O['G_rotor'].rotation_euler[0]=R; lay=R*13/39; O['G_lay'].rotation_euler[2]=lay; big=-lay*14/53; O['G_big'].rotation_euler[2]=big; O['G_carrier'].rotation_euler[2]=big if False else 0
+    r=max(0,F-108)*9; R=math.radians(r*3); O['G_rotor'].rotation_euler[0]=R; lay=R*13/39; O['G_lay'].rotation_euler[2]=lay; big=-lay*14/53; O['G_big'].rotation_euler[2]=big; O['G_carrier'].rotation_euler[2]=big if False else 0
     # насадки
     kb=TL.amount('bowl',f); bo=Vector((-2,-20,0))*kb; up=seg(f,244,268)-seg(f,454,476)
     w0=Vector((OFFX,0,27.7))+bo; ws=Vector((OFFX-2,-20,48.5)); wt=Vector((0,-46,50)); s=seg(f,400,428)-seg(f,438+14,470)
@@ -75,23 +80,30 @@ def pose(f,co,L):
         for q in o.children: q.hide_render=k<=.002
     O['G_whisk'].rotation_euler[2]=math.radians((f-430)*.45)
     def st(m,v): [n for n in bpy.data.materials[m].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Emission Strength'].default_value=v
-    st('m_disp',1.7*lit); st('m_glow',2.6*ringl)
-    for q in bpy.data.materials:                                    # на общих планах софтбокс не должен засвечивать стекло дисплея
-        if q.name in ('m_disp','glassblk'): [n for n in q.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Specular IOR Level'].default_value=.25*near+.02
+    bpy.data.materials['m_disp'].node_tree.nodes['lit'].outputs[0].default_value=.78*lit; st('m_glow',1.5*ringl)
+    bpy.data.materials['glassblk'].node_tree.nodes['near'].inputs[1].default_value=.17*near+.07     # на общих планах софтбокс не должен засвечивать стекло
     hid=TL.amount('cap',f)<=0                                      # закрытый корпус: начинку не считаем
     for g in ('motor','rotor','lay','big','pcb','pot'):
         for q in O['G_'+g].children: q.hide_render=hid
 def cfg(sc,W,spp):
     r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=W*16//9; r.resolution_percentage=100; r.fps=TL.FPS; r.use_persistent_data=True; y=sc.cycles; y.device='CPU'
-    y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=float(os.environ.get('TH','.04')); y.adaptive_min_samples=int(os.environ.get('MN','0')); y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=int(os.environ.get('MB','7')); y.glossy_bounces=min(5,int(os.environ.get('MB','7'))); y.transmission_bounces=4; y.transparent_max_bounces=10; y.diffuse_bounces=int(os.environ.get('DB','2')); y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4
+    y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=float(os.environ.get('TH','.04')); y.adaptive_min_samples=int(os.environ.get('MN','0')); y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=int(os.environ.get('MB','7')); y.glossy_bounces=min(5,int(os.environ.get('MB','7'))); y.transmission_bounces=4; y.transparent_max_bounces=10; y.diffuse_bounces=int(os.environ.get('DB','2')); y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4; r.use_motion_blur=True; r.motion_blur_shutter=.38
     sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=0
 if __name__=='__main__':
     A=sys.argv; sc,co,L=setup(); os.makedirs(A[2],exist_ok=True)
     if A[1]=='still': fr=[int(x) for x in A[3].split(',')]; k=4
     else: fr=range(int(A[3]),int(A[4]),int(A[5])); k=6
     cfg(sc,int(A[k]) if len(A)>k else 1080,int(A[k+1]) if len(A)>k+1 else 40)
+    # ключи на камеру и группы деталей: Cycles смазывает движение по-настоящему
+    bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'; an=[co]+[o for o in bpy.data.objects if o.name.startswith('G_')]
+    for o in bpy.data.objects:
+        if o.type in('MESH','CURVE'): o.cycles.use_deform_motion=False
+    for f in sorted({g for f in fr for g in (f-1,f,f+1)}):
+        pose(max(0,min(TL.TOTAL,f)),co,L)
+        if f>-9:
+            for o in an: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
     T0=__import__('time').time()
     for f in fr:
         p=os.path.abspath(f'{A[2]}/f{f:04d}.png')
         if A[1]!='still' and os.path.exists(p): continue
-        pose(f,co,L); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()
+        pose(f,co,L); sc.frame_set(f); sc.render.motion_blur_shutter=.22+.23*TL.ease((f-140)/30); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()

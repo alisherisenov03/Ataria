@@ -287,7 +287,7 @@ def lowbits(m):
     o.append(lz('relief',[(.28,0),(.62,0),(.62,.3),(.52,.34),(.52,.6),(.46,.64),(.46,.95),(.40,1.0),(.40,1.35),(.34,1.4),(.33,2.0),(.28,2.0)],m['blk'],(20.6,3.0,3.0),'X',32)); o.append(tube('cord',bez([(21.0,3.0,3.0),(23.0,3.1,2.9),(25.2,4.0,1.5),(27.0,7.0,.36),(28.0,12.5,.34),(26.0,18.5,.34),(24.0,25,.34),(24.6,30.5,.34),(24.8,32.6,.10),(24.95,33.9,-1.2),(25,34.3,-4),(25,34.4,-14),(25,34.4,-34),(25,34.4,-60)],16),.30,m['blk'],res=6))
     return o
 def build():
-    M.build(); m=mats(); mg=motor(m); gb=gearbox(m); rg,cr=planetary(m); pcb,pot=electronics(m); lo=lowbits(m)
+    M.build(); import panel; panel.apply(); m=mats(); mg=motor(m); gb=gearbox(m); rg,cr=planetary(m); pcb,pot=electronics(m); lo=lowbits(m)
     N=lambda *a:[o for o in bpy.data.objects if o.name.split('.')[0] in a]
     grp('cap',N('cap')); grp('head',N('head','logo','icons','g')); grp('low',N('low','lock'),lo)
     grp('frame',N('disp_back')); grp('glass',N('disp_glass','disp')); grp('pcb',pcb); grp('lever',N('lever','lever_ring','lever_hole')); grp('dial',N('dial','scale')); grp('glow',N('glow')); grp('knob',N('knob','knob_cap','mark')); grp('pot',pot)
@@ -296,7 +296,7 @@ def build():
     grp('whisk',whisk(m)); grp('hook',hook(m)); grp('beater',beater(m))
     for i,(x,y) in enumerate(M.BOSS): grp(f's{i}',screw('pan',.24,2.6,(x,y,40.45),'Z',m['zinc'],i*.7))
     # лепестки-дисплей: припарковать пустышки в осях деталей
-    piv=dict(rotor=(0,0,MZ),lay=(LX,0,GZ),big=(BX,0,GZ),carrier=(BX,0,28.5),knob=(13.0,-8.8,10.6)); bpy.context.view_layer.update()
+    piv=dict(rotor=(0,0,MZ),lay=(LX,0,GZ),big=(BX,0,GZ),carrier=(BX,0,28.5),knob=(13.0,-8.8,10.6),lever=(9.9,-8.8,17.45)); bpy.context.view_layer.update()
     for k,L in G.items():
         e=link(bpy.data.objects.new('G_'+k,None)); e.location=piv.get(k,(0,0,0)); e.rotation_mode='XYZ'; bpy.context.view_layer.update()
         for o in L: w=o.matrix_world.copy(); o.parent=e; o.matrix_parent_inverse=e.matrix_world.inverted(); o.matrix_world=w

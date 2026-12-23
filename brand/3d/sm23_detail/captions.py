@@ -16,9 +16,9 @@ def main(s,o):
     for f in range(TOTAL):
         p=f'{s}/f{f:04d}.png'
         if not os.path.exists(p): continue
-        im=Image.open(p).convert('RGBA'); W,HH=im.size; L=Image.new('RGBA',im.size,(0,0,0,0)); fin=f>=LOGO[0]
-        for a,b,t in CAPTIONS:
-            k=al(f,a,b); k and text(L,t.upper(),HH*(.178 if fin else .215 if a==282 else .885),int(W*.034),.20,k,(1-k)*HH*.006)
+        im=Image.open(p).convert('RGBA'); W,HH=im.size; L=Image.new('RGBA',im.size,(0,0,0,0))
+        for a,b,t,cy in CAPTIONS:
+            k=al(f,a,b); k and text(L,t.upper(),HH*cy,int(W*.034),.20,k,(1-k)*HH*.006)
         k=al(f,LOGO[0],LOGO[1]+30)
         if k>0: w=int(W*.42); q=lg.resize((w,int(lg.height*w/lg.width)),Image.LANCZOS); q.putalpha(q.split()[3].point(lambda v:int(v*k))); L.alpha_composite(q,((W-w)//2,int(HH*.105)))
         im.alpha_composite(L); im.convert('RGB').save(f'{o}/f{f:04d}.png',compress_level=1)
