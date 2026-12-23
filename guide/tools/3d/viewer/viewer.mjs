@@ -67,12 +67,72 @@ function makeSet(scene, C) {
   return (az) => { wall.rotation.y = -Math.round(-az / PITCH) * PITCH; };
 }
 
+// Kitchen: a real room around the machine (Poly Haven "studio_country_hall" and "oak_veneer_01", CC0), an oak table and a few baking things.
+// kitchen-back.jpg is the room as a camera sees it out of focus; kitchen-light.jpg holds its light, (v / 40)^(1/4). Both come from tools/3d/kitchen/bake.py
+const ROOM = 0.545, LENS = 2.1;                   // part of the panorama behind the machine at the usual angle (kitchen shelf and window); how much more of the room is seen than through the main lens
+async function makeKitchen(scene, r) {
+  const tl = new T.TextureLoader(), [back, light, oak, oakR] = await Promise.all(["kitchen-back", "kitchen-light", "oak", "oak-rough"].map((n) => tl.loadAsync(`/3d/${n}.jpg?v=1`)));
+  // light and reflections
+  const W = light.image.width, H = light.image.height, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(light.image, 0, 0);
+  const px = x.getImageData(0, 0, W, H).data, f = new Uint16Array(W * H * 4), lut = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 4 * 40), one = T.DataUtils.toHalfFloat(1), ss = T.MathUtils.smoothstep;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = (j * W + i) * 4, o = ((H - 1 - j) * W + i) * 4, u = i / W, v = j / H;
+    // two more windows on the photographer's side, so the steel and the front are lit
+    const a = ss(u, 0.115, 0.125) * ss(-u, -0.205, -0.195) * ss(v, 0.27, 0.285) * ss(-v, -0.5, -0.485) * (Math.abs(u - 0.16) < 0.0035 || Math.abs(v - 0.385) < 0.006 ? 0.15 : 1), b = ss(u, 0.93, 0.945) * ss(-u, -0.985, -0.97) * ss(v, 0.3, 0.32) * ss(-v, -0.48, -0.46);
+    for (let q = 0; q < 3; q++) f[o + q] = T.DataUtils.toHalfFloat(lut[px[k + q]] + a * [7.4, 7.2, 6.8][q] + b * [3.4, 3.1, 2.7][q]);
+    f[o + 3] = one;
+  }
+  const d = new T.DataTexture(f, W, H, T.RGBAFormat, T.HalfFloatType); d.mapping = T.EquirectangularReflectionMapping; d.magFilter = d.minFilter = T.LinearFilter; d.needsUpdate = true;
+  const p = new T.PMREMGenerator(r); scene.environment = p.fromEquirectangular(d).texture; p.dispose(); d.dispose();
+  scene.environmentRotation.y = (ROOM - 0.317) * Math.PI * 2;
+  back.colorSpace = T.SRGBColorSpace; back.wrapS = T.RepeatWrapping; back.generateMipmaps = false; back.minFilter = T.LinearFilter; back.anisotropy = 1;
+  const view = { map: { value: back }, uYaw: { value: 0 }, uPitch: { value: 0 }, uTan: { value: new T.Vector2() } };
+  const room = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: view, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: "varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }",
+    fragmentShader: `uniform sampler2D map; uniform float uYaw, uPitch; uniform vec2 uTan; varying vec2 vP;
+      void main() { vec2 q = vec2(vP.x * uTan.x, vP.y * uTan.y + uPitch) * ${LENS.toFixed(1)}; float a = atan(q.x), e = atan(q.y * cos(a));
+        gl_FragColor = texture2D(map, vec2(uYaw + a / 6.2831853, clamp((e / 3.1415927 + 0.3) / 0.6, 0.002, 0.998)));
+        #include <colorspace_fragment>
+      }` }));
+  room.frustumCulled = false; room.renderOrder = -10; scene.add(room);
+  // oak table
+  oak.colorSpace = T.SRGBColorSpace; for (const t of [oak, oakR]) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; }
+  const slab = (w, h, t, rad, tile, turn, mat) => { // rounded board, wood grain laid flat on it
+    const s = new T.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + rad, -b); s.lineTo(a - rad, -b); s.absarc(a - rad, -b + rad, rad, -Math.PI / 2, 0); s.lineTo(a, b - rad); s.absarc(a - rad, b - rad, rad, 0, Math.PI / 2); s.lineTo(-a + rad, b); s.absarc(-a + rad, b - rad, rad, Math.PI / 2, Math.PI); s.lineTo(-a, -b + rad); s.absarc(-a + rad, -b + rad, rad, Math.PI, Math.PI * 1.5);
+    const e = Math.min(0.004, t / 3), g = new T.ExtrudeGeometry(s, { depth: t - e * 2, bevelThickness: e, bevelSize: e, bevelOffset: -e, bevelSegments: 3, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, -t + e, 0);
+    const q = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < q.count; i++) { const X = q.getX(i), Y = q.getY(i), Z = q.getZ(i), up = Math.abs(n.getY(i)) > 0.5, U = (up ? Z : Z + Y) / tile, V = (Math.abs(n.getX(i)) > 0.7 ? Y : X) / tile; uv.setXY(i, turn ? V : U, turn ? U : V); }
+    const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+  };
+  const wood = (color, k = 1) => new T.MeshStandardMaterial({ map: oak, roughnessMap: oakR, bumpMap: oakR, bumpScale: 0.06, color, roughness: k, envMapIntensity: 0.5 });
+  const table = slab(1.9, 1.06, 0.045, 0.05, 0.5, false, wood("#f1e6d8", 0.95)); table.position.set(0, -0.0012, -0.06); scene.add(table);
+  // things on the table
+  const put = (o, px, py, pz, ry = 0) => { o.position.set(px, py, pz); o.rotation.y = ry; o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(o); return o; };
+  const lathe = (pts, m, n = 72) => new T.Mesh(new T.LatheGeometry(new T.SplineCurve(pts.map((q) => new T.Vector2(...q))).getPoints(60), n), m);
+  const clay = new T.MeshPhysicalMaterial({ color: "#efe7db", roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: T.DoubleSide }), shell = ["#d9a983", "#e6c3a2", "#cf9a72", "#ecd2b8"].map((q) => new T.MeshPhysicalMaterial({ color: q, roughness: 0.55, sheen: 0.3, sheenColor: new T.Color("#ffe6d0") }));
+  const eggG = new T.SphereGeometry(0.0215, 40, 28); { const q = eggG.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i), k = 1 - 0.13 * (y / 0.0215); q.setXYZ(i, q.getX(i) * k, y * 1.3, q.getZ(i) * k); } eggG.computeVertexNormals(); }
+  const egg = (i, rx, rz) => { const e = new T.Mesh(eggG, shell[i % 4]); e.rotation.set(rx, 0, rz); return e; };
+  const bowl = new T.Group(); bowl.add(lathe([[0, 0.004], [0.03, 0.004], [0.034, 0], [0.04, 0.004], [0.066, 0.026], [0.084, 0.058], [0.0875, 0.071], [0.085, 0.0725], [0.081, 0.062], [0.062, 0.03], [0.036, 0.0125], [0, 0.011]], clay));
+  [[-0.026, 0.046, 0.016, 0, 1.4, 0.3], [0.03, 0.047, 0.01, 1, 0.4, 1.5], [0.0, 0.049, -0.033, 2, 1.2, 1.1], [0.002, 0.075, 0.004, 3, 1.5, -0.5]].forEach(([a, b, q, i, rx, rz]) => { const e = egg(i, rx, rz); e.position.set(a, b, q); bowl.add(e); });
+  put(bowl, 0.43, 0, -0.2);
+  put(egg(1, 1.5, 0.4), 0.36, 0.0195, -0.02, 0.6); put(egg(2, 1.5, -0.7), 0.415, 0.0195, 0.025, -0.5);
+  const board = put(slab(0.34, 0.2, 0.018, 0.022, 0.3, true, wood("#a98a6c", 0.9)), -0.5, 0.0178, -0.2, 0.35);
+  const pin = new T.Group(), pinM = wood("#f3dcc0", 0.85); { const g = new T.LatheGeometry([[0, -0.2], [0.008, -0.199], [0.0115, -0.19], [0.0115, -0.165], [0.008, -0.142], [0.0085, -0.132], [0.0225, -0.128], [0.0245, -0.122], [0.0245, 0.122], [0.0225, 0.128], [0.0085, 0.132], [0.008, 0.142], [0.0115, 0.165], [0.0115, 0.19], [0.008, 0.199], [0, 0.2]].map((q) => new T.Vector2(...q)), 40); pin.add(new T.Mesh(g, pinM)); pin.rotation.z = Math.PI / 2; const h = new T.Group(); h.add(pin); put(h, -0.5, 0.0425, -0.19, 0.55); }
+  // a dusting of flour
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, gs = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+  const fc = document.createElement("canvas"); fc.width = fc.height = 512; const y = fc.getContext("2d");
+  for (let i = 0; i < 26; i++) { const a = 256 + gs() * 150, b = 256 + gs() * 150, R = 30 + rnd() * 70, g = y.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, "rgba(255,252,246,.17)"); g.addColorStop(1, "rgba(255,252,246,0)"); y.fillStyle = g; y.fillRect(0, 0, 512, 512); }
+  for (let i = 0; i < 5200; i++) { y.fillStyle = `rgba(255,253,248,${0.25 + rnd() * 0.6})`; const q = 0.5 + rnd() * rnd() * 2.6; y.beginPath(); y.arc(256 + gs() * 250, 256 + gs() * 250, q, 0, 7); y.fill(); }
+  const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace; ft.anisotropy = 8;
+  for (const [X, Z, w, Y, a, o] of [[-0.4, 0.02, 0.42, 0.0004, 0.4, 0.9], [-0.5, -0.2, 0.24, 0.0182, 1.4, 0.8]]) { const m = new T.Mesh(new T.PlaneGeometry(w, w * 0.72), new T.MeshStandardMaterial({ map: ft, transparent: true, opacity: o, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); m.rotation.set(-Math.PI / 2, 0, a); m.position.set(X, Y, Z); m.receiveShadow = true; scene.add(m); }
+  return (cam, az, el) => { const t = Math.tan(cam.fov * Math.PI / 360); view.uTan.value.set(t * cam.aspect, t); view.uYaw.value = ROOM - (az + 0.42) / (Math.PI * 2); view.uPitch.value = -Math.tan(el); };
+}
+
 // Bowl content: a ball of dough for the hook, a thick mass for the beater, foam for the whisk
 function makeMix() {
   const g = new T.SphereGeometry(1, 72, 48), base = g.attributes.position.clone();
   const m = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: "#ead7b2", roughness: 0.62, sheen: 0.5, sheenColor: new T.Color("#fff1d6") }));
   m.position.set(AXIS.x, 0, 0);
-  const look = { hook: { c: "#e6d0a4", r: 0.074, h: 0.036, y: 0.102, k: 0.16, rough: 0.66 }, beater: { c: "#d9b98a", r: 0.103, h: 0.03, y: 0.1, k: 0.05, rough: 0.42 }, whisk: { c: "#fbf6ea", r: 0.106, h: 0.032, y: 0.104, k: 0.09, rough: 0.5 } };
+  const look = { hook: { c: "#e8cf9e", r: 0.074, h: 0.036, y: 0.102, k: 0.16, rough: 0.66 }, beater: { c: "#d9b98a", r: 0.103, h: 0.03, y: 0.1, k: 0.05, rough: 0.42 }, whisk: { c: "#fbf6ea", r: 0.106, h: 0.032, y: 0.104, k: 0.09, rough: 0.5 } };
   const cur = { r: 0.074, h: 0.036, y: 0.102, k: 0.16 };
   return { mesh: m, look, step(kind, dt, spin, orbit) {
     const L = look[kind], p = g.attributes.position;
@@ -112,15 +172,17 @@ function makeDisplay() {
   } };
 }
 
-export async function mount(host, { onReady, theme = "taupe" } = {}) {
+export async function mount(host, { onReady, theme = "kitchen" } = {}) {
   const r = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.localClippingEnabled = true;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, 0.05, 10); scene.environment = studio(r); const C = THEMES[theme]; scene.background = new T.Color(C.back); const turnWall = makeSet(scene, C);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, 0.05, 10); const home = theme === "kitchen", C = THEMES[theme] || THEMES.taupe; let turnWall;
+  let room; if (home) room = await makeKitchen(scene, r); else { scene.environment = studio(r); scene.background = new T.Color(C.back); turnWall = makeSet(scene, C); }
   const key = new T.SpotLight("#fff1e0", 6.4, 0, 0.62, 0.85, 2); key.position.set(-0.75, 1.7, 1.15); key.target.position.set(0, 0.12, 0); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 0.8; key.shadow.camera.far = 3.6; key.shadow.radius = 7; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.004; scene.add(key, key.target);
   const wash = new T.SpotLight(C.wash, 3.4, 0, 0.7, 1, 2); scene.add(wash, wash.target);   // warm pool on the wall
   const rimL = new T.DirectionalLight("#ffc88e", 1.5); rimL.position.set(-1.4, 0.7, -1.1); scene.add(rimL);
   const rimR = new T.DirectionalLight("#ffd3a2", 0.9); rimR.position.set(1.3, 0.9, -1.2); scene.add(rimR);
+  if (home) { r.toneMappingExposure = 1; key.color.set("#fff3e2"); key.intensity = 12; key.shadow.radius = 5; key.shadow.mapSize.set(2048, 2048); key.position.set(1.05, 1.5, 0.95); key.angle = 0.75; wash.intensity = 0; rimL.intensity = 0.5; rimR.color.set("#fff4e6"); rimR.intensity = 1.1; rimR.position.set(0.6, 0.9, -1.4); }
 
   const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/3d/sm23-v2.glb?v=1");
   scene.add(model); model.updateMatrixWorld(true);
@@ -129,7 +191,7 @@ export async function mount(host, { onReady, theme = "taupe" } = {}) {
   const std = (color, metalness, roughness, x = {}) => new T.MeshStandardMaterial({ color, metalness, roughness, ...x });
   const glass = (o, tint = "#efe9e0", rough = 0.05) => new T.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: rough, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.7 });
   const graphite = (rest) => { // matte graphite with the real joints of the body drawn as thin dark lines
-    const m = std("#3d3c3b", 0.22, 0.5, { envMapIntensity: 0.85 });
+    const m = std(home ? "#4b4a4a" : "#3d3c3b", 0.22, 0.5, { envMapIntensity: home ? 1.1 : 0.85 });
     m.onBeforeCompile = (q) => {
       q.uniforms.uRest = { value: rest };
       q.vertexShader = "uniform mat4 uRest; varying vec3 vRest;\n" + q.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vRest = (uRest * vec4(position, 1.0)).xyz;");
@@ -146,7 +208,7 @@ export async function mount(host, { onReady, theme = "taupe" } = {}) {
     chrome: std("#eeeeef", 1, 0.09), ringchrome: std("#dedcd8", 1, 0.26), cap: std("#d5d4d2", 1, 0.3), mk: std("#1c1a19", 0, 0.5), satin: std("#c4c4c6", 1, 0.36), glassblk: std("#050506", 0.1, 0.08),
     steel: std("#e4e3e1", 1, 0.11), steel_in: std("#d2d0cd", 1, 0.3, { side: T.DoubleSide }), wire: std("#e9e9ea", 1, 0.16), polish: std("#e6e6e8", 1, 0.17, { side: T.DoubleSide }), alu: std("#cfd0d3", 1, 0.34),
     dark: std("#171514", 0.1, 0.5), blk: std("#141312", 0.1, 0.42), capm: std("#121110", 0, 0.8, { side: T.DoubleSide }), groove: std("#0d0c0b", 0, 0.9), holes: std("#1d1b1a", 0.4, 0.5), clip: glass(0.55, "#dfe3ea", 0.3),
-    acrylic: glass(0.2, "#eef1f4"), glassjar: glass(0.2, "#eef4f2"), dough: std("#e9cf93", 0, 0.72, { side: T.DoubleSide }), meat: std("#74362f", 0, 0.5), veg: std("#ef7a1c", 0, 0.5), smoothie: std("#9c3560", 0, 0.45, { side: T.DoubleSide }),
+    acrylic: glass(home ? 0.36 : 0.2, home ? "#d5dde2" : "#eef1f4"), glassjar: glass(home ? 0.36 : 0.2, home ? "#d3dedd" : "#eef4f2"), dough: std(home ? "#ecd9ab" : "#e9cf93", 0, 0.72, { side: T.DoubleSide }), meat: std("#74362f", 0, 0.5), veg: std("#ef7a1c", 0, 0.5), smoothie: std("#9c3560", 0, 0.45, { side: T.DoubleSide }),
     m_glow: new T.MeshBasicMaterial({ color: "#20242c" }), clear: glass(0.19), clear_edge: glass(0.34),
   };
   Object.assign(M, { dark2: std("#141312", 0.1, 0.45), shaftm: std("#dcdcdd", 1, 0.2) });
@@ -212,7 +274,7 @@ export async function mount(host, { onReady, theme = "taupe" } = {}) {
   const glow = parts.glow[0].material, off = new T.Color("#23262e"), lit = new T.Color("#5d74ff");
 
   const sc = document.createElement("canvas"); sc.width = sc.height = 128; const sx = sc.getContext("2d"), gr = sx.createRadialGradient(64, 64, 8, 64, 64, 64); gr.addColorStop(0, "rgba(18,8,3,.8)"); gr.addColorStop(0.55, "rgba(18,8,3,.42)"); gr.addColorStop(1, "rgba(18,8,3,0)"); sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
-  const floor = new T.Mesh(new T.PlaneGeometry(0.6, 0.34), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.0002; scene.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(home ? 0.56 : 0.6, home ? 0.31 : 0.34), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.0002; scene.add(floor);
 
   const st = { tool: "hook", speed: 0, open: 1, time: 600, head: 0, lid: 1, load: 1, hang: 1, view: "full", ext: false, x: 0, y: 0, z: 0, d: 1.16, az: -0.32, el: 0.17 };
   const aim = (v) => { const [p, d, az, el] = VIEWS[v] || VIEWS.full; Object.assign(st, { x: p[0], y: p[1], z: p[2], d, az, el }); }; aim("full");
@@ -252,7 +314,7 @@ export async function mount(host, { onReady, theme = "taupe" } = {}) {
     disp.set(st.time);
     const fit = Math.max(1, 1.12 / cam.aspect), d = now.d * fit, cy = Math.max(now.y + Math.sin(now.el) * d, 0.02);
     cam.position.set(now.x + Math.sin(now.az) * Math.cos(now.el) * d, cy, now.z + Math.cos(now.az) * Math.cos(now.el) * d); cam.lookAt(now.x, now.y, now.z);
-    turnWall(now.az); wash.position.set(-Math.sin(now.az) * 0.5 - 0.5 * Math.cos(now.az), 1.5, -Math.cos(now.az) * 0.5); wash.target.position.set(-Math.sin(now.az) * 1.5, 0.5, -Math.cos(now.az) * 1.5);
+    if (home) room(cam, now.az, Math.asin((cy - now.y) / d)); else turnWall(now.az); wash.position.set(-Math.sin(now.az) * 0.5 - 0.5 * Math.cos(now.az), 1.5, -Math.cos(now.az) * 0.5); wash.target.position.set(-Math.sin(now.az) * 1.5, 0.5, -Math.cos(now.az) * 1.5);
     r.render(scene, cam);
     const moving = st.speed || now.rpm > 0.01 || drag || now.swap < 1 || Object.keys(EASE).some((k) => Math.abs(now[k] - st[k]) > 0.001) || Math.abs(now.dial + ANG[st.speed]) > 0.002;
     still = moving ? 0 : still + 1; if (still < 20) go(); else prev = 0;
