@@ -101,7 +101,7 @@ def pose(f,co,L,s=None):
         L['key'].location=(x-55,-95,62); L['fill'].location=(x+70,-85,34); L['wall'].location=(x*.4,-215,60); L['rimL'].location=(-95,30,46); L['rimR'].location=(100,30,48); L['top'].location=(x*.6,-22,110)
         for q in ('key','fill','wall','rimL','rimR','top'): look(L[q],(x*.8,-30,8))
     else:                  # облёт
-        e=.45*t+.55*ease(t); a=math.radians(lerp(-212,-76,e)); r=lerp(196,228,ease(t/.72))-16*ease((t-.66)/.34); z=lerp(34,84,ease(t))
+        e=.45*t+.55*ease(t); a=math.radians(lerp(-212,-76,e)); r=lerp(196,228,ease(t/.72))-3*ease((t-.66)/.34); z=lerp(34,84,ease(t))
         co.location=(r*math.cos(a),r*math.sin(a),z); at=(lerp(-1,1.5,t),lerp(0,-9,e),lerp(20,22,t)); c.lens=lerp(50,46,ease(t)); c.dof.focus_distance=r-16; c.dof.aperture_fstop=5
         i=ease(t*5+.06); L['sweep'].location=(0,-90,95); look(L['sweep'],(0,0,25)); P.update(wall=120000*i,top=165000*i,rimL=115000*lerp(.5,1,i),rimR=115000*lerp(.4,1,i),key=175000*i,fill=95000*i)
         # крупные боковые софтбоксы плавно идут за камерой: блики текут по чаше

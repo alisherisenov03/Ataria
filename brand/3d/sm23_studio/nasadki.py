@@ -9,15 +9,17 @@ def mats():
         r=N.new('ShaderNodeMapRange'); r.inputs[3].default_value=rough*.6; r.inputs[4].default_value=rough*1.45; L.new(n.outputs[0],r.inputs[0]); L.new(r.outputs[0],b.inputs['Roughness']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=st; bp.inputs['Distance'].default_value=.01; L.new(n.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal']); return m
     M['cast']=brushed('cast',(.72,.72,.73),.24,(9,9,1.6),.05); M['brush']=brushed('brush',(.76,.76,.77),.21,(.8,.8,30),.16)
     M['pol']=P('pol',(.90,.90,.91),1,.07)[0]; M['wire']=P('wire2',(.82,.82,.83),1,.13)[0]; M['hole']=P('hole',(.002,.002,.002),0,.7)[0]; M['black']=P('blackpl',(.008,.008,.009),0,.22)[0]; M['white']=P('whitepl',(.62,.62,.60),0,.35)[0]; M['grey']=P('greypl',(.22,.23,.24),0,.4)[0]
+    M['satin2']=brushed('satin2',(.60,.61,.62),.34,(7,7,7),.05)
     M['chr2']=P('chr2',(.72,.72,.735),1,.15)[0]
     M['clear']=bpy.data.materials['clear']; M['edge']=bpy.data.materials['clear_edge']
     # стекло кувшина
     m=bpy.data.materials.new('jar'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; N.clear(); t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.93,.95,.95,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02; f=N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value=.32; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial'); L.new(f.outputs['Fresnel'],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0]); M['jar']=m
-def put(fn,x,y,z=0,rz=0,**k):
+    m=m.copy(); m.name='plast'; [setattr(n.inputs[0],'default_value',(.91,.92,.94,1)) for n in m.node_tree.nodes if n.type=='BSDF_TRANSPARENT']; M['plast']=m
+def put(fn,x,y,z=0,rz=0,sc=1,**k):
     a=set(bpy.data.objects); fn(**k); e=bpy.data.objects.new(fn.__name__,None); bpy.context.scene.collection.objects.link(e)
     for o in set(bpy.data.objects)-a-{e}:
         if o.parent is None: o.parent=e
-    e.location=(x,y,z); e.rotation_euler[2]=math.radians(rz); return e
+    e.location=(x,y,z); e.rotation_euler[2]=math.radians(rz); e.scale=(sc,sc,sc); return e
 def loft(name,rings,m,cap=(True,True),smooth=True,closed=True):
     n=len(rings[0]); vs=[p for r in rings for p in r]; fs=[]
     for i in range(len(rings)-1):
@@ -40,11 +42,13 @@ def coupling(disc=None):
     lathe('screw',fil([(0,1.72),(.42,1.72),(.5,1.5)],.05),c,(0,0,4.2),'Y',32); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-1.72,4.2)); o=bpy.context.object; o.scale=(.75,.04,.11); o.rotation_euler[1]=.7; o.data.materials.append(M['hole'])
     if disc: lathe('disc',fil([(1.5,2.35),(disc,2.05),(disc+.08,2.14),(disc,2.23),(1.5,2.65)],.05),c,n=160)
 def beater():
-    coupling(4.6); c=M['cast']
-    out=bez([(0,0,6.0),(-3.6,0,6.1),(-5.9,0,7.0),(-6.9,0,9.4),(-6.3,0,13.2),(-4.3,0,17.4),(-1.6,0,20.0),(0,0,20.5),(1.6,0,20.0),(4.3,0,17.4),(6.3,0,13.2),(6.9,0,9.4),(5.9,0,7.0),(3.6,0,6.1),(0,0,6.0)],12)
-    sweep('bt_frame',out,lambda t:ell(.36,.62,24,.8),c)
-    st=bez([(0,0,5.6),(.05,0,8.5),(-.7,0,11.8),(-2.3,0,14.8),(-4.75,0,16.9)],14); sweep('bt_stem',st,lambda t:ell(.52-.2*t,.6-.12*t,24,.85),c)
-    for a in ([(-1.35,0,13.2),(.4,0,15.8),(2.75,0,18.6)],[(.0,0,9.6),(2.6,0,11.7),(5.95,0,13.2)]): sweep('bt_rib',bez(a,12),lambda t:ell(.27,.46,20,.85),c)
+    """обведена по refs/16: рамка шире, чем выше (14,2 x 12,4 см). Ставится с масштабом .8"""
+    coupling(4.4); c=M['cast']; q=lambda L:[((x-392)/44,0,(895-y)/44) for x,y in L]
+    l=[(392,672),(250,664),(135,634),(66,575),(38,490),(60,370),(108,255),(180,145),(272,64),(392,34)]; o=q(l+[(784-x,y) for x,y in l[-2::-1]])
+    sweep('bt_frame',bez(o,12),lambda t:ell(.62,.5,28,.8),c)
+    lathe('bt_boss',fil([(1.55,4.6),(1.72,5.0),(1.6,5.7),(.95,6.5),(0,6.7)],.4),c,n=96)
+    sweep('bt_stem',bez(q([(392,660),(391,520),(372,420),(330,310),(262,232),(158,172)]),14),lambda t:ell(.46-.08*t,.46-.06*t,24,.85),c)
+    for a in ([(330,300),(420,198),(552,96)],[(398,500),(520,405),(712,330)]): sweep('bt_rib',bez(q(a),12),lambda t:ell(.33,.38,20,.85),c)
 def hook():
     coupling(5.2); c=M['cast']
     lathe('hk_boss',[(0,0)]+[(1.62*math.cos(a),4.9+1.62*math.sin(a)) for a in np.linspace(0,math.pi/2,14)],c,n=72)
@@ -53,11 +57,15 @@ def hook():
         k=max(0,min(1,(t-.80)/.12)); w=1.35-.72*min(1,t/.42); return ell(max(.16,w*(1-k)*.92+.16),.95-.35*min(1,t/.4)+.55*k,28,.85)
     sweep('hk',p,sec,c)
 def whisk():
-    lathe('wh_hub',fil([(1.0,0),(1.35,0),(1.35,3.4),(1.75,4.2),(1.75,5.0),(1.2,5.5),(0,5.6)],.2),M['grey'],n=72); lathe('wh_in',[(1.0,0),(1.0,1.8),(0,1.8)],M['hole'],n=32); lathe('wh_ring',fil([(1.38,.9),(1.46,.9),(1.46,1.5),(1.38,1.5)],.05),M['wire'],n=64)
+    """обведён по refs/17: проволока выходит вбок из втулки, ломается вверх, самое широкое место ниже середины, 3 высоких петли и 3 низких"""
+    c=M['satin2']; lathe('wh_hub',fil([(.78,0),(1.03,0),(1.05,1.95),(1.45,2.6),(1.45,2.92),(1.2,2.96),(1.2,3.2),(1.5,3.24),(1.5,3.6),(1.1,3.78),(.6,3.8),(.5,3.7),(0,3.7)],.12),c,n=96); lathe('wh_in',[(.78,0),(.78,1.5),(0,1.5)],M['hole'],n=32)
+    bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-1.0,.55)); o=bpy.context.object; o.scale=(.42,.3,1.1); o.data.materials.append(M['hole'])
     for i in range(6):
-        a=math.pi*i/6+.1; r=6.3-.12*(i%3); h=20.3+.22*i
-        q=bez([(1.35,4.7),(3.0,6.2),(r-.3,9.3),(r,11.0),(r-1.2,14.4),(3.1,h-2.0),(1.2,h-.25),(0,h),(-1.2,h-.25),(-3.1,h-2.0),(-r+1.2,14.4),(-r,11.0),(-r+.3,9.3),(-3.0,6.2),(-1.35,4.7)],9)
-        tube('wh_w',[(x*math.cos(a),x*math.sin(a),z) for x,z in [(p[0],p[1]) for p in q]],.095,M['wire'],res=5)
+        a=math.pi*i/6+.13; lo=i%2; k=(.94 if lo else 1)*(1+.012*(i%3)); d=1.45 if lo else 0; H=(16.1-d)+.1*(i//2)
+        half=[(1.1,3.08),(2.7,3.08),(3.5,3.22),(4.05,3.8),(6.55,7.0),(6.95,7.75),(6.85,8.6),(5.95,11.0),(4.4,13.5),(2.5,15.3),(1.0,16.0)]
+        z=lambda v:v if v<7 else 7+(v-7)*(H-7)/(16.1-7)
+        L=[(x*(k if x>3 else 1),z(y)) for x,y in half]; q=bez([(x,0,y) for x,y in L]+[(0,0,H)]+[(-x,0,y) for x,y in L[::-1]],9)
+        tube('wh_w',[(p[0]*math.cos(a),p[0]*math.sin(a),p[2]) for p in q],.092,M['wire'],res=5)
 def drum(kind=0):
     """барабаны тёрки/шинковки"""
     H=9.6; r0,r1=4.15,5.05; rad=lambda z:r0+(r1-r0)*z/H; b=M['brush']
@@ -75,21 +83,24 @@ def drum(kind=0):
             zs=np.linspace(1.4,8.2,14); me=bpy.data.meshes.new('slot'); me.from_pydata([R(0+.012*(z-1.4),z,.02) for z in zs]+[R(.12+.012*(z-1.4),z,.02) for z in zs],[],[(k,k+1,k+15,k+14) for k in range(13)]); add('slot',me,M['hole'])
             tube('blade',[R(.125+.012*(z-1.4),z,.16) for z in zs],.05,M['pol'],res=3); me=bpy.data.meshes.new('lip'); me.from_pydata([R(.125+.012*(z-1.4),z,.18) for z in zs]+[R(.36+.012*(z-1.4),z,.0) for z in zs],[],[(k,k+1,k+15,k+14) for k in range(13)]); add('lip',me,b)
 def grinder():
-    """мясорубка: лоток, горловина, корпус, гайка с выступами, решётка (вперёд, -Y)"""
-    c=M['cast']; z0=4.3; m=M['pol']
-    lathe('mg_body',fil([(0,-9.5),(2.3,-9.5),(2.3,-7.5),(2.9,-7.0),(3.1,1.6),(3.9,2.2),(3.9,2.6)],.35),c,(0,0,z0),'Y',128)
-    lathe('mg_nut',fil([(3.1,2.4),(4.15,2.4),(4.25,2.6),(4.25,4.9),(4.05,5.15),(3.15,5.15),(3.1,4.7)],.14),m,(0,0,z0),'Y',160)
-    for i in range(12):   # выступы гайки
-        a=2*math.pi*i/12; bpy.ops.mesh.primitive_cube_add(size=1,location=(4.27*math.cos(a),-3.75,z0+4.27*math.sin(a))); o=bpy.context.object; o.scale=(.34,2.3,.75); o.rotation_euler[1]=-a; o.data.materials.append(m); q=o.modifiers.new('b','BEVEL'); q.width=.1; q.segments=3
-    lathe('mg_plate',[(0,4.78),(3.2,4.78)],M['brush'],(0,0,z0),'Y',96); lathe('mg_axis',fil([(0,5.05),(.5,5.05),(.55,4.7)],.05),m,(0,0,z0),'Y',32)
-    for k in range(1,6):
+    """мясорубка по refs/11: длинная сторона лотка идёт вдоль корпуса, назад от гайки; дно лотка поднимается к заднему краю"""
+    c=M['cast']; z0=4.35; m=M['pol']; L=lambda n,p,f,k,**q:lathe(n,fil(p,f),k,(0,0,z0),'Y',128)
+    L('mg_body',[(0,-6.6),(2.2,-6.6),(2.25,-5.0),(2.6,-4.9),(2.6,-3.6),(2.75,-3.5),(2.75,3.6),(3.2,4.0),(3.2,4.4)],.2,c)
+    R=[]   # гайка: 6 крупных выступов с плавными впадинами
+    for y,d in ((-3.95,-.25),(-4.05,0),(-6.55,0),(-6.8,-.22)):
+        g=[]
+        for t in np.linspace(0,2*math.pi,241)[:-1]:
+            w=max(0,min(1,(math.cos(6*t)+.15)/.75)); w=w*w*(3-2*w); r=3.55+.62*w+d; g.append((r*math.cos(t),y,z0+r*math.sin(t)))
+        R.append(g)
+    R.append([(2.85*math.cos(t),-6.8,z0+2.85*math.sin(t)) for t in np.linspace(0,2*math.pi,241)[:-1]]); R.append([(2.8*math.cos(t),-6.3,z0+2.8*math.sin(t)) for t in np.linspace(0,2*math.pi,241)[:-1]]); loft('mg_nut',R,m,(True,False))
+    lathe('mg_plate',[(0,6.45),(2.85,6.45)],M['brush'],(0,0,z0),'Y',96); lathe('mg_axis',fil([(0,6.95),(.42,6.95),(.5,6.4)],.05),m,(0,0,z0),'Y',32)
+    for k in range(2,6):
         for i in range(6*k):
-            a=2*math.pi*i/(6*k); r=.55*k+.12
-            if r<.62: continue
-            bpy.ops.mesh.primitive_circle_add(vertices=20,radius=.205,fill_type='NGON',location=(r*math.cos(a),-4.795,z0+r*math.sin(a)),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(M['hole'])
-    lathe('mg_neck',fil([(2.35,z0+1.5),(2.35,z0+4),(2.45,16.2),(2.75,16.4),(2.75,17.6),(2.6,17.8),(2.6,20.5)],.2),c,(0,-1.2,0),n=128)
-    def ring(w,d,z,r,cx=2.2): return [(cx+x,-1.2+y,z) for x,y in rr2(0,0,w,d,r,8)]
-    loft('mg_tray',[ring(5.4,5.4,20.3,2.6,0),ring(12,8.6,20.9,3.4,1.4),ring(18.6,11.2,21.4,3.6),ring(20.0,12.4,22.2,4.0),ring(20.6,13.0,24.2,4.2),ring(21.2,13.6,24.35,4.4),ring(21.2,13.6,24.5,4.4),ring(20.3,12.7,24.45,4.0),ring(19.6,12.0,22.4,3.8),ring(18.0,10.6,21.7,3.4),ring(4.2,4.2,21.0,2.0,0)],M['brush'],(False,False))
+            a=2*math.pi*i/(6*k); r=.5*k; bpy.ops.mesh.primitive_circle_add(vertices=20,radius=.18,fill_type='NGON',location=(r*math.cos(a),-6.465,z0+r*math.sin(a)),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(M['hole'])
+    lathe('mg_neck',fil([(2.95,z0+1.2),(2.5,z0+2.9),(2.5,z0+4),(2.7,z0+10.8),(2.7,z0+12.7),(3.15,z0+12.85),(3.2,z0+15.3),(3.0,z0+15.5),(3.0,z0+16)],.18),c,n=128)
+    def ring(w,y0,y1,z,r,s=0): return [(x,y,z+s*(y-0)) for x,y in rr2(0,(y0+y1)/2,w,y1-y0,r,10)]
+    zb=z0+15.5; zt=z0+19.7
+    loft('mg_tray',[ring(5.6,-2.8,2.8,zb,2.7),ring(9.6,-6.0,15.2,zb+.35,3.4,.065),ring(11.8,-7.6,17.0,zb+.95,4.0,.06),ring(12.7,-8.3,17.8,zb+2.0,4.2,.035),ring(13.2,-8.7,18.2,zt,4.4),ring(13.5,-8.85,18.35,zt+.05,4.5),ring(13.5,-8.85,18.35,zt+.2,4.5),ring(12.9,-8.55,18.05,zt+.18,4.2),ring(12.3,-8.0,17.5,zb+2.1,4.0,.035),ring(11.2,-7.2,16.6,zb+1.2,3.8,.06),ring(4.6,-2.3,2.3,zb+.7,2.2)],M['brush'],(False,False))
 def disc(h=.23,n=5):
     """сменная решётка, лежит на столе"""
     lathe('gd',fil([(0,0),(3.0,0),(3.0,.55),(0,.55)],.08),M['brush'],n=96); s=2.55/n
@@ -136,20 +147,28 @@ def roller(cut=False):
     for i in range(16):
         a=2*math.pi*i/16; tube('rl_t',[(L/2+3,1.78*math.cos(a),3.4+1.78*math.sin(a)),(L/2+5.7,1.78*math.cos(a),3.4+1.78*math.sin(a))],.13,c,res=3)
 def slicer():
-    """прозрачный корпус овощерезки с толкателем"""
-    k,e=M['clear'],M['edge']; z0=5.9
-    ring=lambda y,r,z=z0:[(r*math.cos(a),y,z+r*math.sin(a)) for a in np.linspace(0,2*math.pi,97)[:-1]]
-    loft('sl_body',[ring(-6.2,5.75),ring(-1,5.6),ring(3.6,5.4),ring(4.8,3.4),ring(7.4,3.3)],k,(False,False)); loft('sl_in',[ring(-6.2,5.45),ring(3.4,5.1)],k,(False,False))
-    for y,r,t in ((-6.2,5.75,.17),(-4.7,5.8,.1),(3.6,5.4,.12),(7.4,3.3,.14)): tube('sl_e',ring(y,r),t,e,True)
-    ch=lambda w,z:[(x,-.6+y,z) for x,y in rr2(0,0,8.2*w,6.2*w,2.2*w,8)]
-    loft('sl_ch',[ch(.96,z0+4.2),ch(1,22)],k,(False,False)); tube('sl_ce',ch(1.0,22),.17,e,True); loft('sl_push',[ch(.9,12),ch(.92,23.2),ch(1.12,23.3),ch(1.12,23.9)],k,(True,True)); tube('sl_pe',ch(1.12,23.6),.16,e,True); tube('sl_pe',ch(.9,12),.1,e,True)
-    lathe('sl_sh',fil([(0,-3.2),(1.2,-3.2),(1.4,-6.8),(2.9,-7.2),(2.9,-7.9)],.15),M['white'],(0,0,z0),'Y',64)
+    """прозрачная овощерезка по refs/12 и 13: барабан лежит, спереди широкий ворот с козырьком сбоку, вверх высокая шахта, сверху толкатель с двойным ободом"""
+    k,e=M['plast'],M['edge']; z0=5.95; A=np.linspace(0,2*math.pi,121)[:-1]
+    ring=lambda y,r:[(r*math.cos(a),y,z0+r*math.sin(a)) for a in A]
+    loft('sl_out',[ring(-8,5.9),ring(-4.4,5.75),ring(-4.2,5.2),ring(4.2,4.95),ring(4.9,4.5),ring(5.1,3.6),ring(8,3.5)],k,(False,False)); loft('sl_in',[ring(-7.9,5.6),ring(-4.5,5.45),ring(-4.4,4.9),ring(4.0,4.65)],k,(False,False))
+    for y,r,t in ((-8,5.75,.15),(-4.3,5.6,.13),(-4.4,4.85,.12),(4.5,4.75,.1),(5.1,3.6,.1),(8,3.45,.15)): tube('sl_e',ring(y,r),t,e,True)
+    B=np.linspace(math.radians(105),math.radians(228),50); ext=lambda i:2.7*min(1,i/3,(49-i)/9)   # козырёк
+    for r in (5.9,5.62): loft('sl_lip',[[(r*math.cos(a),-8-(ext(i) if q else 0),z0+r*math.sin(a)) for i,a in enumerate(B)] for q in (0,1)],k,(False,False),closed=False)
+    tube('sl_le',[(5.76*math.cos(a),-8-ext(i),z0+5.76*math.sin(a)) for i,a in enumerate(B)],.14,e)
+    W,Dp=8.4,6.6; top=z0+19.5
+    def ch(d,z=None,r=5.1): return [(x,.1+y,(z if z else z0+math.sqrt(max(.1,r*r-x*x))-.05)) for x,y in rr2(0,0,W-2*d,Dp-2*d,2.3-d,12)]
+    loft('sl_ch',[ch(0),ch(-.08,top)],k,(False,False)); loft('sl_chi',[ch(.28),ch(.2,top)],k,(False,False)); tube('sl_cs',ch(.12),.15,e,True); tube('sl_ct',ch(.06,top),.17,e,True)
+    loft('sl_push',[ch(.6,z0+7),ch(.45,top+.2)],k,(True,False)); tube('sl_pb',ch(.6,z0+7),.12,e,True)
+    loft('sl_lid',[ch(-.75,top+.25),ch(-.9,top+.5),ch(-.9,top+1.0),ch(-.6,top+1.15),ch(-.85,top+1.3),ch(-.85,top+1.7),ch(-.4,top+1.95)],k,(True,True))
+    for d,z in ((-.88,.45),(-.88,.95),(-.84,1.6)): tube('sl_lt',ch(d,top+z),.13,e,True)
+    lathe('sl_hub',fil([(0,-3.6),(1.1,-3.6),(1.3,-4.2),(1.9,-4.4),(2.1,-7.0),(2.9,-7.2),(2.9,-7.7),(0,-7.7)],.12),M['white'],(0,0,z0),'Y',64); lathe('sl_ax',fil([(0,-2.6),(.6,-2.6),(.7,-3.7)],.08),M['pol'],(0,0,z0),'Y',48)
+    for i in range(6): a=math.pi/3*i; tube('sl_g',[(1.75*math.cos(a),4.0,z0+1.75*math.sin(a)),(1.75*math.cos(a),6.6,z0+1.75*math.sin(a))],.3,M['white'],res=4)
 def build():
     mats()
     for o in list(bpy.data.objects):   # венчик в комплекте один: он стоит на столе, на валу остаётся только хвостовик
         if o.name.split('.')[0]=='w': bpy.data.objects.remove(o)
-    put(hook,-25,-35,rz=20); put(beater,-9.5,-38,rz=-14); put(whisk,5.5,-36)
+    put(hook,-24,-35,rz=20,sc=.82); put(beater,-9.5,-38,rz=-10,sc=.8); put(whisk,6,-36)
     put(drum,19.5,-38,kind=0); put(drum,31.5,-34,kind=1); put(drum,26,-47.5,kind=2)
-    put(grinder,-39,-6,rz=-28); put(disc,-39,-26,h=.33,n=4); put(disc,-33.2,-22.2,h=.17,n=7); put(knife,-34,-46,rz=15)
-    put(roller,36.5,-9,rz=78); put(roller,45.5,-22,rz=78,cut=True)
-    put(jar,31,20,rz=-20); put(slicer,-32,22,rz=-20)
+    put(grinder,-38,10,rz=10); put(disc,-36.5,-42,h=.33,n=4); put(disc,-41.5,-38.5,h=.17,n=7); put(knife,-30.5,-45,rz=15)
+    put(roller,-37,-18,rz=50); put(roller,-31,-25,rz=50,cut=True)
+    put(jar,40,14,rz=-20); put(slicer,27.5,-13,rz=8)
