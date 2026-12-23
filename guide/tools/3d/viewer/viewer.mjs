@@ -84,14 +84,16 @@ async function makeKitchen(scene, r) {
   }
   const d = new T.DataTexture(f, W, H, T.RGBAFormat, T.HalfFloatType); d.mapping = T.EquirectangularReflectionMapping; d.magFilter = d.minFilter = T.LinearFilter; d.needsUpdate = true;
   const p = new T.PMREMGenerator(r); scene.environment = p.fromEquirectangular(d).texture; p.dispose(); d.dispose();
-  scene.environmentRotation.y = (ROOM - 0.317) * Math.PI * 2;
+  scene.environmentIntensity = 0.62; scene.environmentRotation.y = (ROOM - 0.317) * Math.PI * 2;
   back.colorSpace = T.SRGBColorSpace; back.wrapS = T.RepeatWrapping; back.generateMipmaps = false; back.minFilter = T.LinearFilter; back.anisotropy = 1;
   const view = { map: { value: back }, uYaw: { value: 0 }, uPitch: { value: 0 }, uTan: { value: new T.Vector2() } };
   const room = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: view, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: "varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }",
     fragmentShader: `uniform sampler2D map; uniform float uYaw, uPitch; uniform vec2 uTan; varying vec2 vP;
       void main() { vec2 q = vec2(vP.x * uTan.x, vP.y * uTan.y + uPitch) * ${LENS.toFixed(1)}; float a = atan(q.x), e = atan(q.y * cos(a));
-        gl_FragColor = texture2D(map, vec2(uYaw + a / 6.2831853, clamp((e / 3.1415927 + 0.3) / 0.6, 0.002, 0.998)));
+        vec3 c = texture2D(map, vec2(uYaw + a / 6.2831853, clamp((e / 3.1415927 + 0.3) / 0.6, 0.002, 0.998))).rgb;
+        float l = dot(c, vec3(0.3, 0.6, 0.1)); c = pow(c, vec3(1.32)) * mix(vec3(0.40, 0.31, 0.235), vec3(0.98, 0.83, 0.64), smoothstep(0.45, 1.0, l)); // evening: lamps and windows glow, the rest is quiet
+        gl_FragColor = vec4(c * (1.0 - 0.3 * smoothstep(0.5, 1.5, length(vP))), 1.0);
         #include <colorspace_fragment>
       }` }));
   room.frustumCulled = false; room.renderOrder = -10; scene.add(room);
@@ -104,7 +106,7 @@ async function makeKitchen(scene, r) {
     const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
   };
   const wood = (color, k = 1) => new T.MeshStandardMaterial({ map: oak, roughnessMap: oakR, bumpMap: oakR, bumpScale: 0.06, color, roughness: k, envMapIntensity: 0.5 });
-  const table = slab(1.9, 1.06, 0.045, 0.05, 0.5, false, wood("#f1e6d8", 0.95)); table.position.set(0, -0.0012, -0.06); scene.add(table);
+  const table = slab(1.9, 1.06, 0.045, 0.05, 0.5, false, wood("#78624f", 1.0)); table.position.set(0, -0.0012, -0.06); scene.add(table);
   // things on the table
   const put = (o, px, py, pz, ry = 0) => { o.position.set(px, py, pz); o.rotation.y = ry; o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(o); return o; };
   const lathe = (pts, m, n = 72) => new T.Mesh(new T.LatheGeometry(new T.SplineCurve(pts.map((q) => new T.Vector2(...q))).getPoints(60), n), m);
@@ -115,7 +117,7 @@ async function makeKitchen(scene, r) {
   [[-0.026, 0.046, 0.016, 0, 1.4, 0.3], [0.03, 0.047, 0.01, 1, 0.4, 1.5], [0.0, 0.049, -0.033, 2, 1.2, 1.1], [0.002, 0.075, 0.004, 3, 1.5, -0.5]].forEach(([a, b, q, i, rx, rz]) => { const e = egg(i, rx, rz); e.position.set(a, b, q); bowl.add(e); });
   put(bowl, 0.43, 0, -0.2);
   put(egg(1, 1.5, 0.4), 0.36, 0.0195, -0.02, 0.6); put(egg(2, 1.5, -0.7), 0.415, 0.0195, 0.025, -0.5);
-  const board = put(slab(0.34, 0.2, 0.018, 0.022, 0.3, true, wood("#a98a6c", 0.9)), -0.5, 0.0178, -0.2, 0.35);
+  const board = put(slab(0.34, 0.2, 0.018, 0.022, 0.3, true, wood("#b08c68", 0.9)), -0.5, 0.0178, -0.2, 0.35);
   const pin = new T.Group(), pinM = wood("#f3dcc0", 0.85); { const g = new T.LatheGeometry([[0, -0.2], [0.008, -0.199], [0.0115, -0.19], [0.0115, -0.165], [0.008, -0.142], [0.0085, -0.132], [0.0225, -0.128], [0.0245, -0.122], [0.0245, 0.122], [0.0225, 0.128], [0.0085, 0.132], [0.008, 0.142], [0.0115, 0.165], [0.0115, 0.19], [0.008, 0.199], [0, 0.2]].map((q) => new T.Vector2(...q)), 40); pin.add(new T.Mesh(g, pinM)); pin.rotation.z = Math.PI / 2; const h = new T.Group(); h.add(pin); put(h, -0.5, 0.0425, -0.19, 0.55); }
   // a dusting of flour
   let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, gs = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
@@ -132,7 +134,7 @@ function makeMix() {
   const g = new T.SphereGeometry(1, 72, 48), base = g.attributes.position.clone();
   const m = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: "#ead7b2", roughness: 0.62, sheen: 0.5, sheenColor: new T.Color("#fff1d6") }));
   m.position.set(AXIS.x, 0, 0);
-  const look = { hook: { c: "#e8cf9e", r: 0.074, h: 0.036, y: 0.102, k: 0.16, rough: 0.66 }, beater: { c: "#d9b98a", r: 0.103, h: 0.03, y: 0.1, k: 0.05, rough: 0.42 }, whisk: { c: "#fbf6ea", r: 0.106, h: 0.032, y: 0.104, k: 0.09, rough: 0.5 } };
+  const look = { hook: { c: "#f0d3ac", r: 0.074, h: 0.036, y: 0.102, k: 0.16, rough: 0.66 }, beater: { c: "#d9b98a", r: 0.103, h: 0.03, y: 0.1, k: 0.05, rough: 0.42 }, whisk: { c: "#fbf6ea", r: 0.106, h: 0.032, y: 0.104, k: 0.09, rough: 0.5 } };
   const cur = { r: 0.074, h: 0.036, y: 0.102, k: 0.16 };
   return { mesh: m, look, step(kind, dt, spin, orbit) {
     const L = look[kind], p = g.attributes.position;
@@ -182,7 +184,7 @@ export async function mount(host, { onReady, theme = "kitchen" } = {}) {
   const wash = new T.SpotLight(C.wash, 3.4, 0, 0.7, 1, 2); scene.add(wash, wash.target);   // warm pool on the wall
   const rimL = new T.DirectionalLight("#ffc88e", 1.5); rimL.position.set(-1.4, 0.7, -1.1); scene.add(rimL);
   const rimR = new T.DirectionalLight("#ffd3a2", 0.9); rimR.position.set(1.3, 0.9, -1.2); scene.add(rimR);
-  if (home) { r.toneMappingExposure = 1; key.color.set("#fff3e2"); key.intensity = 12; key.shadow.radius = 5; key.shadow.mapSize.set(2048, 2048); key.position.set(1.05, 1.5, 0.95); key.angle = 0.75; wash.intensity = 0; rimL.intensity = 0.5; rimR.color.set("#fff4e6"); rimR.intensity = 1.1; rimR.position.set(0.6, 0.9, -1.4); }
+  if (home) { r.toneMappingExposure = 1; key.color.set("#ffe2bf"); key.intensity = 10; key.shadow.radius = 5; key.shadow.mapSize.set(2048, 2048); key.position.set(1.05, 1.5, 0.95); key.angle = 0.75; wash.intensity = 0; rimL.color.set("#ffb978"); rimL.intensity = 1.5; rimR.color.set("#ffc890"); rimR.intensity = 1.5; rimR.position.set(0.6, 0.9, -1.4); }
 
   const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/3d/sm23-v2.glb?v=1");
   scene.add(model); model.updateMatrixWorld(true);
@@ -191,7 +193,7 @@ export async function mount(host, { onReady, theme = "kitchen" } = {}) {
   const std = (color, metalness, roughness, x = {}) => new T.MeshStandardMaterial({ color, metalness, roughness, ...x });
   const glass = (o, tint = "#efe9e0", rough = 0.05) => new T.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: rough, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.7 });
   const graphite = (rest) => { // matte graphite with the real joints of the body drawn as thin dark lines
-    const m = std(home ? "#4b4a4a" : "#3d3c3b", 0.22, 0.5, { envMapIntensity: home ? 1.1 : 0.85 });
+    const m = std(home ? "#53514f" : "#3d3c3b", 0.22, 0.5, { envMapIntensity: home ? 1.1 : 0.85 });
     m.onBeforeCompile = (q) => {
       q.uniforms.uRest = { value: rest };
       q.vertexShader = "uniform mat4 uRest; varying vec3 vRest;\n" + q.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vRest = (uRest * vec4(position, 1.0)).xyz;");

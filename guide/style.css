@@ -893,6 +893,29 @@ html:not(.gl) .lab-ctl, html:not(.gl) .tour { display: none; }
 
 .batch { font-size: 15px; line-height: 1.5; } .ing-box .batch { margin-top: 16px; padding: 14px 16px; border-radius: 4px; background: #E3D3B8; color: #1F1A17; } .cook .batch { padding-left: 14px; box-shadow: inset 2px 0 0 var(--accent); color: var(--ink); }
 
-/* captions stay readable over light photos */
-.scene-card::after { background: linear-gradient(180deg, transparent 20%, rgba(24, 17, 13, .62) 58%, rgba(24, 17, 13, .9)); }
-@media (max-width: 720px) { .scene-card b { line-height: 1.1; } }
+/* captions over the photos */
+.scene-card::after { background: linear-gradient(180deg, rgba(24, 17, 13, 0) 38%, rgba(24, 17, 13, .5) 66%, rgba(24, 17, 13, .86)); }
+.scene-card b { line-height: 1.1; }
+/* first screen: the wide photo stands to the right of the text, the tall one (hero-m.jpg) above it */
+@media (min-width: 801px) and (orientation: landscape) {
+  .cine-v { transform: translateX(22%) scale(1.02); }
+  .cine h1 { font-size: clamp(38px, 4.6vw, 70px); max-width: 15ch; }
+  @keyframes cine-drift { to { transform: translateX(21%) scale(1.06); } }
+}
+@media (max-width: 800px), (orientation: portrait) {
+  .cine-v { object-position: 50% 0; transform: none; transform-origin: 50% 30%; -webkit-mask-image: none; mask-image: none; animation: cine-drift-m 22s ease-in-out infinite alternate; }
+  @keyframes cine-drift-m { to { transform: scale(1.05); } }
+  .cine::before { background: linear-gradient(0deg, rgba(20, 15, 12, .94) 0%, rgba(20, 15, 12, .78) 38%, rgba(20, 15, 12, 0) 62%); }
+}
+@media (max-width: 800px) {
+  .cine h1 { font-size: 35px; line-height: 1.12; }
+  .cine .lead { font-size: 16px; line-height: 1.5; }
+  .cine-in { gap: 14px; padding-bottom: 88px; }
+}
+@media (max-width: 800px) and (max-height: 760px) { .cine .lead { display: none; } .cine h1 { font-size: 31px; } .cine-in { padding-bottom: 76px; gap: 12px; } .cine .actions { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .cine-v { animation: none; } }
+/* "look closer": the text stands clear of the bottom bar, a soft shade keeps the title readable */
+.look-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, rgba(20, 15, 12, .92), rgba(20, 15, 12, .55) 48%, rgba(20, 15, 12, 0)); pointer-events: none; }
+.look-txt { z-index: 1; }
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) { .look-txt { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .look-stage::after { display: none; } }

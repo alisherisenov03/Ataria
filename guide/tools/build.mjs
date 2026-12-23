@@ -264,12 +264,12 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
   };
 
   // ---------- 3D: the machine you can turn, switch on and take a closer look at ----------
-  const poster = `<img class="stage-poster" src="/img/sm23-3d.jpg" alt="${esc(sm.name)}: ${T("машина на каменном подиуме", "тас тұғырдағы машина")}" loading="lazy" width="1200" height="900">`;
-  const stage = `<div class="stage3d">${poster}<span class="stage-hint" aria-hidden="true">${T("Поверните машину", "Машинаны бұрыңыз")}</span></div>`;
+  const poster = (tool) => `<img class="stage-poster" src="/img/${tool === "hook" ? "sm23-3d" : `3d-${tool}`}.jpg" alt="${esc(sm.name)}: ${T("машина на кухне", "ас үйдегі машина")}" loading="lazy" width="1200" height="900">`;
+  const stage = (tool = "hook") => `<div class="stage3d">${poster(tool)}<span class="stage-hint" aria-hidden="true">${T("Поверните машину", "Машинаны бұрыңыз")}</span></div>`;
   function lab(tools, tool = tools[0]) {
     const data = { tool, tools: Object.fromEntries(tools.map((id) => { const s = sm.speeds.find((x) => x.attachment === id), a = att(sm, id); return [id, { name: a.name, max: id === "hook" ? 2 : 6, for: s ? s.for.replace(/\.$/, "") : a.use_for.slice(0, 3).map((u, i) => (i ? u[0].toLowerCase() + u.slice(1) : u)).join(", "), range: s?.range || "", where: a.group, bowl: BOWL_TOOLS.includes(id) }]; })),
       t: { idle: T("Выберите скорость, и машина заработает.", "Жылдамдықты таңдаңыз, машина жұмыс істей бастайды."), speed: T("скорость", "жылдамдық"), first: T("Начинайте всегда с первой: так мука не разлетится.", "Әрдайым біріншіден бастаңыз: сонда ұн шашылмайды."), limit: T("Крюк работает только на скоростях 1–2.", "Ілгек тек 1–2 жылдамдықта жұмыс істейді."), clear: T("Показать стальную чашу", "Болат тостағанды көрсету"), steel: T("Показать, что внутри", "Ішін көрсету") } };
-    return `<div class="lab" data-lab="${esc(JSON.stringify(data))}">${stage}
+    return `<div class="lab" data-lab="${esc(JSON.stringify(data))}">${stage(tool)}
       <div class="lab-ctl">
         ${tools.length > 1 ? `<div class="lab-tools" role="group" aria-label="${T("Насадка", "Қондырма")}">${tools.map((id) => `<button type="button" data-tool="${id}" aria-pressed="${id === tool}">${art(id)}<span><b>${esc(att(sm, id).name)}</b>${data.tools[id].range ? `${T("скорость", "жылдамдық")} ${esc(data.tools[id].range)}` : esc(data.tools[id].where)}</span></button>`).join("")}</div>` : ""}
         <div class="lab-dial"><p class="eyebrow">${T("Скорость", "Жылдамдық")}</p><div role="group" aria-label="${T("Скорость", "Жылдамдық")}">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<button type="button" data-speed="${k}" aria-pressed="${k === 0}">${k}</button>`).join("")}</div></div>
@@ -278,7 +278,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
       </div></div>`;
   }
   // A guided tour: one 3D stage, the text of the current item and Back / Next. Without WebGL the plain list after it is shown instead.
-  const tour = (items, named) => `<div class="tour" data-tour="${esc(JSON.stringify(items.map((x) => x.set)))}">${stage}
+  const tour = (items, named) => `<div class="tour" data-tour="${esc(JSON.stringify(items.map((x) => x.set)))}">${stage()}
       <div class="tour-tabs${named ? " named" : ""}" role="group">${items.map((x, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${esc(x.title)}">${named ? esc(x.title) : i + 1}</button>`).join("")}</div>
       <div class="tour-txt" aria-live="polite">${items.map((x, i) => `<div${i ? " hidden" : ""}><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
       <div class="tour-nav"><button type="button" class="btn ghost" data-go="-1" disabled>${T("Назад", "Артқа")}</button><button type="button" class="btn" data-go="1">${T("Дальше", "Әрі қарай")}</button></div></div>`;
@@ -316,7 +316,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
     desc: T("Как пользоваться техникой ATARIA: насадки, скорости, пошаговые рецепты и уход.", "ATARIA техникасын қалай қолдану керек: қондырмалар, жылдамдықтар, қадамдық рецепттер және күтім."),
     body: `
 <section class="cine" aria-label="${T("Кухонная машина ATARIA AT-SM23", "ATARIA AT-SM23 асүй машинасы")}">
-  <img class="cine-v" src="/img/sm23-studio.jpg" srcset="/img/sm23-studio-1200.jpg 1200w, /img/sm23-studio.jpg 2336w" sizes="100vw" alt="" fetchpriority="high">
+  <picture><source media="(max-width: 800px), (orientation: portrait)" srcset="/img/hero-m.jpg"><img class="cine-v" src="/img/sm23-studio.jpg" srcset="/img/sm23-studio-1200.jpg 1200w, /img/sm23-studio.jpg 2336w" sizes="100vw" alt="" fetchpriority="high"></picture>
   <div class="cine-in wrap">
     <p class="eyebrow">ATARIA AT-SM23</p>
     <h1>${T("Готовьте на кухонной машине по шагам", "Асүй машинасында қадамдап дайындаңыз")}</h1>
