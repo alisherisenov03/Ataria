@@ -54,6 +54,7 @@ h1{font-size:22px}h2{font-size:16px}
 .jar .body{position:relative;width:70px;height:96px;border:3px solid var(--ink);border-radius:18px;background:#EEF7F3;overflow:hidden}
 .jar .body i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:12px;background:var(--jade)}
 .jar .art{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:-4px 0 2px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px}.tryit button{min-height:44px;border:1.5px solid #3A4C72;border-radius:22px;padding:0 14px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
 .art.emo{display:grid;place-items:center;font-size:56px;line-height:1;background:linear-gradient(160deg,#DDF3EA,#C3E6DA)}
 .guess{display:flex;align-items:center;gap:12px;background:#EEF7F3;border-radius:16px;padding:8px}.guess[hidden]{display:none}
 .guess .art{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;flex:none}.guess .art.emo{font-size:36px}
@@ -747,25 +748,29 @@ function loginCard() {
     <div class="tip">Откройте приложение на телефоне, где уже ведёте бюджет: «Я» → «Вход с другого устройства» — получите новую ссылку.${WA_NUMBER ? ' Или напишите Qaz в WhatsApp слово «вход».' : ''}</div>
     <button class="ghost" type="button" onclick="localStorage.removeItem('qaznaToken');TOK='';render()">Начать заново с новым аккаунтом</button></div>`;
   const ref = localStorage.qaznaRef;
-  return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Добро пожаловать</div><div style="font-size:21px;line-height:1.3;font-family:Unbounded,sans-serif">Я Qaz — помогу вести бюджет</div></div><img src="/brand/qaz-joy.png" alt=""></div>
-    <div class="tip">Пишите траты как сообщение: «продукты 4500». Я посчитаю, сколько можно тратить в день до зарплаты, напомню о платежах и подскажу, какой картой платить.</div>
-    ${ref ? '<p class="note" style="color:#A6E9CF;margin:0">Вас пригласил друг. Первые 3 дня всё бесплатно.</p>' : ''}
-    <label for="sn" style="font-weight:700;font-size:14px">Как вас зовут?</label>
-    <input id="sn" required maxlength="40" autocomplete="given-name" placeholder="Имя" style="height:52px;border:0;border-radius:14px;padding:0 16px;font:600 17px Inter,sans-serif;color:var(--ink)">
-    <button class="go" id="sgo">Начать</button>
-    <p class="note" style="color:#C9D3E6;margin:0">Первые 3 дня всё бесплатно, дальше Plus от 1&nbsp;999&nbsp;₸ в&nbsp;месяц, для семьи — от 3&nbsp;990&nbsp;₸. Ни банк, ни карты подключать не нужно. Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».</p>
-    ${WA_NUMBER ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('вход')}">Войти через WhatsApp</a>` : ''}</form>`;
+  // без анкеты: первая трата записывается сразу, имя и WhatsApp можно добавить потом
+  return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Попробуйте прямо сейчас</div><label for="sn" style="display:block;font-size:20px;line-height:1.3;font-family:Unbounded,sans-serif">На что вы сегодня потратили?</label></div><img src="/brand/qaz-joy.png" alt=""></div>
+    <input id="sn" required maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="такси 2000" style="height:56px;border:0;border-radius:14px;padding:0 16px;font:600 18px Inter,sans-serif;color:var(--ink)">
+    <div class="tryit">${['такси 2000', 'продукты 4500', 'кофе 1200'].map(t => `<button type="button" onclick="$('#sn').value='${t}'">${t}</button>`).join('')}</div>
+    <button class="go" id="sgo">Записать трату</button>
+    <p class="note" style="color:#C9D3E6;margin:0">${ref ? 'Вас пригласил друг. ' : ''}Без анкеты и доступа к банку. Первые 3 дня всё бесплатно, дальше Plus от 1&nbsp;999&nbsp;₸ в&nbsp;месяц.</p>
+    <p class="note" style="color:#C9D3E6;margin:0">${WA_NUMBER ? `Уже пользуетесь Qaz? <a style="color:#9FE3C9;display:inline-block;padding:6px 0" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('вход')}">Войти через WhatsApp</a>` : 'Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».'}</p></form>`;
 }
 async function signup(e) {
-  e.preventDefault(); const b = $('#sgo'); b.disabled = true; b.textContent = 'Секунду…';
+  e.preventDefault(); const b = $('#sgo'), first = $('#sn').value.trim(); if (!first) return;
+  b.disabled = true; b.textContent = 'Секунду…';
   try {
-    const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: $('#sn').value.trim(), ref: localStorage.qaznaRef || '', had: localStorage.qaznaHad ? 1 : 0})});
+    const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: '', ref: localStorage.qaznaRef || '', had: localStorage.qaznaHad ? 1 : 0})});
     const j = await r.json(); if (!j.token) throw new Error(j.text || 'Не получилось');
     TOK = localStorage.qaznaToken = j.token; localStorage.qaznaHad = '1'; setManifest(); localStorage.removeItem('qaznaRef'); LOGIN = false; S = j.state;
-    chatLog = [{text: `Сәлем, ${S.name || 'друг'}! Я Qaz. Напишите первую трату, например «продукты 4500», или спросите «сколько можно тратить».`}];
-    go('chat');
-  } catch (err) { b.disabled = false; b.textContent = 'Начать'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
+    chatLog = [{text: 'Сәлем! Я Qaz, помогу вести бюджет.'}]; NEWBIE = true;
+    go('chat'); await sendMsg(first);
+  } catch (err) { b.disabled = false; b.textContent = 'Записать трату'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
 }
+let NEWBIE = false;  // только что записал первую трату: предлагаем следующий шаг
+const nextStep = () => !NEWBIE || !S ? '' : `<div class="card" style="gap:10px"><h2>Что дальше?</h2>
+  ${S.budget && S.budget.has_income ? '' : '<button class="go" type="button" onclick="addIncome()">Указать зарплату</button>'}
+  ${WA_NUMBER && !S.whatsapp && S.invite ? `<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('привязать ' + S.invite.code)}">Продолжить в WhatsApp</a><p class="note" style="margin:0">Записи сохранятся, и Qaz всегда будет под рукой в WhatsApp.</p>` : ''}</div>`;
 const ACTS = `<div class="acts"><button class="act" onclick="addExpense()"><i>−</i>Трата</button><button class="act inc" onclick="addIncome()"><i>+</i>Доход</button><button class="act bill" onclick="addBill()"><i>₸</i>Платёж</button><button class="act goal" onclick="addGoal()"><i>◎</i>Копилка</button><button class="act debt" onclick="addDebt()"><i>${IC.debt.replace('<svg ', '<svg width="20" height="20" ')}</i>Долг</button></div>`;
 const TILES = () => `<div class="tiles"><button class="tile t-fam" onclick="go('family')"><span class="ti">${IC.fam}</span>Семья<small>${S && S.family && S.family.people.length > 1 ? S.family.people.length + ' чел.' : 'общий бюджет'}</small></button>
   <button class="tile t-rcp" onclick="pickReceipt()"><span class="ti">${IC.rcp}</span>Чек<small>фото или PDF</small></button>
@@ -995,7 +1000,7 @@ async function savePhone(e) {
 
 function chat(prefill) {
   const sug = ['Сколько можно тратить', 'Отчёт за неделю', 'Мои подписки', 'Мои долги', 'Кешбэк', 'Семья', 'Отменить последнее'];
-  return `<div id="log">${chatLog.map(bubble).join('')}</div>
+  return `<div id="log">${chatLog.map(bubble).join('')}</div>${nextStep()}
   <div class="send" style="flex-direction:column;gap:8px"><div class="chips">${sug.map(t => `<button type="button" class="chip" onclick="sendMsg('${t}')">${t}</button>`).join('')}</div>
   <form style="display:flex;gap:8px" onsubmit="event.preventDefault();sendMsg()"><label for="t" style="position:absolute;left:-9999px">Сообщение</label><input id="t" autocomplete="off" value="${esc(prefill || '')}" placeholder="продукты 4500" style="flex:1;min-width:0;height:48px;border:none;border-radius:24px;padding:0 18px;font:15px Inter,sans-serif;background:#fff;color:var(--ink);box-shadow:var(--shadow)"><button class="round" type="button" aria-label="Прислать чек: фото или PDF" onclick="pickReceipt()">${IC.clip}</button><button class="round" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`;
 }

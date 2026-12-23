@@ -437,10 +437,10 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"text": (f"Пробный период закончен для {r['user']}. Теперь напишите боту «сколько можно тратить» — он предложит Plus."
                                              if act == "end" else f"{r['text']}\nКлиент: {r['user']}. Сообщение отправлено." + (f"\nПригласившему ({r['bonus']}) — неделя Plus за друга." if r.get("bonus") else ""))})
         if u.path == "/api/signup":
-            ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            ip = (self.headers.get("X-Vercel-Forwarded-For") or self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
             now_t = time.time()
             recent = [t for t in SIGNUPS.get(ip, []) if now_t - t < 3600]
-            if len(recent) >= 10:
+            if len(recent) >= 40:  # у мобильных операторов один адрес на многих людей
                 return self._send(429, {"error": "slow", "text": "Слишком много регистраций с этого адреса. Попробуйте через час."})
             SIGNUPS[ip] = recent + [now_t]
             with LOCK:
