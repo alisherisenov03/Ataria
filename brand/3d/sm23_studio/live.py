@@ -7,6 +7,8 @@ import bpy, scene, model, room
 from mathutils import Vector
 import proba as pr
 lerp=scene.lerp; ez=pr.ez
+TENT=float(os.environ.get('TENT','.10'))
+ZA,ZB=map(float,os.environ.get('ZZ','-260,60').split(','))
 LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108}
 def build():
     global sc,co,L,W,PL,BN,G,TOP,O
@@ -26,7 +28,10 @@ def build():
             if isinstance(v,(int,float)): q.inputs[i].default_value=v
             else: K.new(v,q.inputs[i])
         return q
-    sg=M('DIVIDE',s.outputs['Value'],100.0); sg.name='s'; e=M('EXPONENT',M('MULTIPLY',M('POWER',sg.outputs[0],1.7).outputs[0],-1.0).outputs[0],0); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.name='col'; mx.inputs[6].default_value=(1,.40,.12,1); mx.inputs[7].default_value=(1,.66,.35,1); K.new(e.outputs[0],mx.inputs[0]); em=N.new('ShaderNodeEmission'); K.new(mx.outputs[2],em.inputs[0]); gn=M('MULTIPLY',e.outputs[0],.2); gn.name='g'; K.new(gn.outputs[0],em.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); K.new(em.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'; BN=N
+    sg=M('DIVIDE',s.outputs['Value'],100.0); sg.name='s'; e=M('EXPONENT',M('MULTIPLY',M('POWER',sg.outputs[0],1.7).outputs[0],-1.0).outputs[0],0); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.name='col'; mx.inputs[6].default_value=(1,.40,.12,1); mx.inputs[7].default_value=(1,.66,.35,1); K.new(e.outputs[0],mx.inputs[0]); em=N.new('ShaderNodeEmission'); K.new(mx.outputs[2],em.inputs[0]); gn=M('MULTIPLY',e.outputs[0],.2); gn.name='g'; 
+    # студийная «палатка»: только в отражениях, чтобы сталь чаши читалась сталью, а не чёрным стеклом
+    lp=N.new('ShaderNodeLightPath'); ge=N.new('ShaderNodeNewGeometry'); sx=N.new('ShaderNodeSeparateXYZ'); K.new(ge.outputs['Position'],sx.inputs[0]); rz=N.new('ShaderNodeMapRange'); rz.interpolation_type='SMOOTHERSTEP'; rz.inputs[1].default_value=ZA; rz.inputs[2].default_value=ZB; K.new(sx.outputs[2],rz.inputs[0]); rx=N.new('ShaderNodeMapRange'); rx.interpolation_type='SMOOTHERSTEP'; rx.inputs[1].default_value=230; rx.inputs[2].default_value=-420; rx.inputs[3].default_value=.04; K.new(sx.outputs[0],rx.inputs[0])
+    tn=M('MULTIPLY',M('MULTIPLY',lp.outputs['Is Glossy Ray'],M('MULTIPLY',rz.outputs[0],rx.outputs[0]).outputs[0]).outputs[0],TENT); K.new(gn.outputs[0],em.inputs[1]); e2=N.new('ShaderNodeEmission'); e2.inputs[0].default_value=(1,.86,.70,1); K.new(tn.outputs[0],e2.inputs[1]); ad=N.new('ShaderNodeAddShader'); K.new(em.outputs[0],ad.inputs[0]); K.new(e2.outputs[0],ad.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); K.new(ad.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'; BN=N
     # группы предметов
     G={}
     for o in O:
