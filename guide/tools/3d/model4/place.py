@@ -1,4 +1,5 @@
-"""Puts the studio renders into guide/img: python place.py <folder with png>. Same names as before, so pages need no edits."""
+"""OLD: the site now uses photos, see tools/photos/place.py. Running this puts the renders back.
+Puts the studio renders into guide/img: python place.py <folder with png>. Same names as before, so pages need no edits."""
 import sys, os
 from PIL import Image, ImageEnhance
 S = sys.argv[1]; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../img')

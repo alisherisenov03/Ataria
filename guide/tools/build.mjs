@@ -160,7 +160,7 @@ function buildSite(lang) {
     <div><p class="eyebrow">${T("Связь", "Байланыс")}</p><a href="${esc(WA)}" target="_blank" rel="noopener">${T("Поддержка в WhatsApp", "WhatsApp қолдауы")}</a>${KASPI_CARD ? `<a href="${esc(KASPI_CARD)}" target="_blank" rel="noopener">${T("Карточка на Kaspi", "Kaspi-дегі карточка")}</a>` : ""}${KASPI_REVIEW ? `<a href="${esc(KASPI_REVIEW)}" target="_blank" rel="noopener">${T("Оставить отзыв", "Пікір қалдыру")}</a>` : ""}</div>
   </div>
   <p class="foot-word" aria-hidden="true">ATARIA</p>
-  <p class="copy">© ATARIA</p>
+  <p class="copy">© ATARIA · ${T("Часть изображений создана с помощью ИИ", "Суреттердің бір бөлігі ЖИ көмегімен жасалған")}</p>
 </footer>`;
   }
 
@@ -417,7 +417,10 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
       [T("Таймер TIME + −", "TIME + − таймері")],
       [T("Ручка скоростей P, 0, 1–6", "Жылдамдық тұтқасы P, 0, 1–6")],
       [T("Боковой разъём под насадки", "Қондырмаларға арналған бүйір ұяшық")],
-      [T("Гладкая и сбоку, и сзади", "Бүйірінен де, артынан да тегіс")],
+      [T("Гладкая и сзади", "Артынан да тегіс")],
+      [T("Вид сбоку", "Бүйірінен көрінісі")],
+      [T("Мясорубка: фарш для мантов", "Еттартқыш: мантыға арналған фарш")],
+      [T("Тестораскатка: лист для беша", "Қамыр жайғыш: бешбармақ жаймасы")],
     ].map(([c], i) => `<figure><img src="/img/g-${String(i + 1).padStart(2, "0")}.jpg" alt="${esc(c)}" loading="lazy" width="960" height="1200"><figcaption>${esc(c)}</figcaption></figure>`).join("")}
   </div>
 </section>
