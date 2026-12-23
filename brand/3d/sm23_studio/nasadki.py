@@ -11,6 +11,7 @@ def mats():
     M['pol']=P('pol',(.90,.90,.91),1,.07)[0]; M['wire']=P('wire2',(.82,.82,.83),1,.13)[0]; M['hole']=P('hole',(.002,.002,.002),0,.7)[0]; M['black']=P('blackpl',(.008,.008,.009),0,.22)[0]; M['white']=P('whitepl',(.62,.62,.60),0,.35)[0]; M['grey']=P('greypl',(.22,.23,.24),0,.4)[0]
     M['satin2']=brushed('satin2',(.60,.61,.62),.34,(7,7,7),.05)
     M['chr2']=P('chr2',(.72,.72,.735),1,.15)[0]
+    M['chrome3']=P('chrome3',(.80,.80,.81),1,.09)[0]
     M['clear']=bpy.data.materials['clear']; M['edge']=bpy.data.materials['clear_edge']
     # стекло кувшина
     m=bpy.data.materials.new('jar'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; N.clear(); t=N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.93,.95,.95,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02; f=N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value=.32; x=N.new('ShaderNodeMixShader'); o=N.new('ShaderNodeOutputMaterial'); L.new(f.outputs['Fresnel'],x.inputs[0]); L.new(t.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0]); M['jar']=m
@@ -150,23 +151,49 @@ def jar():
             nx,nz=(-.05,.05); R.append([(c*(x+u)-s*y,s*(x+u)+c*y,z+v) for y,u,v in ((-w,0,0),(w,0,0),(w,nx,nz),(-w,nx,nz))])
         loft('jr_bl',R,M['pol'],smooth=False)
 def roller(cut=False):
-    """приставка для теста: два вала между хромированными боковинами"""
-    c=M['chr2']; L=17.0
-    def side(x,t,n='rl_side'):
-        q=[(y,z) for y,z in rr2(0,3.75,7.6,7.5,1.3,8)]; k=[(y*.965,3.75+(z-3.75)*.965) for y,z in q]; loft(n,[[(x,y,z) for y,z in k],[(x+t*.12,y,z) for y,z in q],[(x+t*.88,y,z) for y,z in q],[(x+t,y,z) for y,z in k]],c)
-    side(-L/2-1.5,1.5); side(L/2,1.5)
+    """по refs/14, 19, 20: длинный низкий хромированный корпус, торцы из двух пластин, справа толстая втулка со штырями. Раскатка: гладкие валы и ручка толщины 1-8. Лапшерезка: ножевые валы, левый торец глухой"""
+    c=M['chrome3']; L=16.4; W,H,Z=6.5,6.3,3.15
+    def turn(o,x,y=0,z=Z): o.rotation_euler[1]=math.pi/2; o.location=(x,y,z); return o
+    last=lambda: bpy.context.scene.collection.objects[-1]
+    def plate(x,t,g=0,n='rl_side'):
+        r=lambda d: rr2(0,Z,W-2*g-2*d,H-2*g-2*d,1.25-d,14); b=.13
+        loft(n,[[(x,y,z) for y,z in r(b)],[(x+b*.35,y,z) for y,z in r(b*.35)],[(x+b,y,z) for y,z in r(0)],[(x+t-b,y,z) for y,z in r(0)],[(x+t-b*.35,y,z) for y,z in r(b*.35)],[(x+t,y,z) for y,z in r(b)]],c)
+    for s in (-1,1):   # у каждого торца внутренняя тонкая и наружная толстая пластина, между ними тёмный шов
+        a=s*L/2; plate(a if s>0 else a-.5,.5,.12); plate(a+.56 if s>0 else a-1.36,.8)
+        k=rr2(0,Z,W-.5,H-.5,1.1,10); loft('rl_seam',[[(a-.02*s,y,z) for y,z in k],[(a+s*.9,y,z) for y,z in k]],M['hole'])
+    # борта: плоская, чуть выпуклая грань, верх скруглён внутрь, дальше наклонная стенка воронки к валам
+    q=[(1.75,.5),(2.45,.42)]+[(2.95-.42*(1-math.sin(a)),.84-.42*math.cos(a)) for a in np.linspace(.2,math.pi/2,8)]+[(3.0,1.8),(3.02,2.9),(3.0,4.0)]+[(2.96-.72*(1-math.cos(a)),4.95+.72*math.sin(a)) for a in np.linspace(0,math.pi*.62,16)]+[(1.92,5.45),(1.62,4.55),(1.68,4.45),(2.55,4.3),(2.7,3.6),(2.7,1.0),(2.3,.72),(1.75,.68)]
+    for s in (-1,1): loft('rl_shell',[[(-L/2,s*y,z) for y,z in q],[(L/2,s*y,z) for y,z in q]],c)
+    n=26; w=(L-.1)/n
     for s in (-1,1):
-        q=[(s*3.35,.7),(s*3.45,4.6),(s*3.2,5.4),(s*2.5,6.5),(s*2.35,6.45),(s*3.0,5.2),(s*3.2,4.5),(s*3.1,.7)]; loft('rl_shell',[[(-L/2,y,z) for y,z in q],[(L/2,y,z) for y,z in q]],c)
-        lathe('rl_roll',[(0,-L/2),(1.38,-L/2),(1.38,L/2),(0,L/2)],c if not cut else M['hole'],n=96); o=bpy.context.scene.collection.objects[-1]; o.rotation_euler[1]=math.pi/2; o.location=(0,s*1.42,4.7)
-        if cut:
-            for i in range(26):
-                x=-L/2+.33+i*(L-.66)/25
-                if (i+(s>0))%2: lathe('rl_ring',fil([(1.2,-.24),(1.5,-.24),(1.5,.24),(1.2,.24)],.05),c,n=72); o=bpy.context.scene.collection.objects[-1]; o.rotation_euler[1]=math.pi/2; o.location=(x,s*1.42,4.7)
-    lathe('rl_floor',[(0,0),(.01,0)],M['hole'],n=8)
-    lathe('rl_hub',fil([(1.9,0),(2.6,0),(2.6,4.4),(2.45,4.6),(1.9,4.6),(1.9,1)],.14),c,n=128); o=bpy.context.scene.collection.objects[-1]; o.rotation_euler[1]=math.pi/2; o.location=(L/2+1.4,0,3.4)
-    lathe('rl_gear',[(0,0),(1.75,0),(1.75,.1)],M['hole'],n=64); o=bpy.context.scene.collection.objects[-1]; o.rotation_euler[1]=math.pi/2; o.location=(L/2+3,0,3.4)
-    for i in range(16):
-        a=2*math.pi*i/16; tube('rl_t',[(L/2+3,1.78*math.cos(a),3.4+1.78*math.sin(a)),(L/2+5.7,1.78*math.cos(a),3.4+1.78*math.sin(a))],.13,c,res=3)
+        if not cut: lathe('rl_roll',[(0,-L/2),(1.36,-L/2),(1.36,L/2),(0,L/2)],M['chr2'],n=128); turn(last(),0,s*1.385,3.2)
+        else:
+            lathe('rl_core',[(0,-L/2),(.98,-L/2),(.98,L/2),(0,L/2)],M['black'],n=96); turn(last(),0,s*1.16,3.3)
+            for i in range(n):   # диски-ножи одного вала входят в просветы другого, кромка с зубцами
+                if (i+(s>0))%2==0: continue
+                x=-L/2+.05+w*(i+.5); N=20; R=[]
+                for u,d in ((-w/2+.02,.03),(-w/2+.05,0),(w/2-.05,0),(w/2-.02,.03)): R.append([(x+u,s*1.16+(1.3-d-(.10 if m%4>1 else 0))*math.cos(2*math.pi*(m+.5*(m%2))/(4*N)),3.3+(1.3-d-(.10 if m%4>1 else 0))*math.sin(2*math.pi*(m+.5*(m%2))/(4*N))) for m in range(4*N)])
+                loft('rl_ring',R,M['chr2'])
+    # втулка привода: плавно вырастает из торца, снизу спереди уступ, внутри венец штырей
+    x0=L/2+1.36; A=np.linspace(0,2*math.pi,145)[:-1]; R=[]
+    def hub(x,r,t):   # t=1: скруглённый прямоугольник у торца, t=0: круг
+        O=[]
+        for a in A:
+            C,S_=math.cos(a),math.sin(a); e=(abs(C)**5/2.98**5+abs(S_)**5/2.86**5)**-.2; v=r*(1-t)+e*t; d=math.degrees(a); st=.24 if 183<d<262 and t<.6 else 0; O.append((x,(v-st)*C,Z+(v-st)*S_))
+        return O
+    loft('rl_hub',[hub(x0-.05,2.75,1),hub(x0+.25,2.75,.75),hub(x0+.6,2.74,.35),hub(x0+1.0,2.73,.1),hub(x0+1.4,2.72,0),hub(x0+4.2,2.7,0),hub(x0+4.32,2.64,0)],c,(True,False))
+    lathe('rl_hubin',[(2.40,4.32),(2.33,4.2),(2.33,1.6),(0,1.6)],M['chr2'],n=128); turn(last(),x0)
+    loft('rl_lip',[hub(x0+4.32,2.64,0),[(x0+4.32,2.40*math.cos(a),Z+2.40*math.sin(a)) for a in A]],c,(False,False))
+    lathe('rl_hubbk',[(0,1.65),(2.3,1.65)],M['hole'],n=64); turn(last(),x0)
+    lathe('rl_pin0',fil([(0,3.2),(.75,3.2),(.8,3.1),(.8,1.6)],.05),M['chr2'],n=48); turn(last(),x0)
+    for i in range(18): a=2*math.pi*i/18; tube('rl_t',[(x0+1.6,1.45*math.cos(a),Z+1.45*math.sin(a)),(x0+3.9,1.45*math.cos(a),Z+1.45*math.sin(a))],.13,c,res=4)
+    for y,z in ((-2.35,Z+2.3),(2.35,Z-2.3)): lathe('rl_scr',fil([(0,.04),(.24,.04),(.28,-.05)],.02),M['hole'],n=24); turn(last(),x0+.0,y,z)
+    if not cut:        # ручка толщины: перехват у торца, широкая головка с цифрами, матовый торец
+        x1=-L/2-1.36; lathe('rl_knob',[(2.1,.05)]+[(2.38-.36*(.5+.5*math.cos(2*math.pi*(u-.42)))*(1 if u>.42 else 1-.5*(1-u/.42)),-.12-1.75*u) for u in np.linspace(0,.92,40)]+[(2.38,-2.0),(2.38,-3.45),(2.36,-3.54),(2.30,-3.6),(2.2,-3.62),(0,-3.62)],c,n=160); turn(last(),x1)
+        lathe('rl_kface',[(0,-3.63),(2.02,-3.63)],M['wire'],n=96); turn(last(),x1)
+        for i in range(8):
+            a=2*math.pi*i/8+.3; cu=bpy.data.curves.new('rl_num','FONT'); cu.body=str(i+1); cu.size=1.0; cu.offset=.012; cu.align_x='CENTER'; cu.align_y='CENTER'; o=bpy.data.objects.new('rl_num',cu); bpy.context.scene.collection.objects.link(o); cu.materials.append(M['hole'])
+            nr=Vector((0,math.cos(a),math.sin(a))); up=Vector((-1,0,0)); rt=up.cross(nr); o.matrix_world=Matrix((rt,up,nr)).transposed().to_4x4(); o.location=(x1-2.75,2.40*math.cos(a),Z+2.40*math.sin(a))
 def slicer():
     """прозрачная овощерезка по refs/12 и 13: барабан лежит, спереди широкий ворот с козырьком сбоку, вверх высокая шахта, сверху толкатель с двойным ободом"""
     k,e=M['plast'],M['edge']; z0=5.95; A=np.linspace(0,2*math.pi,121)[:-1]
@@ -191,5 +218,6 @@ def build():
     put(hook,-24,-35,rz=20,sc=.82); put(beater,-9.5,-38,rz=-10,sc=.8); put(whisk,6,-36)
     put(drum,19.5,-38,kind=0); put(drum,31.5,-34,kind=1); put(drum,26,-47.5,kind=2)
     put(grinder,-38,10,rz=10); put(disc,-36.5,-42,h=.33,n=4); put(disc,-41.5,-38.5,h=.17,n=7); put(knife,-30.5,-45,rz=15)
-    put(roller,-37,-18,rz=50); put(roller,-31,-25,rz=50,cut=True)
+    put(roller,46,-30,rz=62)   # раскатка справа перед блендером, ручкой к камере
+    e=put(roller,-36.55,-18.90,3.25,rz=10,cut=True); e.rotation_euler[0]=math.pi/2   # лапшерезка лежит на борту, ножами к камере
     put(jar,41.5,-9,rz=-30); put(slicer,27.5,-13,rz=8)
