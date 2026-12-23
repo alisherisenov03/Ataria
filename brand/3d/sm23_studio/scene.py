@@ -55,7 +55,7 @@ def setup():
     fl=model.P('floor',(.006,.006,.0065),0,.22,Specular_IOR_Level=.45)[0]
     n=fl.node_tree; t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.05; g=n.nodes.new('ShaderNodeNewGeometry'); n.links.new(g.outputs['Position'],t.inputs[0]); r=n.nodes.new('ShaderNodeMapRange'); r.inputs[3].default_value=.17; r.inputs[4].default_value=.30; n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],n.nodes['Principled BSDF'].inputs['Roughness'])
     bpy.ops.mesh.primitive_plane_add(size=6000,location=(0,0,0)); bpy.context.object.data.materials.append(fl)
-    if ROOM: import room; bpy.data.objects.remove(bpy.context.object); room.build()
+    if ROOM: import room; bpy.data.objects.remove(bpy.context.object); room.build(); import real; real.apply()
     if MONO:
         bpy.data.objects.remove(bpy.context.object); pm=model.P('podium',tuple(v*.42 for v in MONO[1]),0,.42,Specular_IOR_Level=.35)[0]
         q=model.lathe('podium',model.fil([(0,0),(36,0),(36,-300)],1.2,8),pm,n=256); q.data.set_sharp_from_angle(angle=math.radians(40))
@@ -109,6 +109,9 @@ def pose(f,co,L,s=None):
         for n,da in (('rimL',-150,),('rimR',150,)): q=a+math.radians(da); L[n].location=(115*math.cos(q),115*math.sin(q),46); look(L[n],(0,0,22))
     L['sweep'].data.color=(1,.90,.78) if s[0]=='logo' else (1,.74,.45)
     look(co,at)
+    # камера на стабилизаторе: еле заметное живое покачивание
+    w=lambda k,p:math.sin(f*k+p)+.6*math.sin(f*k*2.3+p*1.7); g=.0009 if s[0]!='orbit' else .0006
+    co.location+=Vector((w(.061,1.0),w(.047,2.3),w(.071,.4)))*(.07 if s[0]!='orbit' else .22); co.rotation_euler.x+=g*w(.083,.2); co.rotation_euler.y+=g*.6*w(.052,3.1); co.rotation_euler.z+=g*w(.067,1.4)
     if not ROOM: bn=bpy.data.materials['m_back'].node_tree.nodes; bn['cam'].outputs[0].default_value=math.atan2(-co.location.y,-co.location.x); bn['gain'].outputs[0].default_value=1.0 if s[0]!='orbit' else ease(t*4)*.75+.25
     # ручка 0 -> 1: щелчок, загораются синий дисплей и синее кольцо, венчик вращается
     on=0 if f<48 else ease((f-62)/16); lit=0 if f<48 else ease((f-68)/9)
@@ -132,7 +135,7 @@ def pose(f,co,L,s=None):
     for k,v in P.items(): L[k].data.energy=v; L[k].hide_render=v<=0
 def cfg(sc,W,spp):
     r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=W*16//9; r.resolution_percentage=100; r.fps=FPS; r.use_persistent_data=True; y=sc.cycles
-    y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=.04; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=8; y.glossy_bounces=5; y.transmission_bounces=6; y.transparent_max_bounces=10; y.diffuse_bounces=2; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4
+    y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=.04; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=8; y.glossy_bounces=5; y.light_sampling_threshold=.03; y.transmission_bounces=6; y.transparent_max_bounces=10; y.diffuse_bounces=2; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4
     sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3 if ROOM else 0
 if __name__=='__main__':
     m=sys.argv[1]; sc,co,L=setup(); A=sys.argv

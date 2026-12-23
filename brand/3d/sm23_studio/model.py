@@ -182,9 +182,10 @@ def build():
     out+= bez([(px+.75,pz-1.05),(px+1.7,pz-.72),(px+2.7,pz-1.1),(px+3.45,pz-1.75)],8)
     for a in np.linspace(-120,40,8): out.append((px+3.75+.33*math.cos(math.radians(a)),pz-1.62+.33*math.sin(math.radians(a))))
     out+= bez([(px+3.85,pz-1.0),(px+3.1,pz+.35),(px+1.9,pz+1.1),(px+.7,pz+1.27)],8)
-    plate('lever',out,.75,chrome,y0+.05,.18,5)
-    lathe('lever_ring',fil([(0,.5),(.62,.5),(.7,.95),(1.0,.95),(1.08,.5)],.1),chrome,(px,y0,pz),'Y',96)
-    lathe('lever_hole',[(0,.62),(.62,.62)],satin,(px,y0,pz),'Y',48)
+    # рычаг подъёма головы: по refs/02, 10, 19 выступает на 2,5 см, борт по всему контуру хромированный, под ним тёмная ось
+    plate('lever',out,2.3,P('skirt',(.86,.86,.87),1,.24)[0],y0-.18,.05,2); cxm,czm=px+1.35,pz-.15; plate('lever_f',[(cxm+(x-cxm)*.965,czm+(z-czm)*.955) for x,z in out],.22,chrome,y0-2.46,.12,6); lathe('lever_axis',[(0,-.4),(.95,-.4),(.95,.3)],dark,(px,y0,pz),'Y',64)
+    lathe('lever_ring',fil([(0,2.4),(.62,2.4),(.7,2.84),(1.0,2.84),(1.08,2.4)],.1),chrome,(px,y0,pz),'Y',96)
+    lathe('lever_hole',[(0,2.55),(.62,2.55)],satin,(px,y0,pz),'Y',48)
     # ручка скоростей
     kx,kz=13.0,10.6; y0=fy(kx,kz)
     ringc=P('ringchrome',(.95,.95,.96),1,.13)[0]

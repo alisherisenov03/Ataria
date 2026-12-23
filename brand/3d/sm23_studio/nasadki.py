@@ -11,6 +11,7 @@ def mats():
     M['pol']=P('pol',(.90,.90,.91),1,.07)[0]; M['wire']=P('wire2',(.82,.82,.83),1,.13)[0]; M['hole']=P('hole',(.002,.002,.002),0,.7)[0]; M['black']=P('blackpl',(.008,.008,.009),0,.22)[0]; M['white']=P('whitepl',(.62,.62,.60),0,.35)[0]; M['grey']=P('greypl',(.22,.23,.24),0,.4)[0]
     M['satin2']=brushed('satin2',(.60,.61,.62),.34,(7,7,7),.05)
     M['chr2']=P('chr2',(.72,.72,.735),1,.15)[0]
+    M['sheet']=P('sheet',(.74,.735,.73),1,.13)[0]
     M['chrome3']=P('chrome3',(.80,.80,.81),1,.09)[0]
     M['clear']=bpy.data.materials['clear']; M['edge']=bpy.data.materials['clear_edge']
     # стекло кувшина
@@ -156,14 +157,14 @@ def roller(cut=False):
     def turn(o,x,y=0,z=Z): o.rotation_euler[1]=math.pi/2; o.location=(x,y,z); return o
     last=lambda: bpy.context.scene.collection.objects[-1]
     def plate(x,t,g=0,n='rl_side'):
-        r=lambda d: rr2(0,Z,W-2*g-2*d,H-2*g-2*d,1.25-d,14); b=.13
+        r=lambda d: rr2(0,Z,W-2*g-2*d,H-2*g-2*d,1.75-d,18); b=.2
         loft(n,[[(x,y,z) for y,z in r(b)],[(x+b*.35,y,z) for y,z in r(b*.35)],[(x+b,y,z) for y,z in r(0)],[(x+t-b,y,z) for y,z in r(0)],[(x+t-b*.35,y,z) for y,z in r(b*.35)],[(x+t,y,z) for y,z in r(b)]],c)
     for s in (-1,1):   # у каждого торца внутренняя тонкая и наружная толстая пластина, между ними тёмный шов
         a=s*L/2; plate(a if s>0 else a-.5,.5,.12); plate(a+.56 if s>0 else a-1.36,.8)
-        k=rr2(0,Z,W-.5,H-.5,1.1,10); loft('rl_seam',[[(a-.02*s,y,z) for y,z in k],[(a+s*.9,y,z) for y,z in k]],M['hole'])
+        k=rr2(0,Z,W-.5,H-.5,1.6,12); loft('rl_seam',[[(a-.02*s,y,z) for y,z in k],[(a+s*.9,y,z) for y,z in k]],M['hole'])
     # борта: плоская, чуть выпуклая грань, верх скруглён внутрь, дальше наклонная стенка воронки к валам
-    q=[(1.75,.55),(3.6,.42)]+[(4.38-.6*(1-math.sin(a)),1.02-.6*math.cos(a)) for a in np.linspace(.2,math.pi/2,9)]+[(4.43,2.0),(4.45,3.1),(4.43,4.2)]+[(4.38-.78*(1-math.cos(a)),5.0+.78*math.sin(a)) for a in np.linspace(0,math.pi*.60,16)]+[(3.25,5.55),(1.62,4.5),(1.68,4.38),(3.4,4.9),(4.1,4.4),(4.15,1.2),(3.5,.75),(1.75,.78)]
-    for s in (-1,1): loft('rl_shell',[[(-L/2,s*y,z) for y,z in q],[(L/2,s*y,z) for y,z in q]],c)
+    q=[(1.75,.55),(3.6,.42)]+[(4.38-.6*(1-math.sin(a)),1.02-.6*math.cos(a)) for a in np.linspace(.2,math.pi/2,9)]+[(4.38+.13*math.sin(math.pi*u),1.02+3.98*u) for u in np.linspace(.05,.95,12)]+[(4.38-.78*(1-math.cos(a)),5.0+.78*math.sin(a)) for a in np.linspace(0,math.pi*.60,16)]+[(3.25,5.55),(1.62,4.5),(1.68,4.38),(3.4,4.9),(4.1,4.4),(4.15,1.2),(3.5,.75),(1.75,.78)]
+    for s in (-1,1): loft('rl_shell',[[(-L/2,s*y,z) for y,z in q],[(L/2,s*y,z) for y,z in q]],M['sheet'])
     n=26; w=(L-.1)/n
     for s in (-1,1):
         if not cut: lathe('rl_roll',[(0,-L/2),(1.46,-L/2),(1.46,L/2),(0,L/2)],M['chr2'],n=128); turn(last(),0,s*1.485,3.25)
@@ -217,7 +218,7 @@ def build():
         if o.name.split('.')[0]=='w': bpy.data.objects.remove(o)
     put(hook,-24,-35,rz=20,sc=.82); put(beater,-9.5,-38,rz=-10,sc=.8); put(whisk,6,-36)
     put(drum,19.5,-38,kind=0); put(drum,31.5,-34,kind=1); put(drum,26,-47.5,kind=2)
-    put(grinder,-38,10,rz=10); put(disc,-34,-42.5,h=.33,n=4); put(disc,-39.5,-39.5,h=.17,n=7); put(knife,-27.5,-45,rz=15)
+    put(grinder,-38,10,rz=10); put(disc,-34,-42.5,h=.225,n=4); put(disc,-39.5,-39.5,h=.115,n=7); put(knife,-27.5,-45,rz=15)
     put(roller,46.5,-31.5,rz=68)   # раскатка справа перед блендером, ручкой к камере
     e=put(roller,-36.56,-20.85,4.7,rz=10,cut=True); e.rotation_euler[0]=math.pi/2   # лапшерезка лежит на борту, ножами к камере
     put(jar,41.5,-9,rz=-30); put(slicer,27.5,-13,rz=8)
