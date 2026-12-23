@@ -166,7 +166,7 @@ function buildSite(lang) {
 
   function page({ url, title, desc, body, active = null, image, extraHead = "", bare = false, noindex = false }) {
     const full = title.includes("ATARIA") ? title : `${title} · ATARIA`;
-    const og = image ? `${SITE}/${image}` : `${SITE}/img/m-hero.jpg`;
+    const og = image ? `${SITE}/${image}` : `${SITE}/img/sm23-studio-1200.jpg`;
     emit(url, `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -289,7 +289,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
     bare: true,
     title: T("ATARIA — выберите вашу технику", "ATARIA — техникаңызды таңдаңыз"),
     desc: T("Инструкции, насадки и рецепты для техники ATARIA: кухонная машина и аэрогриль.", "ATARIA техникасына арналған нұсқаулықтар, қондырмалар және рецепттер: асүй машинасы және аэрогриль."),
-    image: "img/m-hero.jpg",
+    image: "img/sm23-studio-1200.jpg",
     body: `<div class="choose-top">
   <a href="${P}/" class="logo" aria-label="ATARIA"><img src="/img/logo.png" alt="ATARIA" width="96" height="66"></a>
   <div class="lang" role="group" aria-label="Тіл / Язык"><a href="/" class="${kk ? "" : "on"}" hreflang="ru" data-lang="ru">RU</a><a href="/kk/" class="${kk ? "on" : ""}" hreflang="kk" data-lang="kk">ҚАЗ</a></div>
@@ -311,7 +311,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
   page({
     url: "/sm23/",
     active: "",
-    image: "img/m-hero.jpg",
+    image: "img/sm23-studio-1200.jpg",
     title: T("ATARIA — рецепты и инструкции", "ATARIA — рецепттер мен нұсқаулықтар"),
     desc: T("Как пользоваться техникой ATARIA: насадки, скорости, пошаговые рецепты и уход.", "ATARIA техникасын қалай қолдану керек: қондырмалар, жылдамдықтар, қадамдық рецепттер және күтім."),
     body: `
@@ -607,7 +607,7 @@ ${bare ? "" : `<nav class="appbar" aria-label="${T("Главные раздел�
     sm.recipes.forEach((r, idx) => {
       const others = sm.recipes.filter((x) => x.id !== r.id);
       const side = `<p class="eyebrow" style="margin-top:26px">${T("Все рецепты", "Барлық рецепттер")}</p><nav>${sm.recipes.map((x) => `<a href="${P}/sm23/recipes/${x.id}/" class="${x.id === r.id ? "on" : ""}">${esc(x.title)}</a>`).join("")}</nav>`;
-      const ld = { "@context": "https://schema.org", "@type": "Recipe", name: r.title, image: `${SITE}/${r.image || "img/m-hero.jpg"}`, description: r.intro, inLanguage: lang,
+      const ld = { "@context": "https://schema.org", "@type": "Recipe", name: r.title, image: `${SITE}/${r.image || "img/sm23-studio-1200.jpg"}`, description: r.intro, inLanguage: lang,
         recipeYield: r.servings, recipeIngredient: r.ingredients, recipeInstructions: r.steps.map((s) => ({ "@type": "HowToStep", text: s.text })) };
       const labels = { ing: T("Продукты", "Өнімдер"), read: T("Читать вслух", "Дауыстап оқу"), quiet: T("Не читать", "Оқымау"), then: T("Дальше:", "Келесі:"), goon: T("Продолжить с шага {n}", "{n}-қадамнан жалғастыру"), step: T("шаг", "қадам"), of: T("из", "/"), close: T("Закрыть", "Жабу"), start: T("Запустить таймер", "Таймерді қосу"), pause: T("Пауза", "Кідірту"), back: T("Назад", "Артқа"), next: T("Дальше", "Әрі қарай"), done: T("Готово", "Дайын"), speed: T("скорость", "жылдамдық"), alarm: T("Время вышло!", "Уақыт бітті!"), stopSound: T("Выключить сигнал", "Дыбысты өшіру"), notifyTitle: T("Таймер ATARIA", "ATARIA таймері"), notifyBody: T("Время вышло — загляните на кухню", "Уақыт бітті — асүйге қараңыз"), resume: T("Таймер идёт", "Таймер жүріп жатыр") };
       page({

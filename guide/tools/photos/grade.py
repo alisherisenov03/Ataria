@@ -17,6 +17,6 @@ if __name__ == '__main__':
      hook=dict(src='0443', y=.1, w=1, ev=.7, warm=.25, sat=.85, mask='0443', bg=(.42, .34, .28)), planet=dict(src='0351', x=.4688, y=.205, w=.531, ev=.85, warm=.5), timer=dict(src='0198', x=.031, y=.338, w=.9375, ev=.95, warm=.35),
      speed=dict(src='0017', x=.1, y=.36, w=.88, ev=1.0, warm=.8), controls=dict(src='0205', y=.302, ev=.95, warm=.2), g05=dict(src='0288', ev=1.0, warm=.8), dialr=dict(src='dialr', asp=1, ev=.72, warm=.9, sat=.25, W=1000), 
      g06=dict(src='0041', ev=.95, warm=.6, sat=.7),
-     grind=dict(src='0318', x=.073, w=.8, ev=1.0, warm=.5, sat=.85, con=1.06),
-     host=dict(src='host', asp=1100 / 614, W=614, ev=.62, warm=.7, sat=.8), g10=dict(src='0024', ev=.8, warm=.35, sat=.8), g11=dict(src='0400', ev=.75, warm=.0, sat=.72), side=dict(src='0021', ev=.85, warm=.2, sat=.8), power=dict(src='power', ev=.78, warm=.15, sat=.75, con=1.18))
+     grind=dict(src='0318', x=.073, w=.8, ev=1.0, warm=1.0, sat=.85, con=1.06),
+     host=dict(src='host', asp=1100 / 614, W=614, ev=.62, warm=.7, sat=.8), g10=dict(src='0024', ev=.8, warm=.35, sat=.8), g11=dict(src='0400', ev=.75, warm=.0, sat=.72), side=dict(src='0021', ev=.85, warm=.2, sat=.8), power=dict(src='power', ev=.92, warm=.15, sat=.78, con=1.08, mask='power', bg=(.40, .30, .235)))
     for k in sys.argv[1:] or S: grade(f'c/{k}.png', **S[k])
