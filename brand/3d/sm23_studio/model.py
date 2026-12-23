@@ -32,8 +32,13 @@ def sdf(x,y,z):
     k=np.maximum(step(3.5,8,z),.02)
     base=smin(lo,up,1.8*k)
     r=np.sqrt((x-BX)**2+y**2)
-    base=smax(base,-np.maximum(r-7.6,7.35-z),.5)
-    return smax(smin(bd,base,4.4*k),.5-z,.3)
+    res=smax(smin(bd,base,4.4*k),.5-z,.3)
+    # гнездо чаши по refs/10, 11, 12, 19: прямая стенка, плоское дно, глубина 2,7 см, три байонетных замка через 120 градусов
+    res=smax(res,-np.maximum(np.maximum(r-7.6,5.6-z),z-12),.16); an=np.degrees(np.arctan2(y,x-BX))
+    for a0 in (66,186,306):
+        d=(an-a0+180)%360-180; w=np.radians(np.abs(d)-10.5)*r; res=smax(res,-np.maximum(np.maximum(r-8.12,w),np.maximum(6.0-z,z-12)),.10)      # вход: вырез до верха
+        d2=(an-a0-22+180)%360-180; w2=np.radians(np.abs(d2)-13)*r; res=smax(res,-np.maximum(np.maximum(r-8.12,w2),np.maximum(6.0-z,z-7.45)),.10)   # ход под кромкой
+    return res
 def body():
     from skimage.measure import marching_cubes
     h=.17; X=np.arange(-22.5,22.5,h,dtype=np.float32); Y=np.arange(-11.5,11.5,h,dtype=np.float32); Z=np.arange(-.3,43.4,h,dtype=np.float32)
@@ -227,7 +232,7 @@ def build():
     pr=[(0,8.35),(6.0,8.35)]+pr+[(R+.03,24),(R+.05,27.1)]
     lathe('bowl',pr,steel,(BX,0,0),n=256); lathe('bowl_in',[(max(r-.12,0),h+.12) for r,h in pr],inner,(BX,0,0),n=256)
     tube('rim',[(BX+(R+.1)*math.cos(a),(R+.1)*math.sin(a),27.15) for a in np.linspace(0,2*math.pi,257)[:-1]],.2,steel,True)
-    lathe('foot',fil([(6.9,7.2),(6.9,8.1),(6.3,8.6)],.2),dark,(BX,0,0))
+    lathe('foot',fil([(6.9,5.75),(6.9,8.1),(6.3,8.6)],.2),dark,(BX,0,0))
     for s in (-1,1):   # две горизонтальные ручки под ободом
         hw=math.radians(36); zc=24.0; ax=s*math.pi/2; q=[]
         for u in np.linspace(-1,1,41):
