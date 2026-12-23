@@ -11,7 +11,7 @@ def rng(N,L,src,a,b,lo,hi,smooth=False):
     r=nd(N,'MapRange',{1:a,2:b,3:lo,4:hi}); r.interpolation_type='SMOOTHSTEP' if smooth else 'LINEAR'; L.new(src,r.inputs[0]); return r.outputs[0]
 def paint():
     """матовая порошковая краска: мелкое зерно, металлическая искра, шагрень; вдали зерно гасится, чтобы не рябило"""
-    m,N,L=nodes('graphite'); N.clear(); o=nd(N,'OutputMaterial'); b=nd(N,'BsdfPrincipled',{'Metallic':.32,'Specular IOR Level':.42}); L.new(b.outputs[0],o.inputs[0])
+    m,N,L=nodes('graphite'); N.clear(); o=nd(N,'OutputMaterial'); b=nd(N,'BsdfPrincipled',{'Metallic':.48,'Specular IOR Level':.5}); L.new(b.outputs[0],o.inputs[0])
     g=nd(N,'NewGeometry').outputs['Position']; cd=nd(N,'CameraData').outputs['View Distance']; near=rng(N,L,cd,38,130,1,.0,True)
     n=nd(N,'TexNoise',{'Scale':30,'Detail':2.5,'Roughness':.62}); L.new(g,n.inputs[0]); pe=nd(N,'TexNoise',{'Scale':5.5,'Detail':1}); L.new(g,pe.inputs[0])
     s1=nd(N,'Math',operation='MULTIPLY'); L.new(near,s1.inputs[0]); s1.inputs[1].default_value=.55
@@ -21,9 +21,9 @@ def paint():
     fl=rng(N,L,sp.outputs[0],.80,1,0,1); f2=nd(N,'Math',operation='MULTIPLY'); L.new(fl,f2.inputs[0]); L.new(near,f2.inputs[1])
     x=nd(N,'Mix',data_type='RGBA'); L.new(f2.outputs[0],x.inputs[0]); x.inputs[6].default_value=(.0300,.0292,.0284,1); x.inputs[7].default_value=(.066,.063,.060,1); 
     # зерно покрупнее для общих планов: на макро уступает мелкому, поэтому мат виден с любого расстояния
-    far=rng(N,L,cd,45,125,.0,1,True); q=nd(N,'TexNoise',{'Scale':6.0,'Detail':3,'Roughness':.75}); L.new(g,q.inputs[0]); k=rng(N,L,q.outputs[0],.34,.66,.45,1.75); mk=nd(N,'Mix',data_type='FLOAT'); L.new(far,mk.inputs[0]); mk.inputs[2].default_value=1; L.new(k,mk.inputs[3]); vm=nd(N,'VectorMath',operation='SCALE'); L.new(x.outputs[2],vm.inputs[0]); L.new(mk.outputs[0],vm.inputs[3]); L.new(vm.outputs[0],b.inputs['Base Color'])
-    s2=nd(N,'Math',operation='MULTIPLY'); L.new(far,s2.inputs[0]); s2.inputs[1].default_value=.75; b3=nd(N,'Bump',{'Distance':.034}); L.new(s2.outputs[0],b3.inputs['Strength']); L.new(q.outputs[0],b3.inputs['Height']); L.new(b2.outputs[0],b3.inputs['Normal']); L.new(b3.outputs[0],b.inputs['Normal'])
-    r=nd(N,'TexNoise',{'Scale':.4,'Detail':4}); L.new(g,r.inputs[0]); L.new(rng(N,L,r.outputs[0],.3,.7,.53,.61),b.inputs['Roughness'])
+    far=rng(N,L,cd,45,125,.0,1,True); q=nd(N,'TexNoise',{'Scale':7.5,'Detail':3,'Roughness':.72}); L.new(g,q.inputs[0]); k=rng(N,L,q.outputs[0],.34,.66,.74,1.30); mk=nd(N,'Mix',data_type='FLOAT'); L.new(far,mk.inputs[0]); mk.inputs[2].default_value=1; L.new(k,mk.inputs[3]); vm=nd(N,'VectorMath',operation='SCALE'); L.new(x.outputs[2],vm.inputs[0]); L.new(mk.outputs[0],vm.inputs[3]); L.new(vm.outputs[0],b.inputs['Base Color'])
+    s2=nd(N,'Math',operation='MULTIPLY'); L.new(far,s2.inputs[0]); s2.inputs[1].default_value=.42; b3=nd(N,'Bump',{'Distance':.022}); L.new(s2.outputs[0],b3.inputs['Strength']); L.new(q.outputs[0],b3.inputs['Height']); L.new(b2.outputs[0],b3.inputs['Normal']); L.new(b3.outputs[0],b.inputs['Normal'])
+    r=nd(N,'TexNoise',{'Scale':.4,'Detail':4}); L.new(g,r.inputs[0]); L.new(rng(N,L,r.outputs[0],.3,.7,.43,.49),b.inputs['Roughness'])
 def loft(name,prof,m,loc,n=14):
     """рамка: контуры со скруглением (ширина,высота,радиус,вынос) -> гладкая поверхность"""
     R=[[(x,-z,y) for x,y in rr2(0,0,w,h,r,n)] for w,h,r,z in prof]; k=len(R[0]); vs=[(p[0]+loc[0],p[1]+loc[1],p[2]+loc[2]) for q in R for p in q]
@@ -110,15 +110,15 @@ def lever():
     lz('lever_hole',[(.70,1.50),(.70,1.575),(.66,1.61),(0,1.625)],m,at,'-Y',96,0,35)
 def bowl():
     """чаша: шлифованная нержавейка — круговые риски, штрихи разной матовости, лёгкая волна штамповки"""
-    for name,ro,st in (('bowl',(.13,.24),.13),('bowl_in',(.24,.40),.25)):
-        m,N,L=nodes('brushed_'+name); b=N['Principled BSDF']; b.inputs['Metallic'].default_value=1; b.inputs['Base Color'].default_value=(.77,.77,.765,1); b.inputs['Anisotropic'].default_value=.55; t=nd(N,'Tangent'); t.direction_type='RADIAL'; t.axis='Z'; L.new(t.outputs[0],b.inputs['Tangent'])
+    for name,ro,st in (('bowl',(.060,.100),.022),('bowl_in',(.20,.30),.10)):
+        m,N,L=nodes('brushed_'+name); b=N['Principled BSDF']; b.inputs['Metallic'].default_value=1; b.inputs['Base Color'].default_value=(.77,.77,.765,1); b.inputs['Anisotropic'].default_value=.30; t=nd(N,'Tangent'); t.direction_type='RADIAL'; t.axis='Z'; L.new(t.outputs[0],b.inputs['Tangent'])
         g=nd(N,'NewGeometry').outputs['Position']; sb=nd(N,'VectorMath',operation='SUBTRACT'); sb.inputs[1].default_value=(M.BX,0,0); L.new(g,sb.inputs[0]); sp=nd(N,'SeparateXYZ'); L.new(sb.outputs[0],sp.inputs[0]); a=nd(N,'Math',operation='ARCTAN2'); L.new(sp.outputs[1],a.inputs[0]); L.new(sp.outputs[0],a.inputs[1])
         def streak(sa,sz,det):
             c=nd(N,'CombineXYZ'); z=nd(N,'Math',operation='MULTIPLY'); z.inputs[1].default_value=sz; L.new(sp.outputs[2],z.inputs[0]); L.new(z.outputs[0],c.inputs[2])
             for i,f in enumerate(('COSINE','SINE')): q=nd(N,'Math',operation=f); L.new(a.outputs[0],q.inputs[0]); w=nd(N,'Math',operation='MULTIPLY'); w.inputs[1].default_value=sa; L.new(q.outputs[0],w.inputs[0]); L.new(w.outputs[0],c.inputs[i])
             n=nd(N,'TexNoise',{'Scale':1,'Detail':det,'Roughness':.7}); L.new(c.outputs[0],n.inputs[0]); return n.outputs[0]
-        s1,s2=streak(2.6,14,4),streak(1.6,1.5,2); L.new(rng(N,L,s1,.35,.65,*ro),b.inputs['Roughness'])
-        v=rng(N,L,s1,.33,.67,.84,1.08); vm=nd(N,'VectorMath',operation='SCALE'); vm.inputs[0].default_value=(.77,.77,.765); L.new(v,vm.inputs[3]); L.new(vm.outputs[0],b.inputs['Base Color'])
+        s1,s2=streak(1.6,17,4),streak(1.6,1.5,2); L.new(rng(N,L,s1,.35,.65,*ro),b.inputs['Roughness'])
+        v=rng(N,L,s1,.33,.67,.955,1.02); vm=nd(N,'VectorMath',operation='SCALE'); vm.inputs[0].default_value=(.77,.77,.765); L.new(v,vm.inputs[3]); L.new(vm.outputs[0],b.inputs['Base Color'])
         b1=nd(N,'Bump',{'Strength':st,'Distance':.012}); L.new(s1,b1.inputs['Height']); b2=nd(N,'Bump',{'Strength':.4,'Distance':.03}); L.new(s2,b2.inputs['Height']); L.new(b2.outputs[0],b1.inputs['Normal']); L.new(b1.outputs[0],b.inputs['Normal'])
         bpy.data.objects[name].data.materials[0]=m
 def apply(): paint(); bowl(); display(); knob(); lever()
