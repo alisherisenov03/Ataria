@@ -200,7 +200,8 @@ def visitors_text(s):
         return s.q(f"select count(distinct vid) n from hits where owner=0 and {cond}", *a)[0]["n"]
     out = ["Посетители (без вас и роботов):",
            f"• сегодня — {uniq('day=?', today)} чел., вчера — {uniq('day=?', yday)}, за 7 дней — {uniq('day>=?', week)}",
-           f"• нажали «Написать Qaz» за 7 дней — {uniq('day>=? and kind=?', week, 'wa')}, открыли приложение — {uniq('day>=? and kind=?', week, 'app')}"]
+           f"• нажали «Написать Qaz» за 7 дней — {uniq('day>=? and kind=?', week, 'wa')}, открыли приложение — {uniq('day>=? and kind=?', week, 'app')}",
+           f"• в приложении за 7 дней: начали пробовать — {uniq('day>=? and kind=?', week, 'try')}, записали первую трату — {uniq('day>=? and kind=?', week, 'first')}"]
     src = s.q("select src, count(*) n from (select vid, (select h2.src from hits h2 where h2.vid=h.vid and h2.owner=0 and h2.src!='' "
               "order by h2.id limit 1) src from hits h where owner=0 and day>=? group by vid) where src is not null group by src order by n desc", week)
     if src:
@@ -374,7 +375,7 @@ class H(BaseHTTPRequestHandler):
             except ValueError:
                 d = {}
             vid = re.sub(r"[^0-9a-z]", "", str(d.get("vid") or ""))[:24]
-            kind = d.get("kind") if d.get("kind") in ("view", "wa", "app") else "view"
+            kind = d.get("kind") if d.get("kind") in ("view", "wa", "app", "try", "first") else "view"
             if vid and not BOT_UA.search(ua):
                 ref = str(d.get("ref") or "")[:200]
                 now = datetime.utcnow() + KZ

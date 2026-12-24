@@ -55,6 +55,7 @@ h1{font-size:22px}h2{font-size:16px}
 .jar .body i{position:absolute;left:3px;right:3px;bottom:3px;border-radius:12px;background:var(--jade)}
 .jar .art{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:-4px 0 2px}
 .tryit{display:flex;flex-wrap:wrap;gap:8px}.tryit button{min-height:44px;border:1.5px solid #3A4C72;border-radius:22px;padding:0 14px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.walink{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .art.emo{display:grid;place-items:center;font-size:56px;line-height:1;background:linear-gradient(160deg,#DDF3EA,#C3E6DA)}
 .guess{display:flex;align-items:center;gap:12px;background:#EEF7F3;border-radius:16px;padding:8px}.guess[hidden]{display:none}
 .guess .art{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;flex:none}.guess .art.emo{font-size:36px}
@@ -205,6 +206,7 @@ main.enter{animation:in-r .34s var(--ease) both}main.enter.rev{animation-name:in
 </style>
 </head>
 <body>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', {value: new Proxy(m, {get: (t, k) => k === 'getItem' ? x => t[x] ?? null : k === 'setItem' ? (x, v) => { t[x] = String(v); } : k === 'removeItem' ? x => { delete t[x]; } : t[k]})}); }</script>
 <div class="app">
   <header class="ah" id="head"></header>
   <main id="main"></main>
@@ -229,14 +231,14 @@ let TOK = (() => {
 })();
 const uid = qs.get('user') || localStorage.tameruUser || (localStorage.tameruUser = 'app-' + Math.random().toString(36).slice(2, 8));
 localStorage.tameruUser = uid;
-let WA_NUMBER = ''; // номер Qaz в WhatsApp: сервер отдаёт его, только когда бот подключён
+let WA_NUMBER = '77085000123'; // номер Qaz в WhatsApp: сервер отдаёт его, только когда бот подключён
 const qhit = kind => { try {  // счётчик посетителей Qazna: без cookies, только случайный номер браузера
   let v = localStorage.qaznaVid; if (!v) { v = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); localStorage.qaznaVid = v; }
   const q = new URLSearchParams(location.search), ref = document.referrer && new URL(document.referrer).origin !== location.origin ? document.referrer : '';
   navigator.sendBeacon('/api/hit', JSON.stringify({vid: v, kind, path: location.pathname, ref, utm: q.get('utm_source') || '', owner: localStorage.qaznaAdmin || localStorage.qaznaOwner ? 1 : 0}));
 } catch (e) {} };
 qhit('app');
-fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { HERO3D = !!c.hero3d; if (c.wa) WA_NUMBER = c.wa; if (c.wa || HERO3D) render(); }).catch(() => {});
+fetch('/api/config?from=app' + (qs.get('utm_source') ? '&' + ['utm_source','utm_medium','utm_campaign'].map(k => k + '=' + encodeURIComponent(qs.get(k) || '')).join('&') : '')).then(r => r.json()).then(c => { const old = WA_NUMBER; HERO3D = !!c.hero3d; WA_NUMBER = c.wa || ''; if (WA_NUMBER !== old || (HERO3D && !LOGIN)) render(); }).catch(() => {});
 // иконка на главном экране (на iPhone у неё своё хранилище) открывает приложение сразу со входом
 const setManifest = () => { const l = document.querySelector('link[rel=manifest]'); if (l && TOK) l.href = '/manifest.webmanifest?t=' + encodeURIComponent(TOK); };
 setManifest();
@@ -270,7 +272,7 @@ async function api(path, body) {
   if (body !== undefined && !raw) headers['Content-Type'] = 'application/json';
   if (raw && body.type) headers['Content-Type'] = body.type;
   const r = await fetch(url, {method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body)});
-  if (r.status === 401) { LOGIN = true; render(); throw new Error('login'); }
+  if (r.status === 401) { if (!LOGIN) { LOGIN = true; render(); } throw new Error('login'); }
   return r.json();
 }
 
@@ -387,7 +389,7 @@ async function load() {
   } catch (e) {
     if (!LOGIN) { OFF = true; S = S || JSON.parse(localStorage.qaznaState || 'null'); }
   }
-  render();
+  if (!(LOGIN && $('#sn'))) render();  // не стираем то, что новый человек уже печатает
 }
 // уведомления Qaz: напоминания, советы, новости о приглашённых друзьях
 let unread = 0;
@@ -748,14 +750,18 @@ function loginCard() {
     <div class="tip">Откройте приложение на телефоне, где уже ведёте бюджет: «Я» → «Вход с другого устройства» — получите новую ссылку.${WA_NUMBER ? ' Или напишите Qaz в WhatsApp слово «вход».' : ''}</div>
     <button class="ghost" type="button" onclick="localStorage.removeItem('qaznaToken');TOK='';render()">Начать заново с новым аккаунтом</button></div>`;
   const ref = localStorage.qaznaRef;
-  // без анкеты: первая трата записывается сразу, имя и WhatsApp можно добавить потом
-  return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Попробуйте прямо сейчас</div><label for="sn" style="display:block;font-size:20px;line-height:1.3;font-family:Unbounded,sans-serif">На что вы сегодня потратили?</label></div><img src="/brand/qaz-joy.png" alt=""></div>
-    <input id="sn" required maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="такси 2000" style="height:56px;border:0;border-radius:14px;padding:0 16px;font:600 18px Inter,sans-serif;color:var(--ink)">
-    <div class="tryit">${['такси 2000', 'продукты 4500', 'кофе 1200'].map(t => `<button type="button" onclick="$('#sn').value='${t}'">${t}</button>`).join('')}</div>
-    <button class="go" id="sgo">Записать трату</button>
+  // реклама обещает «бюджет прямо в WhatsApp» — эта кнопка первая; рядом можно попробовать сразу, без анкеты
+  return `<form class="hero" onsubmit="signup(event)"><div class="hh"><div><div class="lbl">Qaz — помощник по деньгам</div><div style="font-size:20px;line-height:1.3;font-family:Unbounded,sans-serif">Бюджет прямо в&nbsp;WhatsApp</div></div><img src="/brand/qaz-joy.webp" width="90" height="90" alt=""></div>
+    <p style="margin:0;font-size:15px;line-height:1.45;color:#E4EAF4">Пишете «такси 2000» — Qaz записывает и считает, сколько можно тратить до зарплаты.</p>
+    ${WA_NUMBER ? `<a class="go walink" onclick="qhit('wa')" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Привет, Qaz!')}">Написать Qaz в WhatsApp</a>` : ''}
+    <label for="sn" style="font-size:14px;color:#9FE3C9;margin-top:4px">${WA_NUMBER ? 'Или попробуйте прямо здесь' : 'Попробуйте прямо здесь'}: на что вы сегодня потратили?</label>
+    <div style="display:flex;gap:8px"><input id="sn" required maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="такси 2000" onfocus="tried()" style="flex:1;min-width:0;height:52px;border:0;border-radius:14px;padding:0 14px;font:600 17px Inter,sans-serif;color:var(--ink)"><button class="ghost" id="sgo" style="height:52px;flex:none;margin:0;padding:0 16px">Записать</button></div>
+    <div class="tryit">${['такси 2000', 'продукты 4500', 'кофе 1200'].map(t => `<button type="button" onclick="tried();$('#sn').value='${t}'">${t}</button>`).join('')}</div>
     <p class="note" style="color:#C9D3E6;margin:0">${ref ? 'Вас пригласил друг. ' : ''}Без анкеты и доступа к банку. Первые 3 дня всё бесплатно, дальше Plus от 1&nbsp;999&nbsp;₸ в&nbsp;месяц.</p>
     <p class="note" style="color:#C9D3E6;margin:0">${WA_NUMBER ? `Уже пользуетесь Qaz? <a style="color:#9FE3C9;display:inline-block;padding:6px 0" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('вход')}">Войти через WhatsApp</a>` : 'Уже ведёте бюджет на другом телефоне? Откройте там «Я» → «Вход с другого устройства».'}</p></form>`;
 }
+let TRIED = false;
+const tried = () => { if (!TRIED) { TRIED = true; qhit('try'); } };  // счётчик: человек начал пробовать
 async function signup(e) {
   e.preventDefault(); const b = $('#sgo'), first = $('#sn').value.trim(); if (!first) return;
   b.disabled = true; b.textContent = 'Секунду…';
@@ -763,9 +769,9 @@ async function signup(e) {
     const r = await fetch('/api/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: '', ref: localStorage.qaznaRef || '', had: localStorage.qaznaHad ? 1 : 0})});
     const j = await r.json(); if (!j.token) throw new Error(j.text || 'Не получилось');
     TOK = localStorage.qaznaToken = j.token; localStorage.qaznaHad = '1'; setManifest(); localStorage.removeItem('qaznaRef'); LOGIN = false; S = j.state;
-    chatLog = [{text: 'Сәлем! Я Qaz, помогу вести бюджет.'}]; NEWBIE = true;
+    chatLog = [{text: 'Сәлем! Я Qaz, помогу вести бюджет.'}]; NEWBIE = true; qhit('first');
     go('chat'); await sendMsg(first);
-  } catch (err) { b.disabled = false; b.textContent = 'Записать трату'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
+  } catch (err) { b.disabled = false; b.textContent = 'Записать'; toast(err.message === 'Failed to fetch' ? 'Нет связи. Попробуйте ещё раз.' : err.message); }
 }
 let NEWBIE = false;  // только что записал первую трату: предлагаем следующий шаг
 const nextStep = () => !NEWBIE || !S ? '' : `<div class="card" style="gap:10px"><h2>Что дальше?</h2>
@@ -1064,6 +1070,7 @@ if (TABS.includes(want)) tab = want;
 addEventListener('hashchange', () => { const w = location.hash.slice(1); if (TABS.includes(w)) go(w); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
+if (!TOK && !localStorage.qaznaState) { LOGIN = true; render(); }  // новый человек видит экран сразу, не дожидаясь сервера
 load().then(() => { flush(); poll(); if (!chatLog.length && S && S.history && S.history.length) chatLog = S.history.map(m => ({me: m.me, text: m.text})); if (!chatLog.length && !LOGIN) chatLog.push({text: `Сәлем${S && S.name ? ', ' + S.name : ''}! Я Qaz. Пишите траты, например «продукты 4500», или спросите «сколько можно тратить».`}); });
 if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
