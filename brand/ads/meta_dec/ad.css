@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap');
+*{margin:0;box-sizing:border-box}body{font-family:Montserrat,Arial,sans-serif}
+.c{position:relative;overflow:hidden;background:#d9d3cc url(product.jpg) center/cover no-repeat;color:#1c1a18}
+.top{position:absolute;left:70px;right:70px}
+h1{font-weight:900;line-height:1.02;letter-spacing:-1px}
+.sub{font-weight:600;margin-top:22px;color:#3a352f}
+.badge{position:absolute;left:70px;display:inline-flex;flex-direction:column;background:#1c1a18;color:#fff;border-radius:22px;padding:24px 32px}
+.badge b{font-size:44px;font-weight:900;color:#e7c07a}.badge span{font-size:24px;font-weight:600;margin-top:6px}
+.chips{position:absolute;right:60px;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.chip{background:rgba(255,255,255,.88);border-radius:40px;padding:12px 24px;font-weight:700;font-size:24px}
+.ai{position:absolute;right:24px;bottom:16px;font-size:16px;color:rgba(0,0,0,.45);font-weight:500}
