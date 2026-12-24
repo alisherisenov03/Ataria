@@ -1,5 +1,5 @@
 """Подписи и логотип поверх кадров. python captions.py IN OUT"""
-import os,sys,math,json; import numpy as np; from PIL import Image,ImageDraw,ImageFont; from timeline import CAPTIONS,LOGO,TOTAL
+import os,sys,math,json; import numpy as np; from PIL import Image,ImageDraw,ImageFont; from timeline import CAPTIONS,LOGO,TOTAL,speed
 H=os.path.dirname(os.path.abspath(__file__)); TEN=os.path.join(H,'../../product/sm23/kaspi_cards/v4_новый_год/_src/fonts/TenorSans.ttf'); BE=(244,241,236); FD=8
 def al(f,a,b): k=min((f-a)/FD,(b-f)/FD,1.0); return 0 if k<=0 else .5-.5*math.cos(math.pi*k)
 TR=json.load(open(os.path.join(H,'track.json'))); PX=300   # форма корпуса и камера; PX — точек текста на сантиметр
@@ -14,9 +14,9 @@ def decal(t,cx=13.4,z0=23.55):
     ln(p,0,1.0,.12,6.2); ln(q,1.42,.62,.10,6.2)
     A=np.asarray(M,float)/255; X,Z=np.meshgrid(cx-W/2/PX+np.arange(W)/PX,z0-np.arange(h)/PX)
     return A.ravel(),np.stack([X,np.interp(X,TR['xs'],TR['ys'])-.01,Z,np.ones_like(X)]).reshape(4,-1)
-def put(im,D,f,op=1,sh=.22,n=5):
+def put(im,D,f,op=1,n=5):
     """Проекция точек через камеру кадра; n положений внутри выдержки дают ту же смазку, что в рендере."""
-    A,X=D; W,HH=im.size; P=lambda g:np.array(TR['P'][str(g)]).reshape(3,4); acc=np.zeros(W*HH)
+    A,X=D; W,HH=im.size; sh=.22/speed(f); P=lambda g:np.array(TR['P'][str(g)]).reshape(3,4); acc=np.zeros(W*HH)
     for u in np.linspace(-sh/2,sh/2,n):
         M=P(f)+(P(f+1)-P(f) if u>0 else P(f)-P(f-1))*u; x,y,w=M@X; x=(x/w*.5+.5)*W; y=(.5-y/w*.5)*HH; ok=(x>=0)&(x<W)&(y>=0)&(y<HH); i=y[ok].astype(int)*W+x[ok].astype(int)
         s=np.bincount(i,A[ok],W*HH); c=np.bincount(i,minlength=W*HH); acc+=s/np.maximum(c,1)/n
@@ -27,6 +27,9 @@ def text(L,t,cy,size,tr,a,rise,cx=.5):
         p,q=t.split('\n'); W=L.width; f=ImageFont.truetype(TEN,size); d=ImageDraw.Draw(L); w=max(sum(d.textlength(c,font=f)+size*tr for c in x) for x in (p,q))
         cx=min(max(cx,(w/2+W*.05)/W),1-(w/2+W*.05)/W); line(L,p,cy,size,tr,a,rise,cx,False); return line(L,q,cy+size*1.75,size,tr,a,rise,cx,True)
     line(L,t,cy,size,tr,a,rise,cx,True)
+def fit(t,W,m=.86,hi=.042):
+    # крупно, но с полями: самая длинная строка не шире m кадра
+    f=ImageFont.truetype(TEN,200); w=max(sum(f.getlength(c)+40 for c in x)-40 for x in t.split('\n'))/200; return int(W*min(hi,m/w))
 def line(L,t,cy,size,tr,a,rise,cx,rule):
     # мягкая тень под текстом, чтобы читался поверх металла
     from PIL import ImageFilter
@@ -46,7 +49,7 @@ def main(s,o):
             k=al(f,a,b)
             if cy=='disp':
                 if a<=f<b: DC=DC or decal(t.upper()); im=put(im,DC,f,.5-.5*math.cos(math.pi*min(1,(b-f)/10)))      # появляется сразу, гаснет у верхнего края
-            elif k: text(L,t.upper(),HH*cy,int(W*(.041 if '\n' in t else .034)),.20,k,(1-k)*HH*.006)
+            elif k: text(L,t.upper(),HH*cy,fit(t.upper(),W),.20,k,(1-k)*HH*.006)
         k=al(f,LOGO[0],LOGO[1]+30)
         if k>0: w=int(W*.42); q=lg.resize((w,int(lg.height*w/lg.width)),Image.LANCZOS); q.putalpha(q.split()[3].point(lambda v:int(v*k))); L.alpha_composite(q,((W-w)//2,int(HH*.105)))
         im.alpha_composite(L); im.convert('RGB').save(f'{o}/f{f:04d}.png',compress_level=1)

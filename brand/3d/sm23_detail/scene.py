@@ -53,9 +53,9 @@ def setup():
     return sc,co,Lg
 ENERGY=dict(key=150000,fill=62000,rimL=120000,rimR=110000,top=120000,front=52000,low=14000)
 OFFX=M.BX+2.9
-def pose(f,co,L):
-    F=f; f=F-TL.SH
-    loc,tg,lens,A,az,d=TL.cam(F); co.location=loc; look(co,tg); c=co.data; c.lens=lens; c.dof.aperture_fstop=.001*lens/A
+def pose(n,co,L):
+    C=TL.F_(n); F=TL.old(C); f=F-TL.SH      # n — кадр ролика, C — путь камеры, F/f — разборка
+    loc,tg,lens,A,az,d=TL.cam(C); co.location=loc; look(co,tg); c=co.data; c.lens=lens; c.dof.aperture_fstop=.001*lens/A
     near=1-ease((d-60)/60); foc=d-(1-near)*(2+6*(1-ease((F-270)/30)+ease((F-545)/40))); c.dof.focus_distance=foc
     a=math.radians(az)-math.pi/2; T=Vector((tg[0]*.6,tg[1]*.6,max(20,tg[2])))
     for n,da,rr,z in (('key',-52,120,38),('fill',46,120,16),('rimL',-146,112,26),('rimR',146,112,26),('front',-8,200,22),('low',0,110,-19)):
@@ -70,7 +70,7 @@ def pose(f,co,L):
     on=ease((F-100)/26); lit=ease((F-34)/14); ringl=ease((F-102)/20)
     O['G_knob'].rotation_euler[1]=math.radians(40*on); O['G_lever'].rotation_euler[1]=math.radians(26*(ease((F-268)/20)-ease((F-572)/14)))      # замок головы открывается перед разбором
     # кинематика: 13/39, 14/53, водило/сателлит
-    r=max(0,F-108)*9; R=math.radians(r*3); O['G_rotor'].rotation_euler[0]=R; lay=R*13/39; O['G_lay'].rotation_euler[2]=lay; big=-lay*14/53; O['G_big'].rotation_euler[2]=big; O['G_carrier'].rotation_euler[2]=big if False else 0
+    r=max(0,C-108)*9; R=math.radians(r*3); O['G_rotor'].rotation_euler[0]=R; lay=R*13/39; O['G_lay'].rotation_euler[2]=lay; big=-lay*14/53; O['G_big'].rotation_euler[2]=big; O['G_carrier'].rotation_euler[2]=big if False else 0
     # насадки
     kb=TL.amount('bowl',f); bo=Vector((-2,-20,0))*kb; up=seg(f,244,268)-seg(f,454,476)
     w0=Vector((OFFX,0,27.7))+bo; ws=Vector((OFFX-2,-20,48.5)); wt=Vector((0,-46,50)); s=seg(f,400,428)-seg(f,438+14,470)
@@ -85,6 +85,7 @@ def pose(f,co,L):
     hid=TL.amount('cap',f)<=0                                      # закрытый корпус: начинку не считаем
     for g in ('motor','rotor','lay','big','pcb','pot'):
         for q in O['G_'+g].children: q.hide_render=hid
+def shut(F): return (.22+.10*TL.ease((F-140)/30))*(1-.75*(TL.ease((F-414)/14)-TL.ease((F-500)/14)))      # выдержка в долях пути камеры
 def cfg(sc,W,spp):
     r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=W*16//9; r.resolution_percentage=100; r.fps=TL.FPS; r.use_persistent_data=True; y=sc.cycles; y.device='CPU'
     y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=float(os.environ.get('TH','.04')); y.adaptive_min_samples=int(os.environ.get('MN','0')); y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=int(os.environ.get('MB','7')); y.glossy_bounces=min(5,int(os.environ.get('MB','7'))); y.transmission_bounces=4; y.transparent_max_bounces=10; y.diffuse_bounces=int(os.environ.get('DB','2')); y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6; y.blur_glossy=.4; r.use_motion_blur=True; r.motion_blur_shutter=.38
@@ -108,4 +109,4 @@ if __name__=='__main__':
     for f in fr:
         p=os.path.abspath(f'{A[2]}/f{f:04d}.png')
         if A[1]!='still' and os.path.exists(p): continue
-        pose(f,co,L); sc.frame_set(f); sc.render.motion_blur_shutter=(.22+.10*TL.ease((f-140)/30))*(1-.75*(TL.ease((f-414)/14)-TL.ease((f-462)/14))); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()
+        pose(f,co,L); sc.frame_set(f); sc.render.motion_blur_shutter=shut(TL.F_(f))/TL.speed(f); sc.render.filepath=p; bpy.ops.render.render(write_still=True); print('FRAME',f,round(__import__('time').time()-T0,1),flush=True); T0=__import__('time').time()
