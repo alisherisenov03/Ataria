@@ -9,6 +9,8 @@ description: Use when a decision depends on the market, season or economy for AT
 
 Ориентир владельца, KitchenAid (деньги, цены, магазины, соцсети, что берём): `brand/strategy/KitchenAid_разбор_бизнеса.md`.
 
+**План развития на 2027** (города, точки, количество, стенд, коробка, крышка, новые детали): `brand/strategy/План_развития_как_KitchenAid.md`.
+
 ## Картина
 | Факт | Что делать |
 |---|---|
