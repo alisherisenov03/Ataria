@@ -9,7 +9,7 @@ import proba as pr
 lerp=scene.lerp; ez=pr.ez
 TENT=float(os.environ.get('TENT','.10'))
 ZA,ZB=map(float,os.environ.get('ZZ','-260,60').split(','))
-LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108,'logo':54,'lever':48,'rise':132}
+LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108,'logo':54,'lever':48,'rise':132,'orbit':216,'slicer':42}
 def build():
     global sc,co,L,W,PL,BN,G,TOP,O
     rb=room.build; RM=[]
@@ -92,6 +92,7 @@ def pose(s,f):
     elif s=='roller': show('roller'); product(f,n,(48.6,-31),3.4,-74,-50,38,34,24,17,8,(46.5,-36,4),off=(-.04,.14),key=1.9,rim=1.2)
     elif s=='grinder':
         show('grinder'); g_=O['grinder']; bpy.context.view_layer.update(); g_.location.z-=min((c.matrix_world@Vector(b)).z for c in G['grinder'] for b in c.bound_box); product(f,n,(-38,10),14.6,-128,-98,50,46,9,6,7,(-39,5.5,9),off=(.05,.05))
+    elif s=='slicer': show('slicer'); product(f,n,(27.5,-14),15.0,-118,-90,50,46,9,6,7,(27,-22,13),off=(.05,.05),glo=.33,key=1.1)
     elif s=='jar': show('jar'); product(f,n,(41.5,-9),17.2,-112,-84,54,49,7,5,7,(41.5,-15.5,14),off=(.0,.0),glo=.42,gain=.30,key=.8)
     elif s=='pan':   # проезд вдоль всех насадок, комбайн мягко за ними
         show(*[k for k in G if k!='spin']); e=.8*t+.2*ez(t); x=lerp(-31,45,e); H=lerp(33,37,e); r_=H*70/36; h=math.radians(lerp(-101,-82,e)); at=(x,-30,lerp(10.5,9.5,e)); loc=(x+r_*math.cos(h),-30+r_*math.sin(h),lerp(17,22,e)); cam(f,loc,at,70,(x,lerp(-36.5,-37,e),7),6.3); glow(at,(at[0],-140,22),(lerp(-.25,.25,1-e),.10),.34,.26)
@@ -113,6 +114,13 @@ def pose(s,f):
         show('mixer'); e=.55*t+.45*ez(t); h=math.radians(lerp(-60,-77,e)); r=lerp(236,250,e); at=(0,-1,lerp(22.5,24,e)); cam(f,(r*math.cos(h),r*math.sin(h),lerp(18,52,e)),at,85,(4,-10,20),8,.8); a,b,c=ez(f/26),ez((f-40)/8),ez((f-52)/34)
         glow(at,(.24*r,-.95*r,30),(.0,.04),lerp(.20,.28,c),.05*a+.30*c)
         S('rimL',(-95,60,62),(0,0,24),170000*a,(1,.80,.56),18,100); S('rimR',(98,62,60),(0,0,24),170000*a,WARM,18,100); S('top',(0,6,125),(0,0,24),80000*c,(1,.93,.84),100,40,120); S('key',(-95,-100,62),(0,-6,20),80000*c,(1,.96,.92),40,120); S('fill',(105,-90,40),(6,0,20),60000*c,(.90,.95,1),30,120); S('sweep',(lerp(95,-80,ez((f-52)/50)),-105,64),(0,-8,24),90000*c,(1,.95,.88),9,120,100); S('wall',(0,0,-500),at,0); lit=b; kn=80*ez((f-34)/12); BN['tent'].inputs[1].default_value=2*TENT*(.06*a+.94*c); BN['rx'].inputs[1].default_value=-800; BN['rx'].inputs[2].default_value=420
+    elif s=='orbit':  # одним куском: от чаши с венчиком вокруг комбайна к общему плану
+        show('mixer'); e=.7*t+.3*ez(t); h=math.radians(lerp(-150,-52,e)); k=ez(t*1.25-.1); r=lerp(120,262,k); at=(lerp(-9,-.5,k),-1,lerp(20.5,24,k)); cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),lerp(38,50,k)),at,85,(lerp(-14,2,k),lerp(-6,-9,k),20),lerp(6,8,k)); glow(at,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),38),(.0,.05),lerp(.34,.28,k),.30)
+        a=math.degrees(h); S('rimL',ring((0,0),a-142,112,62),(0,0,24),160000,(1,.80,.56),18,100); S('rimR',ring((0,0),a+140,112,62),(0,0,24),160000,WARM,18,100); S('top',(0,6,125),(0,0,24),76000,(1,.93,.84),100,40,120); S('key',ring((0,0),a-48,138,62),(0,-4,20),82000,(1,.96,.92),40,120); S('fill',ring((0,0),a+52,138,40),(4,0,20),50000,(.90,.95,1),30,120); S('sweep',ring((0,0),a+lerp(-70,70,ez((t*2.2)%1)),128,64),(0,-6,24),70000*math.sin(math.pi*((t*2.2)%1)),(1,.95,.88),9,120,100); S('wall',(0,0,-500),at,0)
+        BN['rx'].inputs[1].default_value=-900; BN['rx'].inputs[2].default_value=-800; BN['tent'].inputs[1].default_value=1.3*TENT; mt=True
+        O['piv_whisk'].rotation_euler[2]=f*math.radians(11)
+        for q in O:
+            if q.name.split('.')[0]=='w': q.rotation_euler[2]=f*math.radians(11) if q.parent is None else 0
     O['piv_knob'].rotation_euler[1]=math.radians(kn); em('m_disp',1.5*lit); em('m_glow',2.0*lit); return mt
 DEPTH=None
 def depth(out):
