@@ -304,6 +304,12 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 r = A.end_plus(qs.get("who")) if qs.get("end") == "1" else A.activate_plus(qs.get("who"), days)
             return self._send(200 if r else 404, r or {"error": "Клиент не найден: проверьте номер или код из профиля"})
+        if p in ("/app", "/kk", "/admin/"):  # адрес без косой черты (так его проверяет Meta) — не 404
+            q = urllib.parse.urlparse(self.path).query
+            self.send_response(301)
+            self.send_header("Location", ("/admin" if p == "/admin/" else p + "/") + ("?" + q if q else ""))
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         if p == "/api/config":  # номер WhatsApp показываем, только когда бот реально подключён
             A.s.visit(qs.get("from") or "site", qs)
             return self._send(200, {"wa": whatsapp.NUMBER if whatsapp.enabled() else "", "hero3d": avatar3d.enabled()})
