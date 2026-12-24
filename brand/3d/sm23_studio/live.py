@@ -9,7 +9,7 @@ import proba as pr
 lerp=scene.lerp; ez=pr.ez
 TENT=float(os.environ.get('TENT','.10'))
 ZA,ZB=map(float,os.environ.get('ZZ','-260,60').split(','))
-LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108}
+LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108,'logo':54,'lever':48,'rise':132}
 def build():
     global sc,co,L,W,PL,BN,G,TOP,O
     rb=room.build; RM=[]
@@ -30,8 +30,8 @@ def build():
         return q
     sg=M('DIVIDE',s.outputs['Value'],100.0); sg.name='s'; e=M('EXPONENT',M('MULTIPLY',M('POWER',sg.outputs[0],1.7).outputs[0],-1.0).outputs[0],0); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.name='col'; mx.inputs[6].default_value=(1,.40,.12,1); mx.inputs[7].default_value=(1,.66,.35,1); K.new(e.outputs[0],mx.inputs[0]); em=N.new('ShaderNodeEmission'); K.new(mx.outputs[2],em.inputs[0]); gn=M('MULTIPLY',e.outputs[0],.2); gn.name='g'; 
     # студийная «палатка»: только в отражениях, чтобы сталь чаши читалась сталью, а не чёрным стеклом
-    lp=N.new('ShaderNodeLightPath'); ge=N.new('ShaderNodeNewGeometry'); sx=N.new('ShaderNodeSeparateXYZ'); K.new(ge.outputs['Position'],sx.inputs[0]); rz=N.new('ShaderNodeMapRange'); rz.interpolation_type='SMOOTHERSTEP'; rz.inputs[1].default_value=ZA; rz.inputs[2].default_value=ZB; K.new(sx.outputs[2],rz.inputs[0]); rx=N.new('ShaderNodeMapRange'); rx.interpolation_type='SMOOTHERSTEP'; rx.inputs[1].default_value=230; rx.inputs[2].default_value=-420; rx.inputs[3].default_value=.04; K.new(sx.outputs[0],rx.inputs[0])
-    tn=M('MULTIPLY',M('MULTIPLY',lp.outputs['Is Glossy Ray'],M('MULTIPLY',rz.outputs[0],rx.outputs[0]).outputs[0]).outputs[0],TENT); K.new(gn.outputs[0],em.inputs[1]); e2=N.new('ShaderNodeEmission'); e2.inputs[0].default_value=(1,.86,.70,1); K.new(tn.outputs[0],e2.inputs[1]); ad=N.new('ShaderNodeAddShader'); K.new(em.outputs[0],ad.inputs[0]); K.new(e2.outputs[0],ad.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); K.new(ad.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'; BN=N
+    lp=N.new('ShaderNodeLightPath'); ge=N.new('ShaderNodeNewGeometry'); sx=N.new('ShaderNodeSeparateXYZ'); K.new(ge.outputs['Position'],sx.inputs[0]); rz=N.new('ShaderNodeMapRange'); rz.interpolation_type='SMOOTHERSTEP'; rz.inputs[1].default_value=ZA; rz.inputs[2].default_value=ZB; K.new(sx.outputs[2],rz.inputs[0]); rx=N.new('ShaderNodeMapRange'); rx.interpolation_type='SMOOTHERSTEP'; rx.inputs[1].default_value=230; rx.inputs[2].default_value=-420; rx.inputs[3].default_value=.04; rx.name='rx'; K.new(sx.outputs[0],rx.inputs[0])
+    tn=M('MULTIPLY',M('MULTIPLY',lp.outputs['Is Glossy Ray'],M('MULTIPLY',rz.outputs[0],rx.outputs[0]).outputs[0]).outputs[0],TENT); tn.name='tent'; K.new(gn.outputs[0],em.inputs[1]); e2=N.new('ShaderNodeEmission'); e2.inputs[0].default_value=(1,.86,.70,1); K.new(tn.outputs[0],e2.inputs[1]); ad=N.new('ShaderNodeAddShader'); K.new(em.outputs[0],ad.inputs[0]); K.new(e2.outputs[0],ad.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); K.new(ad.outputs[0],ou.inputs[0]); m.cycles.emission_sampling='NONE'; BN=N
     # группы предметов
     G={}
     for o in O:
@@ -75,6 +75,7 @@ def product(f,n,c,h,a0,a1,H0,H1,zc0,zc1,F,foc,lens=85,off=(.05,.05),glo=.29,gain
     S('top',(c[0],c[1]+6,115),at,48000,(1,.93,.84),70,40,120); S('key',ring(c,am-62,120,55),at,60000*key,(1,.96,.92),34,110); S('fill',ring(c,am+66,120,32),at,26000*key,(.90,.95,1),26,90)
     s=lerp(-75,75,ez(t*1.15-.05)); S('sweep',ring(c,am+s,110,48),at,70000*swp,(1,.95,.88),9,90,100); S('wall',(0,0,-500),at,0)
 def pose(s,f):
+    BN['rx'].inputs[1].default_value=230; BN['rx'].inputs[2].default_value=-420; BN['tent'].inputs[1].default_value=TENT
     n=LEN[s]; t=f/(n-1); lit=1.0; kn=80.0; bpy.data.materials['graphite']; mt=False
     if s=='gnezdo':   # проверка гнезда с ракурса refs/11
         show('mixer',drop=('bowlset',)); cam(0,(-34,-95,52),(-3,0,9),70,(-10,-6,8),16,0); glow((-3,0,9),(-34,-95,52),(0,.2),.5,.2); S('top',(-10,30,110),(-8,0,5),260000,(1,1,1),90,90,150); S('key',(-80,-80,60),(-8,0,8),260000,(1,1,1),60,60); [S(q,(0,0,-500),(0,0,0),0) for q in ('rimL','rimR','fill','wall','sweep')]
@@ -102,6 +103,16 @@ def pose(s,f):
         for q in O:
             if q.name.split('.')[0]=='w': q.rotation_euler[2]=f*math.radians(11) if q.parent is None else 0
         mt=True
+    elif s=='logo':   # из темноты: полоса света открывает имя на корпусе
+        show('mixer'); e=.6*t+.4*ez(t); at=(lerp(-.9,-.45,e),-8.8,lerp(35.7,36.0,e)); h=math.radians(lerp(-122,-104,e)); r=lerp(38,42,e); cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),at[2]+lerp(2.5,4.5,e)),at,85,(-.6,-8.8,36.25),4.5,.6); glow(at,(at[0]-.35*r,-r,40),(-.18,.24),.24,.20*ez(t*1.6))
+        k=ez(t*1.5); S('sweep',(lerp(-75,60,ez(t*1.05)),-70,70),(-.6,-8.8,36),80000,(1,.94,.86),8,90,90); S('top',(-6,12,120),(-2,0,38),60000*k,(1,.92,.80),90,40,120); S('rimL',(-95,40,60),(-6,0,36),90000*k,GOLD,16,110); S('key',(-60,-95,52),(-1,-8,36),22000*k,(1,.96,.92),40,110); S('rimR',(80,60,60),(0,0,38),60000*k,WARM,16,90); [S(q,(0,0,-500),at,0) for q in ('fill','wall')]; lit=0
+    elif s=='lever':  # серебристый рычаг и край ручки
+        show('mixer'); e=.6*t+.4*ez(t); at=(lerp(11.2,11.9,e),-10.4,lerp(17.3,15.9,e)); h=math.radians(lerp(-120,-100,e)); r=lerp(34,38,e); cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),at[2]+lerp(6,4,e)),at,85,(11.3,-11.0,17.2),4.5,.6); glow(at,(at[0]-.3*r,-r,20),(.2,.15),.34,.22)
+        S('sweep',(lerp(-60,80,ez(t*1.1)),-85,52),(11,-11,17),64000,(1,.94,.86),9,90,100); S('top',(6,4,120),(6,0,20),50000,(1,.92,.80),95,40,120); S('rimR',(95,45,45),(8,0,20),90000,GOLD,16,120); S('rimL',(-95,30,40),(4,0,20),50000,GOLD,16,120); S('key',(-55,-95,56),(8,-8,16),40000,(1,.96,.92),46,120); S('wall',(60,-200,50),(10,0,15),30000,(.95,.97,1),200,120,180); S('fill',(0,0,-500),at,0); BN['rx'].inputs[1].default_value=-800; BN['rx'].inputs[2].default_value=420; BN['tent'].inputs[1].default_value=2*TENT; lit=0; kn=0
+    elif s=='rise':   # силуэт в темноте, потом загораются дисплей и кольцо, потом весь свет
+        show('mixer'); e=.55*t+.45*ez(t); h=math.radians(lerp(-60,-77,e)); r=lerp(236,250,e); at=(0,-1,lerp(22.5,24,e)); cam(f,(r*math.cos(h),r*math.sin(h),lerp(18,52,e)),at,85,(4,-10,20),8,.8); a,b,c=ez(f/26),ez((f-40)/8),ez((f-52)/34)
+        glow(at,(.24*r,-.95*r,30),(.0,.04),lerp(.20,.28,c),.05*a+.30*c)
+        S('rimL',(-95,60,62),(0,0,24),170000*a,(1,.80,.56),18,100); S('rimR',(98,62,60),(0,0,24),170000*a,WARM,18,100); S('top',(0,6,125),(0,0,24),80000*c,(1,.93,.84),100,40,120); S('key',(-95,-100,62),(0,-6,20),80000*c,(1,.96,.92),40,120); S('fill',(105,-90,40),(6,0,20),60000*c,(.90,.95,1),30,120); S('sweep',(lerp(95,-80,ez((f-52)/50)),-105,64),(0,-8,24),90000*c,(1,.95,.88),9,120,100); S('wall',(0,0,-500),at,0); lit=b; kn=80*ez((f-34)/12); BN['tent'].inputs[1].default_value=2*TENT*(.06*a+.94*c); BN['rx'].inputs[1].default_value=-800; BN['rx'].inputs[2].default_value=420
     O['piv_knob'].rotation_euler[1]=math.radians(kn); em('m_disp',1.5*lit); em('m_glow',2.0*lit); return mt
 DEPTH=None
 def depth(out):
