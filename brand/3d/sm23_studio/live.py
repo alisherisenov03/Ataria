@@ -9,7 +9,7 @@ import proba as pr
 lerp=scene.lerp; ez=pr.ez
 TENT=float(os.environ.get('TENT','.10'))
 ZA,ZB=map(float,os.environ.get('ZZ','-260,60').split(','))
-LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108,'logo':54,'lever':48,'rise':132,'orbit':216,'slicer':42}
+LEN={'gnezdo':2,'whisk':96,'dial':72,'beater':42,'drums':42,'roller':42,'grinder':42,'jar':42,'hero':96,'pan':108,'logo':54,'lever':48,'rise':132,'orbit':216,'slicer':42,'pan2':192}
 def build():
     global sc,co,L,W,PL,BN,G,TOP,O
     rb=room.build; RM=[]
@@ -97,6 +97,9 @@ def pose(s,f):
     elif s=='pan':   # проезд вдоль всех насадок, комбайн мягко за ними
         show(*[k for k in G if k!='spin']); e=.8*t+.2*ez(t); x=lerp(-31,45,e); H=lerp(33,37,e); r_=H*70/36; h=math.radians(lerp(-101,-82,e)); at=(x,-30,lerp(10.5,9.5,e)); loc=(x+r_*math.cos(h),-30+r_*math.sin(h),lerp(17,22,e)); cam(f,loc,at,70,(x,lerp(-36.5,-37,e),7),6.3); glow(at,(at[0],-140,22),(lerp(-.25,.25,1-e),.10),.34,.26)
         S('rimL',(x-85,55,60),(x,-20,8),130000,(1,.80,.56),18,90); S('rimR',(x+85,55,60),(x,-20,8),130000,WARM,18,90); S('top',(x,-20,115),(x,-25,0),62000,(1,.93,.84),90,40,120); S('key',(x-75,-125,58),(x,-28,8),72000,(1,.96,.92),40,110); S('fill',(x+80,-120,34),(x,-28,8),34000,(.90,.95,1),28,100); S('sweep',(x+lerp(-70,70,ez(t*2%1)),-125,50),(x,-30,8),52000,(1,.95,.88),9,90,100); S('wall',(0,0,-500),at,0)
+    elif s=='pan2':  # медленный проезд: выше, дальше, насадки целиком и в резкости
+        show(*[k for k in G if k!='spin']); e=.85*t+.15*ez(t); x=lerp(-32,41,e); H=60; r_=H*70/36; h=math.radians(lerp(-97,-84,e)); el=math.radians(21); at=(x,-26,13); loc=(x+r_*math.cos(el)*math.cos(h),-26+r_*math.cos(el)*math.sin(h),13+r_*math.sin(el)); cam(f,loc,at,70,(x,-31,8),22,.6); glow(at,(at[0],-140,30),(lerp(-.2,.2,1-e),.16),.36,.26)
+        S('rimL',(x-85,55,60),(x,-20,8),130000,(1,.80,.56),18,90); S('rimR',(x+85,55,60),(x,-20,8),130000,WARM,18,90); S('top',(x,-20,115),(x,-25,0),78000,(1,.93,.84),90,40,120); S('key',(x-75,-125,58),(x,-28,8),100000,(1,.96,.92),40,110); S('fill',(x+80,-120,34),(x,-28,8),48000,(.90,.95,1),28,100); S('sweep',(x+lerp(-70,70,ez(t*2%1)),-125,50),(x,-30,8),52000*math.sin(math.pi*(t*2%1)),(1,.95,.88),9,90,100); S('wall',(0,0,-500),at,0)
     elif s=='hero':
         show('mixer'); e=.5*t+.5*ez(t); h=math.radians(lerp(-112,-84,e)); r=lerp(268,226,e); at=(-1.2,-1,lerp(23,24.5,e)); cam(f,(r*math.cos(h),r*math.sin(h),lerp(32,48,e)),at,85,(0,-10,20),8); glow(at,(-.14*r,-r,34),(.0,.04),.27,.34)
         S('rimL',(-95,60,62),(0,0,24),170000,(1,.80,.56),18,100); S('rimR',(98,62,60),(0,0,24),170000,WARM,18,100); S('top',(0,6,125),(0,0,24),80000,(1,.93,.84),100,40,120); S('key',(-95,-100,62),(0,-6,20),90000,(1,.96,.92),40,120); S('fill',(105,-90,40),(6,0,20),52000,(.90,.95,1),30,120); S('sweep',(lerp(-95,95,ez(t*1.1-.03)),-105,64),(0,-8,24),90000,(1,.95,.88),9,120,100); S('wall',(0,0,-500),at,0)
