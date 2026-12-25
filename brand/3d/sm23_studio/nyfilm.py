@@ -97,13 +97,15 @@ def shot(s,f,n):
     t=f/F; u=f/max(1,n-1)
     if s=='w': return cv2.resize(cv2.imread(f'{N_}/Q/w/f{f:04d}.png'),(1080,1920),interpolation=cv2.INTER_LANCZOS4)
     b,on,ro=1.0,1.0,1.0
-    if s=='a': b=.10+.90*ez((t-.35)/1.2); on=ez((t-.12)/.16)*(1-.35*(.20<t<.25)); ro=ez((t-.3)/.5)
+    if s=='a': b=.10+.90*ez((t-.35)/1.2); on=(.75+.25*ez(t/.15))*(1-.45*(.12<t<.17)); ro=ez((t-.3)/.5)
     a=rd(s,'base')*b+rd(s,'ring')*ro
     dg=[d for a_,d in DIG[s] if t>=a_-1e-6][-1]; a=a+rd(s,f'd{dg}')*on
     m=SWN[s]; p=-.7+u*(m-1+1.4) if s!='a' else -.9+u*(m+.3)
     for k in range(m):
-        d=abs(p-k); g=np.cos(min(d,1.5)/1.5*np.pi/2)**2*.8
+        d=abs(p-k); g=np.cos(min(d,1.5)/1.5*np.pi/2)**2*(.22 if s=='b' else .8)
         if g>0: a=a+rd(s,f'sw{k}')*g*b
+    if s=='b':   # отражение лампы на столе справа, комбайна не касается
+        h,w=a.shape[:2]; Y,X=np.mgrid[0:h,0:w].astype(np.float32); g=np.clip((X/w-.80)/.07,0,1)*np.clip((Y/h-.58)/.07,0,1); l=a.max(2); a=a*(1-g*(1-np.minimum(1,.055/np.maximum(l,1e-4))))[...,None]
     z0,z1=ZO[s]; return tone(zoom(a.astype(np.float32),z0+(z1-z0)*u),EX.get(s,.45))
 EX={'a':.35,'b':.30,'c':.30,'d':.30,'e':.40}
 _C={}
@@ -118,7 +120,7 @@ def clip(s,f,off):
 def text(im,s,t):
     sys.path.insert(0,'/home/user/Ataria/brand/3d/sm23_studio'); import montazh as m
     IV,GO=(246,240,230,255),(236,208,160,255)
-    if s=='a': a=ez((t-.45)/.4); m.over(im,m.line('До Нового года',74,3,IV),540,1490,a); m.over(im,m.line('10 секунд',74,3,GO),540,1592,a)
+    if s=='a': a=ez((t-.45)/.4); m.over(im,m.line('До Нового года',74,3,IV),540,140,a); m.over(im,m.line('10 секунд',74,3,GO),540,235,a)
     if s=='e':
         m.over(im,m.logo(500),540,300,ez((t-.45)/.7)); m.over(im,m.line('С Новым годом!',70,3,GO),540,430,ez((t-.95)/.7)); m.over(im,m.line('Создано с помощью ИИ',28,1,(214,210,204,255)),540,1560,.8*ez((t-.95)/.7))
     return im
@@ -138,5 +140,5 @@ def main():
     elif A[1]=='part':
         os.makedirs(A[2],exist_ok=True)
         for i in range(int(A[3]),min(int(A[4]),int(round(T*F)))): cv2.imwrite(f'{A[2]}/{i:04d}.jpg',frame(i),[1,98])
-    elif A[1]=='join': subprocess.run(['ffmpeg','-y','-v','error','-framerate','24','-i',A[2]+'/%04d.jpg','-i',A[3],'-c:v','libx264','-preset','slow','-crf','15','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709:out_range=tv','-af','loudnorm=I=-14:TP=-1.5:LRA=14','-ar','48000','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',A[4]],check=True)
+    elif A[1]=='join': subprocess.run(['ffmpeg','-y','-v','error','-framerate','24','-i',A[2]+'/%04d.jpg','-i',A[3],'-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709:out_range=tv','-af',A[5],'-ar','48000','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',A[4]],check=True)
 if __name__=='__main__': main()
