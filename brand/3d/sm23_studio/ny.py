@@ -190,7 +190,16 @@ def pose(s,f):
         for q in('key','fill','top','sweep'): l.L[q].data.energy*=.35
     elif s=='s8':
         l.pose('hero',int(94*e)); vis(False); show_digit(0); rr=random.Random(3); l.pose('hero',int(94*e)); vis(False); show_digit(0)
-        l.co.data.dof.aperture_fstop=.028; dyn(ball('bk',[(rr.uniform(-170,170),rr.uniform(170,300),rr.uniform(-10,190)) for _ in range(90)],[rr.uniform(1.0,2.0)*(1+.35*math.sin(f*.5+i)) for i in range(90)],MT['bulb']))
+        l.co.data.dof.aperture_fstop=.028; if 'bkp' not in SET:   # огоньки не попадают на надпись ни в одном кадре
+            from bpy_extras.object_utils import world_to_camera_view as wv
+            P=[(rr.uniform(-170,170),rr.uniform(170,300),rr.uniform(-10,190)) for _ in range(130)]; bad=set(); sc_=bpy.context.scene; r_=sc_.render
+            for g in range(0,n,3):
+                l.pose('hero',int(94*(.6*g/(n-1)+.4*ez(g/(n-1))))); bpy.context.view_layer.update()
+                for i,p in enumerate(P):
+                    c=wv(sc_,l.co,Vector(p))
+                    if .10<c.x<.90 and .755<c.y<.92: bad.add(i)
+            SET['bkp']=[p for i,p in enumerate(P) if i not in bad]; l.pose('hero',int(94*e)); vis(False); show_digit(0); l.co.data.dof.aperture_fstop=.028
+        q=SET['bkp']; dyn(ball('bk',q,[1.5*(1+.35*math.sin(f*.5+i)) for i in range(len(q))],MT['bulb']))
     else:
         l.show('mixer'); kl(1.9,2.0); sc_=bpy.context.scene; sc_.view_settings.exposure=.55; l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); snow(f+ORDER.index(s)*50)
         if s=='s1':

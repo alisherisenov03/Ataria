@@ -44,7 +44,7 @@ def main():
     for s,k in LEN.items():
         for f in range(k):
             im=cv2.resize(cv2.imread(f'{L}/{s}/f{f:04d}.png'),(1080,1920),interpolation=cv2.INTER_CUBIC); t=f/12
-            if s=='s0': a=ez((t-.45)/.4)*ez((2-t)/.25); m.over(im,m.card('До Нового года|10 секунд'),540,1500,a)
+            if s=='s1': a=ez((t-.15)/.35)*ez((2.85-t)/.3); m.over(im,m.line('До Нового года',74,3,(246,240,230,255)),690,1490,a); m.over(im,m.line('10 секунд',74,3,(236,208,160,255)),690,1590,a)
             if s=='s8': g=m.logo(470); m.over(im,g,540,250,ez((t-.5)/.7)); m.over(im,m.line('С Новым годом!',62,3,(236,208,160,255)),540,360,ez((t-.9)/.7)); im=(im*(1 if t<2.7 else 1-ez((t-2.7)/.32))).astype(np.uint8)
             c=m.line('черновик Blender',26,1,(200,200,200,255)); m.over(im,c,900,1860,.6); cv2.imwrite(f'{tmp}/{i:04d}.png',im); i+=1
     subprocess.run(['ffmpeg','-y','-v','error','-framerate','12','-i',tmp+'/%04d.png','-i',out[:-4]+'.wav','-r','24','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-af','loudnorm=I=-15:TP=-2','-ar','48000','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out],check=True); print(out,T)
