@@ -17,7 +17,7 @@ C={
 '09_раскатка':('ras',.0,.0,1,[(.02,.33),(.80,.13),(1,.28),(1,1),(.5,1),(.30,.5),(.05,.47)],.80,.76,'НАСАДКИ','Раскатка\nдля теста'),
 '10_детали':('ruch',.0,.0,1,None,0,1.0,'ДЕТАЛИ','Сила\nв деталях'),
 '11_обзор_насадок':('nas',.0,.0,1,None,0,.96,'НАСАДКИ','Обзор насадок'),
-'12_булочки_с_корицей':('kor',.10,.245,.755,None,0,1.0,'РЕЦЕПТ','Булочки\nс корицей'),
+'12_булочки_с_корицей':('kor',.06,.255,.745,None,0,1.0,'РЕЦЕПТ','Булочки\nс корицей'),
 '13_новогодний_10_секунд':('ng',.0,-.02,1,None,0,1.0,'НОВЫЙ ГОД','Последние\n10 секунд'),
 '14_варежка':('var',.0,.0,1,[(.10,.30),(.3,.14),(.7,.14),(.97,.30),(.97,.62),(.8,.76),(.2,.76),(.10,.6)],.72,.96,'НОВЫЙ ГОД','Загляните\nв наше окошко'),
 '15_зайчонок':('zay',.0,.04,1,None,0,.92,'НОВЫЙ ГОД','Кто съел крем?'),
@@ -74,7 +74,7 @@ def clean(k,im):
         x0,x1,y0,y1=205,520,335,415; r=im[y0:y1,x0:x1]; g=cv2.cvtColor(r,cv2.COLOR_BGR2GRAY).astype(np.float32); m=(np.abs(g-cv2.medianBlur(g.astype(np.uint8),31).astype(np.float32))>13).astype(np.uint8)*255; m=cv2.dilate(m,np.ones((5,5),np.uint8)); im=im.copy(); im[y0:y1,x0:x1]=cv2.inpaint(r,m,5,cv2.INPAINT_TELEA)
     return im
 def topfade(k,im):
-    if k=='kor': y=np.arange(H,dtype=np.float32)[:,None,None]; return (im*(.22+.78*ss(y,60,330))).astype(np.uint8)
+    if k=='kor': y=np.arange(H,dtype=np.float32)[:,None,None]; return (im*(.05+.95*ss(y,175,440))).astype(np.uint8)
     if k!='obl': return im
     y=np.arange(H,dtype=np.float32)[:,None,None]; a=ss(y,212,232); c=np.float32([16,24,34])*(.55+.45*ss(y,0,232)); return (im*a+c*(1-a)).astype(np.uint8)
 def main():
