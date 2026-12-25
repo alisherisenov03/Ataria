@@ -22,12 +22,12 @@ def mat_basic():
     co=N(t,'ShaderNodeTexCoord').outputs['Object']; X=N(t,'ShaderNodeSeparateXYZ'); L(co,X.inputs[0]); x,y,z=X.outputs
     grey=math_(t,'SMOOTHSTEP' if False else 'GREATER_THAN',s,0.0)
     # diamond quilt: two plane families, continuous over the whole surface (cm)
-    u=N(t,'ShaderNodeAttribute',attribute_name='u').outputs['Fac']; fl=math_(t,'MINIMUM',math_(t,'MAXIMUM',math_(t,'MULTIPLY',math_(t,'SUBTRACT',N(t,'ShaderNodeAttribute',attribute_name='nz').outputs['Fac'],.64),8.0),0.0),1.0); p=1.3
+    u=N(t,'ShaderNodeAttribute',attribute_name='u').outputs['Fac']; fl=math_(t,'MINIMUM',math_(t,'MAXIMUM',math_(t,'MULTIPLY',math_(t,'SUBTRACT',N(t,'ShaderNodeAttribute',attribute_name='nz').outputs['Fac'],.64),8.0),0.0),1.0); p=1.12
     def cells(a,b):
         q=lambda c:math_(t,'ABSOLUTE',math_(t,'SINE',math_(t,'MULTIPLY',c,math.pi/(p*1.414))))
         return math_(t,'POWER',math_(t,'MULTIPLY',q(math_(t,'ADD',a,b)),q(math_(t,'SUBTRACT',a,b))),.33)
     side=cells(u,z); flat=cells(x,y); puff=math_(t,'ADD',math_(t,'MULTIPLY',flat,fl),math_(t,'MULTIPLY',side,math_(t,'SUBTRACT',1.0,fl)))
-    q4=math_(t,'MULTIPLY',math_(t,'MULTIPLY',fl,math_(t,'SUBTRACT',1.0,fl)),4.0); puff=math_(t,'ADD',puff,math_(t,'MULTIPLY',q4,math_(t,'SUBTRACT',1.0,puff)))   # plain sewn edge between top and side quilting
+    q4=math_(t,'MULTIPLY',math_(t,'MULTIPLY',fl,math_(t,'SUBTRACT',1.0,fl)),4.0); q4=math_(t,'POWER',math_(t,'MAXIMUM',q4,0.0),6.0); puff=math_(t,'ADD',puff,math_(t,'MULTIPLY',q4,math_(t,'SUBTRACT',1.0,puff)))   # plain sewn edge between top and side quilting
     fine=N(t,'ShaderNodeTexNoise',i_Scale=9.0,i_Detail=4.0); L(co,fine.inputs['Vector'])
     weave=N(t,'ShaderNodeTexWave',i_Scale=6.5,i_Distortion=1.0); L(co,weave.inputs['Vector'])
     seamh=math_(t,'MINIMUM',math_(t,'MULTIPLY',math_(t,'ABSOLUTE',s),4.0),1.0)
@@ -36,10 +36,10 @@ def mat_basic():
         if prev: L(prev,n.inputs['Normal'])
         return n.outputs[0]
     zy=N(t,'ShaderNodeAttribute',attribute_name='zp').outputs['Fac']; zc=math_(t,'MINIMUM',math_(t,'MULTIPLY',math_(t,'ABSOLUTE',math_(t,'ADD',zy,1.15)),3.4),1.0)   # crease under the zip flap
-    puff=math_(t,'MULTIPLY',puff,zc); sb=None; H=lambda *k:__import__('functools').reduce(lambda a,b:math_(t,'ADD',a,b),[math_(t,'MULTIPLY',h,c) for h,c in k])   # one bump node: nested bumps are 3x slower each
+    nr=math_(t,'MINIMUM',math_(t,'MULTIPLY',math_(t,'ABSOLUTE',s),1.3),1.0); puff=math_(t,'SUBTRACT',1.0,math_(t,'MULTIPLY',nr,math_(t,'SUBTRACT',1.0,puff))); puff=math_(t,'MULTIPLY',puff,zc); sb=None; H=lambda *k:__import__('functools').reduce(lambda a,b:math_(t,'ADD',a,b),[math_(t,'MULTIPLY',h,c) for h,c in k])   # one bump node: nested bumps are 3x slower each
     w=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.82); w.inputs['Base Color'].default_value=srgb('#ece9ea'); w.inputs['Sheen Weight'].default_value=.25
-    L(bump(H((puff,.2),(zc,.13),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
-    dk=N(t,'ShaderNodeMix',data_type='RGBA'); dk.inputs[6].default_value=srgb('#cfcace'); dk.inputs[7].default_value=srgb('#efecec'); L(puff,dk.inputs[0]); L(dk.outputs[2],w.inputs['Base Color'])
+    L(bump(H((puff,.24),(zc,.13),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
+    dk=N(t,'ShaderNodeMix',data_type='RGBA'); dk.inputs[6].default_value=srgb('#dcd8d9'); dk.inputs[7].default_value=srgb('#efecec'); L(puff,dk.inputs[0]); L(dk.outputs[2],w.inputs['Base Color'])
     g=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.74); g.inputs['Base Color'].default_value=srgb('#918d9c'); g.inputs['Sheen Weight'].default_value=.45; g.inputs['Sheen Roughness'].default_value=.45
     L(bump(H((seamh,.09),(fine.outputs['Fac'],.005)),1.0,1.0),g.inputs['Normal'])
     mx=N(t,'ShaderNodeMixShader'); L(grey,mx.inputs[0]); L(w.outputs[0],mx.inputs[1]); L(g.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs[0]); return m

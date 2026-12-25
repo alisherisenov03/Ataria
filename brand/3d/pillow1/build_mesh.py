@@ -23,15 +23,15 @@ G=lambda v,c,s:np.exp(-((v-c)/s)**2)
 def height(x,y):
     ax=np.abs(x)
     side=sm(2,17,ax)                                   # centre channel -> lobes
-    roll=(8.6+3.2*side)*G(y,14.5,8.2)+(6.6+2.9*side)*G(y,-11.5,8.0)
-    h=np.maximum(roll,0); base=5.6+2.0*side
+    roll=(9.6+3.0*side)*G(y,14.0,9.0)+(6.3+3.9*side)*G(y,-11.0,8.8)
+    h=np.maximum(roll,0); base=6.0+2.4*side
     h=(h**5+base**5)**.2
     for sx in(-1,1):                                   # soft oval pads on the four lobes
-        h=h+1.25*np.exp(-(((x-sx*20.3)/6.6)**2+((y-13.9)/4.9)**2)**2.2)+1.15*np.exp(-(((x-sx*13.6)/5.4)**2+((y+9.8)/4.6)**2)**2.2)
-    r=np.hypot(x,y-.4); h=h-1.0*np.exp(-(r/7.5)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
+        h=h+.8*np.exp(-(((x-sx*20.3)/6.6)**2+((y-13.9)/4.9)**2)**2.2)+.8*np.exp(-(((x-sx*13.6)/5.4)**2+((y+9.8)/4.6)**2)**2.2)
+    r=np.hypot(x,y-.4); h=h-1.3*np.exp(-(r/8.5)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
     return h-1.6*sm(27,30.5,ax)
 h=height(x,y); du,db=dU(x,y),dB(x,y)
-ledge=3.9+3.3*sm(31,17,ax)                    # arm scoop (catalogue / Figma): climbs in one curve from the low outer rim into the tall body
+ledge=5.2+3.0*sm(30,17,ax)                    # arm scoop (catalogue / Figma): climbs in one curve from the low outer rim into the tall body
 wing=sm(3,9,y)*sm(20,25.5,ax)                    # where the wing overhangs with a gap
 under=(8.4-3.6*sm(30,20,ax))*wing-40*(1-wing)
 shelf=ledge-.3*wing*sm(19,25,ax)
@@ -41,9 +41,9 @@ rb=np.hypot(x,y-.4); zbot=.95*np.exp(-(rb/1.5)**2)+.07*np.cos(9*np.arctan2(y-.4,
 V=np.empty((len(X),len(Y),len(Z)),np.float32)
 for i,z in enumerate(Z):
     tp=np.clip((8.5-z)/8.5,0,1)
-    up=smax(smax(du+.25*tp+4.2*tp**1.2*sm(6,13,ax)*sm(4,12,y),z-h,.75),under-z,.9)
+    up=smax(smax(du+.25*tp+.75*np.clip(z-1.2,0,9)*sm(12,5,ax)*sm(-6,-15,y)+4.2*tp**1.2*sm(6,13,ax)*sm(4,12,y),z-h,.75),under-z,.9)
     lo=smax(smax(db+.35*np.clip((1.2-z)/1.2,0,1),z-np.minimum(shelf,h),.95),-z,.45)
-    V[...,i]=smin(up,smax(lo,-z,.3),1.15)
+    V[...,i]=smin(up,smax(lo,-z,.3),1.3)
     V[...,i]=smax(V[...,i],zbot-z,.4)
 V=gaussian_filter(V,1.2)
 v,f,n,_=marching_cubes(V,0,spacing=(g,)*3); v=v+[X[0],Y[0],Z[0]]; f=f[:,::-1]
@@ -65,10 +65,9 @@ i0=np.r_[f[:,0],f[:,1],f[:,2]]; i1=np.r_[f[:,1],f[:,2],f[:,0]]; A=coo_matrix((np
 nzs=np.abs(vn[:,2])
 for _ in range(25): nzs=.5*nzs+.5*(A@nzs)/dg
 for _ in range(220): s=.5*s+.5*(A@s)/dg                 # one smooth sewn line, no steps
-e1,e2=v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]; s1,s2=s[f[:,1]]-s[f[:,0]],s[f[:,2]]-s[f[:,0]]; aa,bb,cc=(e1*e1).sum(1),(e1*e2).sum(1),(e2*e2).sum(1); D=np.maximum(aa*cc-bb*bb,1e-7)
-gr=np.sqrt(np.maximum((cc*s1*s1-2*bb*s1*s2+aa*s2*s2)/D,0)); gv=np.bincount(f.ravel(),np.repeat(np.minimum(gr,6),3),len(v))/np.maximum(np.bincount(f.ravel(),minlength=len(v)),1)
-for _ in range(40): gv=.5*gv+.5*(A@gv)/dg
-s=s/np.maximum(gv,.12)                                  # now in cm from the seam, so the sewn groove has one even width
+near=np.where(np.abs(s)<1.6)[0]; dn,nn=cKDTree(v).query(v[near],k=48)                    # local plane fit: even mesh spacing no longer shows as a ragged seam
+Q=np.concatenate([v[nn]-v[near][:,None],np.ones(nn.shape+(1,))],2); w=np.exp(-(dn/.55)**2)[...,None]; M=np.einsum('nki,nkj->nij',Q*w,Q)+1e-3*np.eye(4); c=np.linalg.solve(M,np.einsum('nki,nk->ni',Q*w,s[nn])[...,None])[...,0]
+s[near]=c[:,3]/np.maximum(np.linalg.norm(c[:,:3],axis=1),.25)                               # in cm from the seam: one even groove
 nzs=np.maximum(nzs,sm(2.6,4.6,-dB(vx,vy))*(vz>2))              # deep inside the scoop use the flat quilt, the arc-length one breaks there
 down=((vn[:,2]<-.3)&(vz<3.2))|((np.hypot(vx,vy-.4)<3)&(vn[:,2]<.1))                             # underside: all white, zip flap along the middle
 s=np.minimum(s,(vz-.55)*1.5); s=np.where(down,-.8,s)
