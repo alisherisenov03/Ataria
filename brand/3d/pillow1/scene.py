@@ -40,7 +40,7 @@ def lamp(x,y):
 lamp(-165,280); lamp(282,95); lamp(150,-270)
 for i in range(26): box('slat',(-150+i*9,-307,20),(5,5,288),wood,.8)                      # slatted panel + framed prints on the bare wall
 for k in (0,1): box('fr',(130+k*75,-308,40),(58,3,80),wood,1); box('art',(130+k*75,-305.5,40),(48,1,70),linen)
-a=area((0,0,162),420,560000,'#fffaf4',(0,0,-100)); a.visible_camera=False; a.visible_glossy=False
+a=area((0,0,162),420,390000,'#fffaf4',(0,0,-100)); a.visible_camera=False; a.visible_glossy=False
 spot=bpy.data.materials.new('sp'); spot.use_nodes=True; p=spot.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value=srgb('#fff0dc'); p.inputs['Emission Strength'].default_value=16
 for x in (-200,-70,70,200):
     for y in (-200,-60,90,220): bpy.ops.mesh.primitive_cylinder_add(radius=5,depth=1,location=(x,y,164.4)); bpy.context.object.data.materials.append(spot)
@@ -49,7 +49,7 @@ for l,t in (((95,284,160),(95,300,-120)),((284,120,160),(300,120,-120))): a=area
 import numpy as np
 basic,silk=pillow('basic'),pillow('silk'); rig=bpy.data.objects.new('rig',None); bpy.context.collection.objects.link(rig)
 cam=camera((0,-200,0),(0,0,0),50); cam.data.dof.use_dof=True; cam.data.dof.aperture_fstop=.013
-for loc,sz,e,c in (((-120,-70,120),46,175000,'#fff8f0'),((150,-60,0),70,9000,'#e9ecff'),((105,110,70),38,190000,'#ffeeda')): a=area(loc,sz,e,c); a.parent=rig; a.visible_camera=False
+for loc,sz,e,c in (((-120,-70,120),40,235000,'#fff8f0'),((150,-60,0),70,6000,'#e9ecff'),((105,110,70),38,190000,'#ffeeda')): a=area(loc,sz,e,c); a.parent=rig; a.visible_camera=False
 a=area((-25,-20,158),30,170000,'#fff1e0',(0,0,-60)); a.visible_camera=False
 from build_hands_scene import make_hands
 hands=make_hands()

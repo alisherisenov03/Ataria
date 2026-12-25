@@ -23,11 +23,12 @@ G=lambda v,c,s:np.exp(-((v-c)/s)**2)
 def height(x,y):
     ax=np.abs(x)
     side=sm(2,17,ax)                                   # centre channel -> lobes
-    roll=(9.6+3.0*side)*G(y,14.0,9.0)+(6.3+3.9*side)*G(y,-11.0,8.8)
+    roll=(9.0+2.6*side)*G(y,14.0,9.0)+(6.3+3.0*side)*G(y,-11.0,8.8)
     h=np.maximum(roll,0); base=6.0+2.4*side
-    h=(h**5+base**5)**.2
+    h=(h**3+(base*.86)**3)**(1/3)
     for sx in(-1,1):                                   # soft oval pads on the four lobes
-        h=h+.8*np.exp(-(((x-sx*20.3)/6.6)**2+((y-13.9)/4.9)**2)**2.2)+.8*np.exp(-(((x-sx*13.6)/5.4)**2+((y+9.8)/4.6)**2)**2.2)
+        pad=lambda cx,cy,rx,ry,e:np.exp(-(((x-sx*cx)/rx)**2+((y-cy)/ry)**2)**e)                # separate foam pads: flat dome, clear step towards the middle (owner marked the two front ones)
+        h=h+1.0*pad(21.5,13.8,8.6,5.6,3.6)+1.6*pad(16.9,-8.3,6.7,6.4,4.0)-.5*pad(14.6,-7.0,10.0,9.0,2.0)
     r=np.hypot(x,y-.4); h=h-1.3*np.exp(-(r/8.5)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
     return h-1.6*sm(27,30.5,ax)
 h=height(x,y); du,db=dU(x,y),dB(x,y)
@@ -71,5 +72,6 @@ s[near]=c[:,3]/np.maximum(np.linalg.norm(c[:,:3],axis=1),.25)                   
 nzs=np.maximum(nzs,sm(2.6,4.6,-dB(vx,vy))*(vz>2))              # deep inside the scoop use the flat quilt, the arc-length one breaks there
 down=((vn[:,2]<-.3)&(vz<3.2))|((np.hypot(vx,vy-.4)<3)&(vn[:,2]<.1))                             # underside: all white, zip flap along the middle
 s=np.minimum(s,(vz-.55)*1.5); s=np.where(down,-.8,s)
-np.savez_compressed('pillow1_mesh.npz',u=u.astype(np.float32),nz=nzs.astype(np.float32),zp=np.where(down&(np.hypot(vx,vy-.4)>1),vy,9).astype(np.float32),v=v.astype(np.float32),f=f.astype(np.int32),s=s.astype(np.float32))
+cavg=np.clip(gaussian_filter(h,1.5/g)-h,0,1.2)/1.2; cav=map_coordinates(gaussian_filter(cavg,1.2),[(vx-X[0])/g,(vy-Y[0])/g],order=1)*sm(3.5,5.5,vz)      # soft contact shade in the hollows round the pads
+np.savez_compressed('pillow1_mesh.npz',cav=cav.astype(np.float32),u=u.astype(np.float32),nz=nzs.astype(np.float32),zp=np.where(down&(np.hypot(vx,vy-.4)>1),vy,9).astype(np.float32),v=v.astype(np.float32),f=f.astype(np.int32),s=s.astype(np.float32))
 print(len(v),len(f),'size',np.ptp(v,0).round(1),'front roll',round(float(H[(vy<-6)].max()),1),'back roll',round(float(H[(vy>6)].max()),1))
