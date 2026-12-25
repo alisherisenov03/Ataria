@@ -1,8 +1,8 @@
-# frames -> finished reel: hands, titles, callouts, end card.  usage: post.py framesdir out.mp4 [only_frame ...] (stills go to framesdir/../st_XXXX.jpg)
+# frames -> finished reel: titles, callouts, end card.  usage: post.py framesdir out.mp4 [only_frame ...] (stills go to framesdir/../st_XXXX.jpg)
 import sys,os,subprocess,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 R=os.path.abspath(__file__).split('/brand/')[0]+'/brand/'; FR,OUT=sys.argv[1:3]; ONLY=[int(x) for x in sys.argv[3:]]
-W,H=1080,1920; FPS=24; N=468; END=N+48
+W,H=1080,1920; FPS=24; N=504; END=N+48
 FP=R+'photos/pillow1_silk/_src/fonts/CormorantGaramond[wght].ttf'
 def font(s,w=600): f=ImageFont.truetype(FP,s); f.set_variation_by_axes([w]); return f
 def layer(draw):                                # white art + soft shadow, premultiplied float
@@ -23,17 +23,9 @@ def call(x,y,t,px,py,s=58):                     # label with a rule on the side 
 def t3(d): lines(d,646,800,[('Настоящий',72,600),('комфорт',72,600),('начинается',72,600),('с ATARIA',78,700)])
 def t4(d): lines(d,W//2,330,[('Съёмный чехол',84,600),('на молнии',84,600)],'ma')
 def t5(d): lines(d,W//2,250,[('Шёлковая наволочка',98,700),('в подарок',98,700)],'ma')
-CUES=[(3.3,6.9,t1),(7.8,9.7,call(60,300,'Стёжка «ромб»',560,470)),(8.1,9.7,call(90,1420,'Пена с эффектом памяти',330,1200)),(8.4,9.7,call(330,1160,'Мягкая ткань',870,900)),(11.75,13.35,t3),(14.3,15.75,t4),(17.1,99,t5)]
+CUES=[(4.8,8.4,t1),(9.3,11.2,call(60,300,'Стёжка «ромб»',560,470)),(9.6,11.2,call(90,1420,'Пена с эффектом памяти',330,1200)),(9.9,11.2,call(330,1160,'Мягкая ткань',870,900)),(13.25,14.85,t3),(15.8,17.25,t4),(18.6,99,t5)]
 C=[(a,b,layer(f)) for a,b,f in CUES]
 ease=lambda u:(lambda t:t*t*(3-2*t))(min(max(u,0),1))
-hd=cv2.imread(R+'3d/pillow1/assets/hands.png',-1)[:,:,[2,1,0,3]].astype(np.float32); s=.78; hd=cv2.resize(hd,None,fx=s,fy=s,interpolation=cv2.INTER_AREA)
-def hands(im,t):
-    if t>1.0: return im
-    k=ease(t/.95)**1.3; x0=W-hd.shape[1]+int(k*330); y0=1080+int(k*760); h=min(hd.shape[0],H-y0); w=min(hd.shape[1],W-x0)
-    if h<=0 or w<=0: return im
-    p=hd[:h,:w].copy(); b=int(k*14); p[...,:3]*=p[...,3:]/255
-    if b>1: p=cv2.blur(p,(b//2+1,b))
-    im[y0:y0+h,x0:x0+w]=im[y0:y0+h,x0:x0+w]*(1-p[...,3:]/255)+p[...,:3]*np.float32([.97,.95,.93]); return im
 def frame(i):
     i=min(i,N-1); p=lambda k:f'{FR}/{k:04d}.jpg'
     if os.path.exists(p(i)): im=np.asarray(Image.open(p(i)).convert('RGB'))
@@ -48,14 +40,14 @@ def endcard():
     d.text((W//2,y),'Директ  ·  Kaspi  ·  WhatsApp',font=font(62,600),fill=wine,anchor='mm'); return np.asarray(c,np.float32)
 EC=endcard()
 def comp(i):
-    t=i/FPS; im=hands(frame(i),t)
+    t=i/FPS; im=frame(i)
     g=np.exp(-((t-SW)/.10)**2)*.55               # soft glint while the cover changes, pillow is edge-on
     im=im+(255-im)*g
     for a,b,(m,sh) in C:
         k=ease((t-a)/.45)*ease((b-t)/.3)
         if k>0: im=im*(1-sh*k*.75); im=im*(1-m*k)+np.float32([255,252,246])*m*k
-    e=ease((t-19.3)/.5); return np.clip(im*(1-e)+EC*e,0,255).astype(np.uint8)
-E3=lambda u:u**3*(u*(6*u-15)+10); SW=next(15.7+1.5*u for u in np.linspace(0,1,2000) if -262-144*E3(u)<=-359)
+    e=ease((t-20.8)/.5); return np.clip(im*(1-e)+EC*e,0,255).astype(np.uint8)
+E3=lambda u:u**3*(u*(6*u-15)+10); SW=next(17.2+1.5*u for u in np.linspace(0,1,2000) if -262-144*E3(u)<=-359)
 if ONLY:
     for i in ONLY: Image.fromarray(comp(i)).save(f'{FR}/../st_{i:04d}.jpg',quality=92)
 else:

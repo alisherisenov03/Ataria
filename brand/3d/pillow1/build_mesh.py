@@ -23,12 +23,12 @@ G=lambda v,c,s:np.exp(-((v-c)/s)**2)
 def height(x,y):
     ax=np.abs(x)
     side=sm(2,17,ax)                                   # centre channel -> lobes
-    roll=(8.9+2.9*side)*G(y,14.5,8.2)+(7.0+2.5*side)*G(y,-11.5,8.0)
+    roll=(8.6+3.2*side)*G(y,14.5,8.2)+(6.6+2.9*side)*G(y,-11.5,8.0)
     h=np.maximum(roll,0); base=5.6+2.0*side
     h=(h**5+base**5)**.2
     for sx in(-1,1):                                   # soft oval pads on the four lobes
-        h=h+.85*np.exp(-(((x-sx*19.5)/6.8)**4+((y-14.2)/4.7)**4))+.8*np.exp(-(((x-sx*13.8)/5.6)**4+((y+10.2)/4.4)**4))
-    r=np.hypot(x,y-.4); h=h-.9*np.exp(-(r/7)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
+        h=h+1.25*np.exp(-(((x-sx*20.3)/6.6)**2+((y-13.9)/4.9)**2)**2.2)+1.15*np.exp(-(((x-sx*13.6)/5.4)**2+((y+9.8)/4.6)**2)**2.2)
+    r=np.hypot(x,y-.4); h=h-1.0*np.exp(-(r/7.5)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
     return h-1.6*sm(27,30.5,ax)
 h=height(x,y); du,db=dU(x,y),dB(x,y)
 ledge=3.5+1.9*sm(31,20,ax)                       # sloping shelf at both ends
