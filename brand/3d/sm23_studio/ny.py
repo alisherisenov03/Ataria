@@ -28,7 +28,7 @@ def blob(name,parts,m,h=1.2,k=3.0,par=None):
     v,fa,_,_=marching_cubes(f,0,spacing=(h,)*3); v=v+lo; me=bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],fa[:,::-1].tolist()); o=model.add(name,me,m); 
     if par: o.parent=par
     return o
-DYN=[]
+DYN=[]; MIR=1
 def dyn(o): DYN.append(o); return o
 def clear():
     for o in DYN:
@@ -38,13 +38,16 @@ def clear():
 def ik(S,W,a,b,pole):
     d=W-S; L=min(np.linalg.norm(d),(a+b)*.995); u=un(d); x=(a*a-b*b+L*L)/(2*L); h=math.sqrt(max(0,a*a-x*x)); p=un(pole-u*(pole@u)); return S+u*x+p*h, S+u*L
 def hand(W,d,n,curl,m,s=1.0,point=False):
-    d=un(d); n=un(n-d*(n@d)); w=np.cross(d,n); P=[(W-d*2*s,W+d*3*s,2.7*s,2.9*s,n,.72),(W+d*3*s-w*1.8*s,W+d*7.5*s-w*2.4*s,2.4*s,1.5*s,n,.6),(W+d*3*s+w*1.8*s,W+d*7.5*s+w*2.4*s,2.4*s,1.5*s,n,.6)]
+    d=un(d); n=un(n-d*(n@d)); w=np.cross(d,n)*MIR; P=[(W-d*2*s,W+d*3*s,2.7*s,2.9*s,n,.72),(W+d*3*s-w*1.8*s,W+d*7.5*s-w*2.4*s,2.4*s,1.5*s,n,.6),(W+d*3*s+w*1.8*s,W+d*7.5*s+w*2.4*s,2.4*s,1.5*s,n,.6)]
+    P+=[(W+d*3*s,W+d*7.7*s,2.5*s,1.45*s,n,.6),(W+d*2.4*s-w*1.2*s,W+d*3.4*s-w*2.6*s,2.0*s,1.5*s,n,.8)]; tips=[]
     for i in range(4):
-        b=W+d*(7.6-.35*abs(i-1.4))*s+w*(i-1.5)*1.75*s; c=curl if not(point and i==1) else .06; dd=d; r=.92*s
+        b=W+d*(7.6-.35*abs(i-1.4))*s+w*(i-1.5)*1.75*s; c=curl if not(point and i==1) else .06; dd=d; r=.80*s
         for j,Lg in enumerate((3.4,2.5,2.0)):
-            ang=c*(.8+.5*j); dd=un(dd*math.cos(ang)+un(np.cross(np.cross(dd,n),dd))*math.sin(ang)); e=b+dd*Lg*s*(.86 if i in(0,3) else 1); P.append((b,e,r,r*.9)); b=e; r*=.9
+            ang=c*(.8+.5*j); dd=un(dd*math.cos(ang)+un(np.cross(np.cross(dd,n),dd))*math.sin(ang)); e=b+dd*Lg*s*(.86 if i in(0,3) else 1); P.append((b,e,r,r*.9)); P.append((e,e,r*.97,r*.97)) if j<2 else tips.append((e,dd,r)); b=e; r*=.9
     b=W+d*1.5*s-w*2.5*s; e=b+un(d*.7-w*.8+n*.35)*3.6*s; P+= [(b,e,1.25*s,1.05*s),(e,e+un(d*.9-w*.1+n*(.5+curl*.5))*3.2*s,1.05*s,.85*s)]
-    return dyn(blob('hand',P,m,.42*s if s<1 else .45,.7*s))
+    for e_,dd_,r_ in tips:   # ногти
+        nn=un(np.cross(np.cross(dd_,n),dd_)); q_=e_-nn*r_*.62+dd_*r_*.25; dyn(blob('nail',[(q_-dd_*r_*.5,q_+dd_*r_*.55,r_*.62,r_*.60,nn,.45)],MT['nail'],.10,.2))
+    return dyn(blob('hand',P,m,.26,.55*s))
 def arm(S,W,pole,d,n,curl,cloth,skin,a=28,b=26,s=1.0,point=False,r=(5.2,4.2,3.4)):
     E,W=ik(S,W,a*s,b*s,pole); c=W-un(W-E)*3.0*s; dyn(blob('sleeve',[(S,E,r[0]*s,r[1]*s),(E,c,r[1]*s,r[2]*s)],cloth,1.0*s,2.0)); hand(W,d,n,curl,skin,s,point); return W
 # ---------- материалы и предметы
@@ -52,6 +55,7 @@ MT={}
 def mats():
     P=model.P; q=MT
     q['skin']=P('ny_skin',(.50,.27,.18),0,.48,Specular_IOR_Level=.35)[0]; q['hair']=P('ny_hair',(.035,.016,.008),0,.42)[0]; q['hair2']=P('ny_hair2',(.10,.05,.022),0,.45)[0]
+    q['nail']=P('ny_nail',(.58,.30,.24),0,.22)[0]
     q['silk']=P('ny_silk',(.004,.058,.033),.10,.42,Specular_IOR_Level=.45)[0]; q['black']=P('ny_black',(.010,.010,.012),0,.6)[0]; q['knit']=P('ny_knit',(.030,.032,.045),0,.85)[0]; q['dark2']=P('ny_wine',(.055,.006,.012),0,.5)[0]
     q['cream']=P('ny_cream',(.80,.70,.52),0,.45)[0]; q['white']=P('ny_white',(.80,.76,.68),0,.55)[0]; q['wax']=P('ny_wax',(.72,.60,.42),0,.5)[0]; q['red']=P('ny_red',(.42,.006,.012),0,.25)[0]; q['orange']=P('ny_orange',(.80,.20,.01),0,.42)[0]
     q['gold']=P('ny_gold',(.85,.55,.22),1,.22)[0]; q['plate']=P('ny_plate',(.012,.012,.013),0,.30)[0]; q['bowl']=P('ny_bowl',(.030,.022,.016),0,.35)[0]; q['wood']=P('ny_wood',(.16,.075,.03),0,.5)[0]; q['fir']=P('ny_fir',(.010,.040,.014),0,.6)[0]; q['leafy']=q['fir']; q['cab']=P('ny_cab',(.009,.009,.010),0,.36)[0]; q['frame']=P('ny_frame',(.006,.006,.007),0,.35)[0]

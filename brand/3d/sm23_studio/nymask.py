@@ -2,7 +2,7 @@
 import sys,os; A=sys.argv; sys.argv=['x','none']
 import bpy
 src=open(os.path.dirname(os.path.abspath(__file__))+'/nyp.py').read().replace('\nmain()\n','\n'); exec(src)
-ny.build(); G=set(bpy.data.materials[k] for k in ('graphite','m_icons','m_lock','m_logo')); done=set()
+ny.build(); shallow(); Q.build(); flow(); G=set(bpy.data.materials[k] for k in ('graphite','m_icons','m_lock','m_logo')); done=set()
 def flat():
     for m in bpy.data.materials:
         if m in done or not m.node_tree: continue
