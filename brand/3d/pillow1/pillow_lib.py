@@ -22,7 +22,7 @@ def mat_basic():
     co=N(t,'ShaderNodeTexCoord').outputs['Object']; X=N(t,'ShaderNodeSeparateXYZ'); L(co,X.inputs[0]); x,y,z=X.outputs
     grey=math_(t,'SMOOTHSTEP' if False else 'GREATER_THAN',s,0.0)
     # diamond quilt: two plane families, continuous over the whole surface (cm)
-    u=N(t,'ShaderNodeAttribute',attribute_name='u').outputs['Fac']; fl=math_(t,'MINIMUM',math_(t,'MAXIMUM',math_(t,'MULTIPLY',math_(t,'SUBTRACT',N(t,'ShaderNodeAttribute',attribute_name='nz').outputs['Fac'],.64),8.0),0.0),1.0); p=1.55
+    u=N(t,'ShaderNodeAttribute',attribute_name='u').outputs['Fac']; fl=math_(t,'MINIMUM',math_(t,'MAXIMUM',math_(t,'MULTIPLY',math_(t,'SUBTRACT',N(t,'ShaderNodeAttribute',attribute_name='nz').outputs['Fac'],.64),8.0),0.0),1.0); p=1.3
     def cells(a,b):
         q=lambda c:math_(t,'ABSOLUTE',math_(t,'SINE',math_(t,'MULTIPLY',c,math.pi/(p*1.414))))
         return math_(t,'POWER',math_(t,'MULTIPLY',q(math_(t,'ADD',a,b)),q(math_(t,'SUBTRACT',a,b))),.33)
@@ -38,7 +38,7 @@ def mat_basic():
     zy=N(t,'ShaderNodeAttribute',attribute_name='zp').outputs['Fac']; zc=math_(t,'MINIMUM',math_(t,'MULTIPLY',math_(t,'ABSOLUTE',math_(t,'ADD',zy,1.15)),3.4),1.0)   # crease under the zip flap
     puff=math_(t,'MULTIPLY',puff,zc); sb=None; H=lambda *k:__import__('functools').reduce(lambda a,b:math_(t,'ADD',a,b),[math_(t,'MULTIPLY',h,c) for h,c in k])   # one bump node: nested bumps are 3x slower each
     w=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.82); w.inputs['Base Color'].default_value=srgb('#ece9ea'); w.inputs['Sheen Weight'].default_value=.25
-    L(bump(H((puff,.27),(zc,.13),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
+    L(bump(H((puff,.2),(zc,.13),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
     dk=N(t,'ShaderNodeMix',data_type='RGBA'); dk.inputs[6].default_value=srgb('#cfcace'); dk.inputs[7].default_value=srgb('#efecec'); L(puff,dk.inputs[0]); L(dk.outputs[2],w.inputs['Base Color'])
     g=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.74); g.inputs['Base Color'].default_value=srgb('#918d9c'); g.inputs['Sheen Weight'].default_value=.45; g.inputs['Sheen Roughness'].default_value=.45
     L(bump(H((seamh,.09),(fine.outputs['Fac'],.005)),1.0,1.0),g.inputs['Normal'])
@@ -48,7 +48,7 @@ def mat_silk():                                 # satin of the real photos: grey
     p.inputs['Metallic'].default_value=.36; p.inputs['Roughness'].default_value=.5; p.inputs['Sheen Weight'].default_value=.35; p.inputs['Sheen Tint'].default_value=srgb('#e6dedd'); p.inputs['Specular IOR Level'].default_value=.45
     co=N(t,'ShaderNodeTexCoord').outputs['Object']; mul=lambda a,b:math_(t,'MULTIPLY',a,b); add=lambda a,b:math_(t,'ADD',a,b); clip=lambda a:math_(t,'MINIMUM',math_(t,'MAXIMUM',a,0.0),1.0)
     s=A('seam'); a=A('sd'); nz=A('nz')
-    band=mul(math_(t,'LESS_THAN',s,-.6),clip(math_(t,'SUBTRACT',1.0,mul(math_(t,'ABSOLUTE',math_(t,'SUBTRACT',nz,.6)),9.0))))      # second seam: base top / side wall
+    band=mul(math_(t,'GREATER_THAN',mul(a,math_(t,'LESS_THAN',s,0.0)),3.4),clip(math_(t,'SUBTRACT',1.0,mul(math_(t,'ABSOLUTE',math_(t,'SUBTRACT',nz,.6)),9.0))))      # second seam: base top / side wall
     line=clip(math_(t,'SUBTRACT',1.0,mul(a,4.2)))
     cv=N(t,'ShaderNodeAttribute',attribute_name='sp'); g=N(t,'ShaderNodeTexNoise',i_Scale=1.5,i_Detail=2.0); L(cv.outputs['Vector'],g.inputs['Vector'])                                     # gathers run across the seam
     near=math_(t,'POWER',clip(math_(t,'SUBTRACT',1.0,mul(a,.36))),1.6)

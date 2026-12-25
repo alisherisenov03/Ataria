@@ -31,19 +31,19 @@ def height(x,y):
     r=np.hypot(x,y-.4); h=h-1.0*np.exp(-(r/7.5)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
     return h-1.6*sm(27,30.5,ax)
 h=height(x,y); du,db=dU(x,y),dB(x,y)
-ledge=3.5+1.9*sm(31,20,ax)                       # sloping shelf at both ends
-wing=sm(1.5,7.5,y)*sm(17.5,21.5,ax)                    # where the wing overhangs with a gap
-under=(8.6-2.2*sm(29.5,20,ax))*wing-40*(1-wing)
-shelf=ledge-.5*wing*sm(19,25,ax)
+ledge=3.9+3.3*sm(31,17,ax)                    # arm scoop (catalogue / Figma): climbs in one curve from the low outer rim into the tall body
+wing=sm(3,9,y)*sm(20,25.5,ax)                    # where the wing overhangs with a gap
+under=(8.4-3.6*sm(30,20,ax))*wing-40*(1-wing)
+shelf=ledge-.3*wing*sm(19,25,ax)
 smax=lambda a,b,k:np.logaddexp(a/k,b/k)*k; smin=lambda a,b,k:-smax(-a,-b,k)
 # underside (real photo): zip flap along the whole length + tufted button in the centre
 rb=np.hypot(x,y-.4); zbot=.95*np.exp(-(rb/1.5)**2)+.07*np.cos(9*np.arctan2(y-.4,x))*np.exp(-((rb-2.2)/1.3)**2)+.4*np.exp(-(rb/7)**2)-.6*sm(-1.5,-.9,y)*sm(1.9,.9,y)*sm(0,3,rb)
 V=np.empty((len(X),len(Y),len(Z)),np.float32)
 for i,z in enumerate(Z):
     tp=np.clip((8.5-z)/8.5,0,1)
-    up=smax(smax(du+.25*tp+4.2*tp**1.2*sm(6,13,ax)*sm(4,12,y),z-h,.75),under-z,.55)
-    lo=smax(smax(db+.35*np.clip((1.2-z)/1.2,0,1),z-np.minimum(shelf,h),.6),-z,.45)
-    V[...,i]=smin(up,smax(lo,-z,.3),.65)
+    up=smax(smax(du+.25*tp+4.2*tp**1.2*sm(6,13,ax)*sm(4,12,y),z-h,.75),under-z,.9)
+    lo=smax(smax(db+.35*np.clip((1.2-z)/1.2,0,1),z-np.minimum(shelf,h),.95),-z,.45)
+    V[...,i]=smin(up,smax(lo,-z,.3),1.15)
     V[...,i]=smax(V[...,i],zbot-z,.4)
 V=gaussian_filter(V,1.2)
 v,f,n,_=marching_cubes(V,0,spacing=(g,)*3); v=v+[X[0],Y[0],Z[0]]; f=f[:,::-1]
@@ -53,6 +53,7 @@ edge=dU(vx,vy)
 s=vz-np.minimum(zb,H-.8)                              # >0 grey panel, <0 white quilt
 inside=edge<-1.6
 s=np.where(inside&(vz>H-1.4),np.maximum(s,.6),s)
+axv=np.abs(vx); lim=-(edge+.55); q=np.minimum(np.clip((vz-(H-3.2))*2,-3,3),lim); k=sm(6.5,14,axv)*sm(3,4.2,vz); s=np.clip(s,-3,3)*(1-k)+np.clip(q,-3,3)*k      # on top the seam follows the panel outline itself, one clean curve
 from scipy.spatial import cKDTree
 seg=np.r_[0,np.cumsum(np.hypot(*np.diff(np.roll(B,0,0),axis=0).T))]; u=seg[cKDTree(B).query(v[:,:2])[1]]      # arc length round the pillow, jump hidden under the back grey tongue
 fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); vn=np.zeros_like(v)
@@ -63,6 +64,12 @@ from scipy.sparse import coo_matrix
 i0=np.r_[f[:,0],f[:,1],f[:,2]]; i1=np.r_[f[:,1],f[:,2],f[:,0]]; A=coo_matrix((np.ones(len(i0)),(i0,i1)),shape=(len(v),)*2).tocsr(); A=A+A.T; dg=np.asarray(A.sum(1)).ravel()
 nzs=np.abs(vn[:,2])
 for _ in range(25): nzs=.5*nzs+.5*(A@nzs)/dg
+for _ in range(220): s=.5*s+.5*(A@s)/dg                 # one smooth sewn line, no steps
+e1,e2=v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]; s1,s2=s[f[:,1]]-s[f[:,0]],s[f[:,2]]-s[f[:,0]]; aa,bb,cc=(e1*e1).sum(1),(e1*e2).sum(1),(e2*e2).sum(1); D=np.maximum(aa*cc-bb*bb,1e-7)
+gr=np.sqrt(np.maximum((cc*s1*s1-2*bb*s1*s2+aa*s2*s2)/D,0)); gv=np.bincount(f.ravel(),np.repeat(np.minimum(gr,6),3),len(v))/np.maximum(np.bincount(f.ravel(),minlength=len(v)),1)
+for _ in range(40): gv=.5*gv+.5*(A@gv)/dg
+s=s/np.maximum(gv,.12)                                  # now in cm from the seam, so the sewn groove has one even width
+nzs=np.maximum(nzs,sm(2.6,4.6,-dB(vx,vy))*(vz>2))              # deep inside the scoop use the flat quilt, the arc-length one breaks there
 down=((vn[:,2]<-.3)&(vz<3.2))|((np.hypot(vx,vy-.4)<3)&(vn[:,2]<.1))                             # underside: all white, zip flap along the middle
 s=np.minimum(s,(vz-.55)*1.5); s=np.where(down,-.8,s)
 np.savez_compressed('pillow1_mesh.npz',u=u.astype(np.float32),nz=nzs.astype(np.float32),zp=np.where(down&(np.hypot(vx,vy-.4)>1),vy,9).astype(np.float32),v=v.astype(np.float32),f=f.astype(np.int32),s=s.astype(np.float32))
