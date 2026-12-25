@@ -37,6 +37,8 @@ class LN:                                                    # lining figures: 1
     def text(s,*a,**k): s.d.text(*a,**k,features=['lnum'])
     def textlength(s,*a,**k): return s.d.textlength(*a,**k,features=['lnum'])
     def __getattr__(s,n): return getattr(s.d,n)
+for x in P.get('titles',[]):                                 # titles can be tied to a clip: {"c":index,"in":s,"out":s}
+    if 'c' in x: i=x['c']; j=x.get('to',i); x['t']=[T0[i]+x.get('in',clips[i].c.get('x',0)+.1),(T0[j]+clips[j].dur-x.get('out',(clips[j+1].c.get('x',0) if j+1<len(clips) else 0)))]
 def layer(d_):
     m=Image.new('L',(W,H),0); d_(LN(ImageDraw.Draw(m))); sh=np.asarray(m.filter(ImageFilter.GaussianBlur(10)),np.float32)/255*.65; return np.asarray(m,np.float32)[...,None]/255,np.minimum(sh*1.3,1)[...,None]
 def art(t):
@@ -70,9 +72,10 @@ def frame(t):
     for c,a in zip(clips,T0):
         if a-1e-6<=t<a+c.dur or (c is clips[-1] and t>=a):
             f=c.at(min(t-a,c.dur-1/FPS)); x=c.c.get('x',0); im=f if im is None or x==0 else im*(1-sm((t-a)/x))+f*sm((t-a)/x)
-    for a,b,(m,sh),gr in TT:
-        k=sm((t-a)/.45)*sm((b-t)/.35)
+    K=[sm((t-a)/.45)*sm((b-t)/.3) for a,b,_,_ in TT]
+    for k,(_,_,_,gr) in zip(K,TT):
         if k>0 and gr is not None: im=im*(1-gr*k)
+    for k,(_,_,(m,sh),_) in zip(K,TT):
         if k>0: im=im*(1-sh*k*.7); im=im*(1-m*k)+np.float32([246,252,255])*m*k
     if P.get('end',True): e=sm((t-END+.45)/.5); im=im*(1-e)+EC*e
     return np.clip(im,0,255).astype(np.uint8)
