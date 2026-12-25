@@ -14,14 +14,16 @@ def arc(d,p0,p1,p2):                            # curved arrow p0->p2
     q=[((1-u)**2*p0[0]+2*u*(1-u)*p1[0]+u*u*p2[0],(1-u)**2*p0[1]+2*u*(1-u)*p1[1]+u*u*p2[1]) for u in np.linspace(0,1,60)]; d.line(q,fill=255,width=4,joint='curve')
     v=np.array(p2,float)-p1; v/=np.linalg.norm(v); n=np.array([-v[1],v[0]]); e=np.array(p2,float); d.polygon([tuple(e+v*6),tuple(e-v*20+n*10),tuple(e-v*20-n*10)],fill=255)
 def t1(d):
-    lines(d,716,850,[('СОЗДАНА ДЛЯ',44,600),('КОМФОРТА',62,700),('КАЖДЫЙ ДЕНЬ',47,600)]); arc(d,(860,825),(850,700),(735,680)); arc(d,(860,1050),(850,1180),(735,1200))
-def call(x,y,t,px,py,s=44):
-    def f(d): d.text((x,y),t,font=font(s,700),fill=255,anchor='ls'); w=d.textlength(t,font=font(s,700)); ex=x+w if px>x+w/2 else x; d.line([(x,y+14),(x+w,y+14)],fill=255,width=3); d.line([(ex,y+14),(px,py)],fill=255,width=3); d.ellipse((px-8,py-8,px+8,py+8),fill=255); d.ellipse((px-20,py-20,px+20,py+20),outline=255,width=3)
+    lines(d,662,850,[('СОЗДАНА ДЛЯ',45,700),('КОМФОРТА',62,700),('КАЖДЫЙ ДЕНЬ',46,700)]); arc(d,(840,825),(830,705),(700,685)); arc(d,(840,1055),(830,1180),(700,1200))
+def call(x,y,t,px,py,s=58):                     # label with a rule on the side of the target, so the leader never crosses the text
+    def f(d):
+        F=font(s,700); w=d.textlength(t,font=F); d.text((x,y),t,font=F,fill=255,anchor='ls'); ry=y+18 if py>y else y-s; ex=x+w if px>x+w/2 else x
+        d.line([(x,ry),(x+w,ry)],fill=255,width=3); d.line([(ex,ry),(px,py)],fill=255,width=3); d.ellipse((px-8,py-8,px+8,py+8),fill=255); d.ellipse((px-20,py-20,px+20,py+20),outline=255,width=3)
     return f
 def t3(d): lines(d,646,800,[('Настоящий',72,600),('комфорт',72,600),('начинается',72,600),('с ATARIA',78,700)])
 def t4(d): lines(d,W//2,330,[('Съёмный чехол',84,600),('на молнии',84,600)],'ma')
 def t5(d): lines(d,W//2,250,[('Шёлковая наволочка',98,700),('в подарок',98,700)],'ma')
-CUES=[(3.3,6.9,t1),(7.8,9.7,call(60,330,'Стёжка «ромб»',560,470)),(8.1,9.7,call(120,1330,'Пена с эффектом памяти',330,1130)),(8.4,9.7,call(690,1060,'Мягкая ткань',880,900)),(11.3,13.2,t3),(14.3,15.75,t4),(17.1,99,t5)]
+CUES=[(3.3,6.9,t1),(7.8,9.7,call(60,300,'Стёжка «ромб»',560,470)),(8.1,9.7,call(90,1420,'Пена с эффектом памяти',330,1200)),(8.4,9.7,call(330,1160,'Мягкая ткань',870,900)),(11.75,13.35,t3),(14.3,15.75,t4),(17.1,99,t5)]
 C=[(a,b,layer(f)) for a,b,f in CUES]
 ease=lambda u:(lambda t:t*t*(3-2*t))(min(max(u,0),1))
 hd=cv2.imread(R+'3d/pillow1/assets/hands.png',-1)[:,:,[2,1,0,3]].astype(np.float32); s=.78; hd=cv2.resize(hd,None,fx=s,fy=s,interpolation=cv2.INTER_AREA)

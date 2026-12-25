@@ -1,7 +1,7 @@
 # Floating-pillow commercial. The PILLOW only rises and tilts upright; the CAMERA orbits it.  usage: scene.py f0 f1 step outdir [scale] [samples]
 import sys,os,math; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pillow_lib import *
 from mathutils import Euler,Quaternion,Matrix
-F0,F1,ST=map(int,sys.argv[1:4]); FAST=((0,3.4),(7,8),(9.8,14.4),(15.7,17.4)); OUT=sys.argv[4]; SC=float(sys.argv[5]) if len(sys.argv)>5 else .5; SP=int(sys.argv[6]) if len(sys.argv)>6 else 20
+F0,F1,ST=map(int,sys.argv[1:4]); OUT=sys.argv[4]; SC=float(sys.argv[5]) if len(sys.argv)>5 else .5; SP=int(sys.argv[6]) if len(sys.argv)>6 else 20
 FPS=24; TOTAL=int(19.5*FPS)
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; r=s.render
 r.engine='CYCLES'; s.cycles.samples=SP; s.cycles.use_denoising=True; s.cycles.max_bounces=1; s.cycles.use_fast_gi=True; s.cycles.fast_gi_method='REPLACE'; s.cycles.ao_bounces_render=1; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.06; s.cycles.denoising_quality='FAST'; s.cycles.denoising_prefilter='FAST'; s.cycles.caustics_reflective=False; s.cycles.caustics_refractive=False; s.cycles.use_light_tree=True; r.use_persistent_data=True
@@ -65,7 +65,6 @@ def setup(f):
     cam.data.dof.aperture_fstop=.013+.03*min(max((120-d)/60,0),1); cam.data.dof.focus_distance=max(d-9,20); rig.rotation_euler=(0,0,az+math.pi/2); rig.location=(0,0,z)
 os.makedirs(OUT,exist_ok=True); r.image_settings.file_format='JPEG'; r.image_settings.quality=95
 for f in range(F0,min(F1,TOTAL),ST):
-    if ST<3 and f%2 and not any(a<=f/24<=b for a,b in FAST): continue
     p=f'{OUT}/{f:04d}.jpg'
     if os.path.exists(p): continue
     setup(f); r.filepath=p; bpy.ops.render.render(write_still=True)

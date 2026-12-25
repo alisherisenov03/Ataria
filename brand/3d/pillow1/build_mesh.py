@@ -37,7 +37,7 @@ under=(8.6-2.2*sm(29.5,20,ax))*wing-40*(1-wing)
 shelf=ledge-.5*wing*sm(19,25,ax)
 smax=lambda a,b,k:np.logaddexp(a/k,b/k)*k; smin=lambda a,b,k:-smax(-a,-b,k)
 # underside (real photo): zip flap along the whole length + tufted button in the centre
-rb=np.hypot(x,y-.4); zbot=1.5*np.exp(-(rb/1.8)**2)+.22*np.cos(9*np.arctan2(y-.4,x))*np.exp(-((rb-2.2)/1.3)**2)+.4*np.exp(-(rb/7)**2)-.6*sm(-1.5,-.9,y)*sm(1.9,.9,y)*sm(0,3,rb)
+rb=np.hypot(x,y-.4); zbot=.95*np.exp(-(rb/1.5)**2)+.07*np.cos(9*np.arctan2(y-.4,x))*np.exp(-((rb-2.2)/1.3)**2)+.4*np.exp(-(rb/7)**2)-.6*sm(-1.5,-.9,y)*sm(1.9,.9,y)*sm(0,3,rb)
 V=np.empty((len(X),len(Y),len(Z)),np.float32)
 for i,z in enumerate(Z):
     tp=np.clip((8.5-z)/8.5,0,1)
