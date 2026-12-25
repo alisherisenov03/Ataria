@@ -45,7 +45,11 @@ def prep(s):
         for o in ny.SET['_table']: 
             if o.name.startswith(('tumbler','drinkv')): o.location.z=-500
         n0=set(O); [goblet(x,y) for x,y in ((-21,-15),(24,-17),(60,-14),(-24,17),(27,16),(-62,-12))]; [ny.model.tube('wick',[tuple(c),tuple(c+V(.05,0,.55)),tuple(c+V(.18,0,.9))],.075,ny.MT['frame']) for c in ny.SET['wicks']]; ny.SET['_table']+=[o for o in O if o not in n0]
-        for o,x in zip(ny.SET['gpiv'],(-36,27,74)): o.location.x=x
+        for o,x in zip(ny.SET['gpiv'],(-29,20,70)): o.location.x=x
+        m,N,K,b=ny.model.P('mandarin',(.80,.19,.012),0,.38,Subsurface_Weight=.15,Subsurface_Scale=.4); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=3.2; u=N.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.28; u.inputs['Distance'].default_value=.12; c=N.new('ShaderNodeTexCoord'); K.new(c.outputs['Object'],n.inputs['Vector']); K.new(n.outputs[0],u.inputs['Height']); K.new(u.outputs[0],b.inputs['Normal'])
+        for o in ny.SET['_table']:
+            if o.name.startswith('mand'): o.data.materials[0]=m
+        o=ny.model.tube('stem',[(38,-6,6.7),(38.1,-6,7.2)],.22,ny.MT['fir']); ny.SET['_table'].append(o)
     if s=='p3':
         ny.SET['head_c'].scale=(1.24,)*3; ny.SET['head_c'].location.z-=4.6
         for o in ny.SET['_child']:

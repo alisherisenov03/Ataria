@@ -75,7 +75,7 @@ def grp(name):
         def __exit__(s,*a): SET.setdefault('_'+name,[]).extend(o for o in bpy.data.objects if o not in s.b)
     return C()
 def ball(name,pts,r,m):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=10,ring_count=6); s=bpy.context.object; v=np.array([x.co for x in s.data.vertices]); f=[tuple(p.vertices) for p in s.data.polygons]; bpy.data.objects.remove(s); vs=[];fs=[]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=48 if len(pts)<40 else 10,ring_count=28 if len(pts)<40 else 6); s=bpy.context.object; v=np.array([x.co for x in s.data.vertices]); f=[tuple(p.vertices) for p in s.data.polygons]; bpy.data.objects.remove(s); vs=[];fs=[]
     for i,p in enumerate(pts): k=len(vs); vs+=(v*(r[i] if hasattr(r,'__len__') else r)+np.asarray(p)).tolist(); fs+=[tuple(k+j for j in q) for q in f]
     me=bpy.data.meshes.new(name); me.from_pydata(vs,[],fs); return model.add(name,me,m)
 def garland(path,rad,nn,lights,seed=1):

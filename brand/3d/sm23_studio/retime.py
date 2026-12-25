@@ -1,5 +1,6 @@
 """Ровная скорость камеры: python3 retime.py ВХОД ВЫХОД ЦЕЛЬ_px"""
 import cv2,numpy as np,sys,subprocess,os
+cv2.setNumThreads(0)
 from multiprocessing import Pool
 from scipy.ndimage import gaussian_filter1d as gf
 def rd(p):
@@ -24,5 +25,5 @@ def one(a):
     cv2.imwrite(f'RT/f{k:04d}.png',o)
 if __name__=='__main__':
     os.system('rm -rf RT; mkdir RT')
-    with Pool(3) as p: p.map(one,list(enumerate(T)))
+    [one(q) for q in enumerate(T)]
     subprocess.run(['ffmpeg','-y','-v','error','-framerate','24','-i','RT/f%04d.png','-c:v','libx264','-crf','15','-pix_fmt','yuv420p',sys.argv[2]],check=True); H=rd(sys.argv[2]); G=[cv2.cvtColor(cv2.resize(f,(540,960)),cv2.COLOR_BGR2GRAY) for f in H]; w=[sp(a,b) for a,b in zip(G,G[1:])]; print(len(H)/24,'с; скорость:',[round(float(np.mean(w[i:i+8])),1) for i in range(0,len(w),8)])
