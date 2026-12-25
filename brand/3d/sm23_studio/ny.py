@@ -181,7 +181,7 @@ def pose(s,f):
     if s in('s0','s2','s4','s6','s8'):   # крупные планы на той же кухне, что и люди
         l.show('mixer'); vis(True); k0=1.0; S=l.S; l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); snow(f+ORDER.index(s)*50); bpy.context.scene.view_settings.exposure=.45
         if s=='s0':   # вечер, свет приглушён: загорается экран
-            on=ez((f-5)/4); q=ez((f-4)/16); at=(lerp(10.5,11.2,e),-10,lerp(24.0,24.6,e)); cam=(lerp(-13,-6,e),lerp(-74,-64,e),lerp(33,31,e)); l.cam(f,cam,at,58,(13.4,-10.6,26.5),5,.3); kl(.25+.75*q,.9+.7*q); S('sweep',(lerp(-70,40,t),-90,70),at,30000*q,(1,.88,.74),12,90,90); l.em('m_disp',1.7*on); l.em('m_glow',2.2*on); l.O['piv_knob'].rotation_euler[1]=math.radians(80*on); show_digit(10 if f<18 else 9)
+            on=ez((f-5)/4); q=ez((f-4)/16); at=(lerp(10.5,11.2,e),-10,lerp(24.0,24.6,e)); cam=(lerp(-13,-6,e),lerp(-74,-64,e),lerp(33,31,e)); l.cam(f,cam,at,58,(13.4,-10.6,26.5),5,.3); kl(.25+.75*q,.9+.7*q); S('sweep',(lerp(-70,40,t),-90,70),at,30000*q,(1,.88,.74),12,90,90); l.em('m_disp',1.7*on); l.em('m_glow',2.2*on); l.O['piv_knob'].rotation_euler[1]=math.radians(80*on); show_digit(10)
         elif s=='s2':   # венчик взбивает сливки в чаше
             for o in l.G['spin']: o.hide_render=False
             for o in l.G['mixer']:
