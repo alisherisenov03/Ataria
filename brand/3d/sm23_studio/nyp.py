@@ -3,7 +3,7 @@ import sys,os,math,numpy as np
 import ny, nyliq as Q, nyf_look as K, live as l, scene, bpy
 from mathutils import Vector, Matrix
 V,lerp,ez,un=ny.V,ny.lerp,ny.ez,ny.un
-LEN={'p1':102}
+LEN={'p1':102,'p2':97,'p3':97,'p4':97}
 def base(f):
     ny.clear(); bpy.context.scene.view_settings.exposure=.5; l.show('mixer'); l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); ny.snow(f/2)
 CH=V(-22.6,-.8,28.9); DH=un(V(.76,.65,0))
@@ -35,14 +35,18 @@ def p1(f):
     def grip(sg,zh,back,fw,sl,pole):   # ладонь прижата к стеклу, пальцы огибают молочник
         out=un(sg*ey-ex*back); d=un(ex*fw+ez_*(1-fw)); d=un(d-out*(d@out)); W=O_+ez_*zh+out*6.55-d*4.4*hs; ny.MIR=-1 if sg<0 else 1; print('рука',round(float(np.linalg.norm(W-sl)),1)) if f%8==0 else None; W=W; ny.arm(sl,W,pole,d,-out,.36,ny.MT['silk'],ny.MT['skin'],33,30,hs/.80*.97); ny.MIR=1
     grip(-1,3.0,.95,.40,sh[1],V(.55,-.25,-1)); grip(1,3.4,.45,.40,sh[0],V(-.9,.1,-.8))
+import nyp2; from nyp2 import p2,p3,p4
 def shallow():
     """столешница мельче: до комбайна можно дотянуться рукой"""
     for o in ny.RM:
         if o.name.split('.')[0] in('top','island') and o.type=='MESH':
             for v in o.data.vertices:
                 if v.co.y<-50: v.co.y+=25
+def setup(s):
+    if s!='p2': shallow()
+    Q.build(); flow() if s=='p1' else nyp2.prep(s)
 def main():
-    A=sys.argv; ny.build(); shallow(); Q.build(); flow(); print('струя',FLOW[0],FLOW[60],FLOW[-1]); R=l.sc.render
+    A=sys.argv; ny.build(); SC=A[2].split(':')[0]; setup(SC);  R=l.sc.render
     if A[1]=='still': J=[(*q.split(':'),os.path.abspath(f'{A[3]}_{q.replace(":","_")}.png')) for q in A[2].split(',')]; w,spp=int(A[4]),int(A[5])
     else: os.makedirs(A[3],exist_ok=True); w,spp=int(A[4]),int(A[5]); a,b=(int(A[6]),int(A[7])) if len(A)>7 else (0,LEN[A[2]]); J=[(A[2],f,os.path.abspath(f'{A[3]}/f{f:04d}.png')) for f in range(a,b)]
     scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=6; y.diffuse_bounces=2; y.transmission_bounces=5; R.use_motion_blur=False; R.use_persistent_data=False
