@@ -38,12 +38,32 @@ Instagram не открылся: перед отправкой посмотре�
 | TikTok | Подписчики TikTok | Просмотры TikTok | О чём | Instagram / контакт |
 |---|---|---|---|---|
 | [@nurgul_zhambyllbek](https://www.tiktok.com/@nurgul_zhambyllbek) | 178 тыс. | ~43 тыс. (среднее, Modash) | обзоры и распаковки, стиль 40+; 96% женщины | +7 776 539 97 97 |
-| [@bakolya__](https://www.tiktok.com/@bakolya__) | 321 тыс. | ~228 тыс. | лайф, Актобе; 86% женщины | @bakolya__ |
+| [@bakolya__](https://www.tiktok.com/@bakolya__) | 321 тыс. | ~228 тыс. | лайф, Актобе; 86% женщины | @bakolya__: 85 тыс. |
 | [@romalfood](https://www.tiktok.com/@romalfood) | 384 тыс. | ~61 тыс. | готовит блюда впервые | в профиле |
-| [@sultik953](https://www.tiktok.com/@sultik953) | 367 тыс. | ~42 тыс. | пара, юмор, Шымкент | @sula.oxi |
-| [@dostaniya](https://www.tiktok.com/@dostaniya) | 123 тыс. | ~42 тыс. | «блогер келін», Актау; 79% женщины | @dostaniya.tut |
-| [@russokitchen](https://www.tiktok.com/@russokitchen) | 289 тыс. | ~19 тыс. | готовка на природе | @russokitchen.kz |
+| [@sultik953](https://www.tiktok.com/@sultik953) | 367 тыс. | ~42 тыс. | пара, юмор, Шымкент | @sula.oxi: 319 тыс., это уже много |
+| [@dostaniya](https://www.tiktok.com/@dostaniya) | 123 тыс. | ~42 тыс. | «блогер келін», Актау; 79% женщины | @dostaniya.tut: 147 тыс. |
+| [@russokitchen](https://www.tiktok.com/@russokitchen) | 289 тыс. | ~19 тыс. | готовка на природе | @russokitchen.kz: 222 тыс., это уже много |
 | [@m.natali36](https://www.tiktok.com/@m.natali36) | 104 тыс. | ~10 тыс. | домашние рецепты, Тараз; 85% женщины | Direct |
 
 ## Не подошли
 @vip.kazashkaaa (новых роликов не видно с июня), @tulebaeva.dilnaz (с августа 2025), @adepushka и @1ntro.d (мало просмотров), @qara.balashka (рисунки), @aigerim.botabekovaa (в Instagram 464 тыс. по описанию профиля).
+
+## В. Добавлено 25.12.2026
+Подписчики Instagram со страниц профилей 25.12.2026, если не указано иное.
+
+| Instagram | Подписчики Instagram | TikTok | Подписчики TikTok | Просмотры TikTok | О чём, контакт |
+|---|---|---|---|---|---|
+| [@rizangar_](https://www.instagram.com/rizangar_/) | 155 тыс. | [@rizangar_](https://www.tiktok.com/@rizangar_) | 551 тыс. | ~76 тыс. | семья |
+| [@erkeewv](https://www.instagram.com/erkeewv/) | 129 тыс. | [@erkeewv](https://www.tiktok.com/@erkeewv) | 312 тыс. | ~287 тыс. | юмор, ведущий; 76% женщины |
+| [@aray_arb](https://www.instagram.com/aray_arb/) | 26 тыс. | [@aray_arb](https://www.tiktok.com/@aray_arb) | 95 тыс. | ~44 тыс. | UGC, лайф на казахском, Костанай; +7 700 311 10 98 |
+| [@_auelova_](https://www.instagram.com/_auelova_/) | 50 тыс. | [@_auelova_](https://www.tiktok.com/@_auelova_) | 203 тыс. | ~372 тыс. | новых роликов в TikTok не видно с октября |
+| [@itsmuraa](https://www.instagram.com/itsmuraa/) | 112 тыс. | [@itsmuraa](https://www.tiktok.com/@itsmuraa) | 464 тыс. | ~30 тыс. | лайф; Бангкок и Астана, уточнить город |
+| [@zhanelyaliaaa](https://www.instagram.com/zhanelyaliaaa/) | 77 тыс. (Modash) | [@zhanelyaliaaa](https://www.tiktok.com/@zhanelyaliaaa) | 168 тыс. | ~13 тыс. | бьюти; сотрудничество @zhanelyalia2 |
+| [@linarkiin](https://www.instagram.com/linarkiin/) | 53 тыс. | [@linarkiin](https://www.tiktok.com/@linarkiin) | 84 тыс. | ~17 тыс. | мода, Алматы; +7 705 545 80 68 |
+| [@gm_cakes02](https://www.instagram.com/gm_cakes02/) | 21 тыс. | [@gm__cakes02](https://www.tiktok.com/@gm__cakes02) | 127 тыс. | ~5 тыс. | кондитер, Алматы; уже есть кухонная тема |
+| [@bars.amantay](https://www.instagram.com/bars.amantay/) | 13 тыс. | [@bars.amantay](https://www.tiktok.com/@bars.amantay) | 187 тыс. | ~10 тыс. | блогер |
+| [@esei_13](https://www.instagram.com/esei_13/) | 1 тыс. | [@esei.13](https://www.tiktok.com/@esei.13) | 185 тыс. | ~8 тыс. | лайф, Костанай; 73% женщины |
+| [@araika_baibek](https://www.instagram.com/araika_baibek/) | 6,4 тыс. | [@araika_baibek](https://www.tiktok.com/@araika_baibek) | 127 тыс. | ~2 тыс. | лайф на казахском; 71% женщины |
+| [@gulnazsltn](https://www.instagram.com/gulnazsltn/) | не открылся | [@gulnazsltn](https://www.tiktok.com/@gulnazsltn) | 342 тыс. | ~11 тыс. | семья, дочери; @bravetalents |
+
+Не писать: @dianasstyy (в профиле TikTok указан Kenwood).
