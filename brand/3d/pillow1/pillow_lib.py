@@ -63,8 +63,8 @@ def pillow(kind='basic'):
     me.validate(); o=bpy.data.objects.new('pillow_'+kind,me); bpy.context.collection.objects.link(o)
     me.materials.append(mat_basic() if kind=='basic' else mat_silk())
     c=np.hypot(v[:,0],v[:,1]-.4)<.5; z=v[c][:,2].max()
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.55,location=(0,.4,z+.05),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btn'+kind,'#7d7b88' if kind=='basic' else '#f3f1ee',.55)); b.parent=o
-    zb=v[c][:,2].min(); bpy.ops.mesh.primitive_uv_sphere_add(radius=.55,location=(0,.4,zb+.02),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btb'+kind,'#7d7b88' if kind=='basic' else '#f3f1ee',.55)); b.parent=o; return o
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.42,location=(0,.4,z-.05),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btn'+kind,'#8b8994' if kind=='basic' else '#f3f1ee',.55)); b.parent=o
+    zb=v[c][:,2].min(); bpy.ops.mesh.primitive_uv_sphere_add(radius=.42,location=(0,.4,zb+.08),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btb'+kind,'#8b8994' if kind=='basic' else '#f3f1ee',.55)); b.parent=o; return o
 def look(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
 def area(loc,size,e,col='#ffffff',t=(0,0,0)):
     l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=e; l.color=srgb(col)[:3]; o=bpy.data.objects.new('a',l); o.location=loc; bpy.context.collection.objects.link(o); look(o,t); return o

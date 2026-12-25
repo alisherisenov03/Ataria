@@ -28,7 +28,7 @@ def height(x,y):
     h=(h**5+base**5)**.2
     for sx in(-1,1):                                   # soft oval pads on the four lobes
         h=h+.85*np.exp(-(((x-sx*19.5)/6.8)**4+((y-14.2)/4.7)**4))+.8*np.exp(-(((x-sx*13.8)/5.6)**4+((y+10.2)/4.4)**4))
-    r=np.hypot(x,y-.4); h=h-.9*np.exp(-(r/7)**2)-1.75*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
+    r=np.hypot(x,y-.4); h=h-.9*np.exp(-(r/7)**2)-1.6*np.exp(-(r/2.3)**2)-.8*np.exp(-(r/.95)**4)
     return h-1.6*sm(27,30.5,ax)
 h=height(x,y); du,db=dU(x,y),dB(x,y)
 ledge=3.5+1.9*sm(31,20,ax)                       # sloping shelf at both ends
@@ -37,7 +37,7 @@ under=(8.6-2.2*sm(29.5,20,ax))*wing-40*(1-wing)
 shelf=ledge-.5*wing*sm(19,25,ax)
 smax=lambda a,b,k:np.logaddexp(a/k,b/k)*k; smin=lambda a,b,k:-smax(-a,-b,k)
 # underside (real photo): zip flap along the whole length + tufted button in the centre
-rb=np.hypot(x,y-.4); zbot=1.25*np.exp(-(rb/1.9)**2)+.22*np.cos(9*np.arctan2(y-.4,x))*np.exp(-((rb-2.2)/1.3)**2)+.4*np.exp(-(rb/7)**2)-.6*sm(-1.5,-.9,y)*sm(1.9,.9,y)*sm(0,3,rb)
+rb=np.hypot(x,y-.4); zbot=1.5*np.exp(-(rb/1.8)**2)+.22*np.cos(9*np.arctan2(y-.4,x))*np.exp(-((rb-2.2)/1.3)**2)+.4*np.exp(-(rb/7)**2)-.6*sm(-1.5,-.9,y)*sm(1.9,.9,y)*sm(0,3,rb)
 V=np.empty((len(X),len(Y),len(Z)),np.float32)
 for i,z in enumerate(Z):
     tp=np.clip((8.5-z)/8.5,0,1)
@@ -63,7 +63,7 @@ from scipy.sparse import coo_matrix
 i0=np.r_[f[:,0],f[:,1],f[:,2]]; i1=np.r_[f[:,1],f[:,2],f[:,0]]; A=coo_matrix((np.ones(len(i0)),(i0,i1)),shape=(len(v),)*2).tocsr(); A=A+A.T; dg=np.asarray(A.sum(1)).ravel()
 nzs=np.abs(vn[:,2])
 for _ in range(25): nzs=.5*nzs+.5*(A@nzs)/dg
-down=(vn[:,2]<-.3)&(vz<3.2)                             # underside: all white, zip flap along the middle
+down=((vn[:,2]<-.3)&(vz<3.2))|((np.hypot(vx,vy-.4)<3)&(vn[:,2]<.1))                             # underside: all white, zip flap along the middle
 s=np.minimum(s,(vz-.55)*1.5); s=np.where(down,-.8,s)
 np.savez_compressed('pillow1_mesh.npz',u=u.astype(np.float32),nz=nzs.astype(np.float32),zp=np.where(down&(np.hypot(vx,vy-.4)>1),vy,9).astype(np.float32),v=v.astype(np.float32),f=f.astype(np.int32),s=s.astype(np.float32))
 print(len(v),len(f),'size',np.ptp(v,0).round(1),'front roll',round(float(H[(vy<-6)].max()),1),'back roll',round(float(H[(vy>6)].max()),1))
