@@ -63,7 +63,7 @@ def mats():
         if tot is None: tot=b
         else: t=N.new('ShaderNodeMath'); t.operation='ADD'; K.new(tot.outputs[0],t.inputs[0]); K.new(b.outputs[0],t.inputs[1]); tot=t
     rr=N.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='CONSTANT'; rr.color_ramp.elements[0].color=(.34,.008,.012,1); rr.color_ramp.elements[1].position=.4; rr.color_ramp.elements[1].color=(.085,.004,.006,1); e=rr.color_ramp.elements.new(.8); e.color=(.008,.006,.007,1); h=N.new('ShaderNodeMath'); h.operation='MULTIPLY'; h.inputs[1].default_value=.45; K.new(tot.outputs[0],h.inputs[0]); K.new(h.outputs[0],rr.inputs[0]); K.new(rr.outputs[0],p.inputs['Base Color']); q['check']=m
-SET={}
+SET={}; CZ=17.5; CR=10.0
 def grp(name):
     class C:
         def __enter__(s): s.b=set(bpy.data.objects); return s
@@ -178,29 +178,30 @@ def pt(k,p,w): o=SET[k]; o.hide_render=False; o.location=tuple(p); o.data.energy
 def tick(f,n0): show_digit(max(0,n0-f//12))
 def pose(s,f):
     clear(); n=LEN[s]; t=f/(n-1); e=.6*t+.4*ez(t); mt=False; bpy.context.scene.view_settings.exposure=0
-    if s=='s0':   # из темноты загорается экран
-        l.pose('rise',0); vis(False); on=ez((f-5)/4); at=(13.4,-10,lerp(24.6,24.0,e)); cam=(lerp(1,4,e),lerp(-66,-60,e),lerp(29,28,e)); l.cam(f,cam,at,70,(13.4,-10.6,26.5),6,.3); l.glow(at,cam,(-.25,.1),.4,.05*ez((f-3)/14)); S=l.S; S('rimR',(80,40,60),at,90000*ez(f/12),l.WARM,16,100); S('rimL',(-80,40,60),at,50000*ez(f/12),l.GOLD,16,100); S('sweep',(lerp(-60,50,t),-80,70),at,26000*ez((f-6)/12),(1,.9,.78),10,90,90); l.em('m_disp',1.7*on); l.em('m_glow',2.2*on); l.O['piv_knob'].rotation_euler[1]=math.radians(80*on); show_digit(10 if f<18 else 9)
-    elif s=='s2':
-        l.pose('whisk',int(8+f*2.6)); vis(False); mt=True; show_digit(7)
-        k=f/12*2*math.pi*1.1; l.PL.rotation_euler[2]=k; l.W.rotation_euler[2]=-k*2.8
-    elif s=='s4':
-        l.pose('hero',60); vis(False); at=(1.5,-8,20); cam=(lerp(-36,-22,e),lerp(-100,-104,e),lerp(40,36,e)); l.cam(f,cam,at,62,(3,-12,20),9,.3); l.glow(at,cam,(.05,.1),.36,.24); l.S('sweep',(lerp(-90,90,t),-100,64),(0,-8,22),110000,(1,.93,.84),10,110,100); tick(f,4)
-    elif s=='s6':
-        l.pose('hero',60); vis(False); at=(13.4,-10,lerp(25.6,26.0,e)); cam=(lerp(6,8,e),lerp(-58,-46,e),lerp(29.5,28.5,e)); l.cam(f,cam,at,75,(13.4,-10.6,26.5),6,.2); l.glow(at,cam,(-.25,.1),.4,.14); show_digit(1 if f<9 else 0)
-        for q in('key','fill','top','sweep'): l.L[q].data.energy*=.35
-    elif s=='s8':
-        l.pose('hero',int(94*e)); vis(False); show_digit(0); rr=random.Random(3); l.pose('hero',int(94*e)); vis(False); show_digit(0)
-        l.co.data.dof.aperture_fstop=.028
-        if 'bkp' not in SET:   # огоньки не попадают на надпись ни в одном кадре
-            from bpy_extras.object_utils import world_to_camera_view as wv
-            P=[(rr.uniform(-170,170),rr.uniform(170,300),rr.uniform(-10,190)) for _ in range(130)]; bad=set(); sc_=bpy.context.scene; r_=sc_.render
-            for g in range(0,n,3):
-                l.pose('hero',int(94*(.6*g/(n-1)+.4*ez(g/(n-1))))); bpy.context.view_layer.update()
-                for i,p in enumerate(P):
-                    c=wv(sc_,l.co,Vector(p))
-                    if .10<c.x<.90 and .755<c.y<.92: bad.add(i)
-            SET['bkp']=[p for i,p in enumerate(P) if i not in bad]; l.pose('hero',int(94*e)); vis(False); show_digit(0); l.co.data.dof.aperture_fstop=.028
-        q=SET['bkp']; dyn(ball('bk',q,[1.5*(1+.35*math.sin(f*.5+i)) for i in range(len(q))],MT['bulb']))
+    if s in('s0','s2','s4','s6','s8'):   # крупные планы на той же кухне, что и люди
+        l.show('mixer'); vis(True); k0=1.0; S=l.S; l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); snow(f+ORDER.index(s)*50); bpy.context.scene.view_settings.exposure=.45
+        if s=='s0':   # вечер, свет приглушён: загорается экран
+            on=ez((f-5)/4); q=ez((f-4)/16); at=(lerp(10.5,11.2,e),-10,lerp(24.0,24.6,e)); cam=(lerp(-13,-6,e),lerp(-74,-64,e),lerp(33,31,e)); l.cam(f,cam,at,58,(13.4,-10.6,26.5),5,.3); kl(.25+.75*q,.9+.7*q); S('sweep',(lerp(-70,40,t),-90,70),at,30000*q,(1,.88,.74),12,90,90); l.em('m_disp',1.7*on); l.em('m_glow',2.2*on); l.O['piv_knob'].rotation_euler[1]=math.radians(80*on); show_digit(10 if f<18 else 9)
+        elif s=='s2':   # венчик взбивает сливки в чаше
+            for o in l.G['spin']: o.hide_render=False
+            for o in l.G['mixer']:
+                if o.name.split('.')[0] in('w','hubw') or o.name.startswith('lid') or o.name.startswith('chute'): o.hide_render=True
+            show_digit(7); at=(lerp(-9,-8.5,e),-2,lerp(20,21,e)); cam=(lerp(-34,-28,e),lerp(-42,-47,e),lerp(57,56,e)); l.cam(f,cam,at,44,(-10,-4,18),7,.4); kl(1.5,1.9); S('sweep',(-40,-70,90),(-10,0,16),60000,(1,.92,.80),40,40,120)
+            k=f/12*2*math.pi*1.15; l.PL.rotation_euler[2]=k; l.W.rotation_euler[2]=-k*2.6; wx,wy=l.pr.BX+l.pr.OFF*math.cos(k),l.pr.OFF*math.sin(k)
+            vs=[];fs=[]; nr,na=34,120; RB=CR
+            for i in range(nr+1):
+                r=RB*i/nr
+                for a_ in range(na):
+                    a=2*math.pi*a_/na; x,y=l.pr.BX+r*math.cos(a),r*math.sin(a); dw=math.hypot(x-wx,y-wy); sp=.28*math.sin(3.1*r-2*a+k*1.0)*min(1,r/3)*(1-.6*r/RB); z=CZ+sp-1.3*math.exp(-(dw/4.4)**2)+.55*math.exp(-((dw-6)/1.5)**2)+.9*(r/RB)**4; vs.append((x,y,z))
+            for i in range(nr):
+                for a_ in range(na): b=(a_+1)%na; fs.append((i*na+a_,(i+1)*na+a_,(i+1)*na+b,i*na+b))
+            me=bpy.data.meshes.new('cr'); me.from_pydata(vs,[],fs); dyn(model.add('cr',me,MT['white']))
+        elif s=='s4':
+            at=(2.5,-8,21); cam=(lerp(-44,-30,e),lerp(-104,-110,e),lerp(43,39,e)); l.cam(f,cam,at,58,(3,-12,20),6,.3); kl(1.5,1.9); S('sweep',(lerp(-90,90,t),-110,64),(0,-8,22),95000,(1,.90,.78),12,110,100); tick(f,4)
+        elif s=='s6':
+            at=(13.0,-10,lerp(25.4,25.8,e)); cam=(lerp(-4,1,e),lerp(-62,-50,e),lerp(31,30,e)); l.cam(f,cam,at,70,(13.4,-10.6,26.5),5,.2); kl(1.0,1.6); show_digit(1 if f<9 else 0)
+        elif s=='s8':
+            at=(1.5,-6,lerp(31,32,e)); cam=(lerp(-46,-22,e),lerp(-172,-164,e),lerp(46,44,e)); l.cam(f,cam,at,50,(3,-12,20),3.0,.6); kl(1.7,2.0); S('sweep',(lerp(-95,95,ez(t*1.1-.03)),-110,70),(0,-8,24),90000,(1,.92,.80),12,120,100); show_digit(0)
     else:
         l.show('mixer'); kl(1.9,2.0); sc_=bpy.context.scene; sc_.view_settings.exposure=.55; l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); snow(f+ORDER.index(s)*50)
         if s=='s1':
