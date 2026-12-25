@@ -7,7 +7,7 @@ S=[('a',1.8),('cs1',3.6,.20),('b',1.8),('cs2',3.0,.35),('c',1.2),('cs3',3.0,.95)
 CLIP={'cs1':N_+'/cs1.mp4','cs2':N_+'/cs2b.mp4','cs3':N_+'/cs3.mp4','cs4':N_+'/cs4b.mp4'}
 T0={};t=0
 for q in S: T0[q[0]]=t; t+=q[1]
-T=round(t,3); B=.6
+T=round(t,3); B=.6; BIG=None
 DIG={'a':[(0,10)],'b':[(0,9),(.6,8),(1.2,7)],'c':[(0,6),(.6,5)],'d':[(0,3),(.6,2),(1.2,1),(1.8,0)],'e':[(0,0)]}
 ZO={'a':(1.0,1.045),'b':(1.0,1.03),'c':(1.0,1.03),'d':(1.0,1.05),'e':(1.0,1.045)}
 SWN={'a':2,'b':1,'c':4,'d':2,'e':3}
@@ -45,7 +45,7 @@ def sound(out):
         if en[j]<=.25: break
         o.append(max(0,j-int(.004*R))); i=j+int(.6*R)
     for i in range(int(round(z/B))+1):
-        a=i*B; c=ck[o[i%len(o)]:][:int(.22*R)].copy(); c*=np.clip((len(c)-np.arange(len(c)))/(.08*R),0,1)[:,None]; big=any(abs(a-(T0[s]+x[0]))<.01 for s in 'abcd' for x in DIG[s]); v=.60 if big else .30; v*=.8+.4*min(1,a/z)
+        a=i*B; c=ck[o[i%len(o)]:][:int(.22*R)].copy(); c*=np.clip((len(c)-np.arange(len(c)))/(.08*R),0,1)[:,None]; big=any(abs(a-x)<B/2 for x in BIG) if BIG else any(abs(a-(T0[s]+x[0]))<.01 for s in 'abcd' for x in DIG[s]); v=.60 if big else .30; v*=.8+.4*min(1,a/z)
         add(dry,c,a+.0,v); add(wet,c,a,v*.35)
     # музыка: ожидание в ре миноре, полночь в ре мажоре
     d_=T0['d']; g_=[(0,(50,57,62),38),(T0['cs1']+1.8,(46,53,58,62),34),(T0['cs2'],(43,50,58,62),31),(T0['c'],(45,52,57,61),33),(T0['cs3'],(50,57,62,65),38),(d_,(45,52,57,61,64,67),33)]
