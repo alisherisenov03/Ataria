@@ -24,22 +24,24 @@ def build():
     xs=np.arange(-24,24,h); xx,zz=np.meshgrid(xs,zs,indexing='ij'); f=model.sdf(xx,np.zeros_like(xx),zz); f=np.where(zz<19,f,f); c=max(find_contours(f,0),key=len)*h+[xs[0],zs[0]]; H=c[ConvexHull(c).vertices]; p=path(H,.34); i=np.argmin(np.abs(p[:,0]-20)+np.abs(p[:,1]-.8)*3); p=np.roll(p,-i,0); p=p if p[40,1]>p[0,1] else np.roll(p[::-1],1,0)
     e=np.where((p[:,0]<0)&(p[:,1]<37.6))[0][0]; p=p[:e]; tail=np.array([[p[-1,0]+.5*j*.5,37.6-1.1*math.sin(min(1,j/3)*1.5)] for j in range(1,7)]); p=np.vstack([p,tail]); R['b']=np.c_[p[:,0],np.zeros(len(p)),p[:,1]]
     R['len']=[float(np.linalg.norm(np.diff(R[k],axis=0),axis=1).sum()) for k in 'ab']; print('лента',R['len'],k)
+    import room; R['bk']=[]; rg=random.Random(11)
+    for j in range(3):   # гирлянда далеко за комбайном: мягкие тёплые огни
+        g=room.glow(f'bok{j}',((1,.50,.17),(1,.66,.34),(1,.42,.12))[j],(8,6,9)[j]); vs=[V(rg.uniform(-190,190),rg.uniform(170,250),0) for _ in range(20)]
+        for v in vs:
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=rg.uniform(.7,1.25),location=(v[0],v[1],48+34*math.sin(v[0]*.028+j*1.9)+rg.uniform(-9,9)+j*22)); o=bpy.context.object; o.data.materials.append(g); o.name='bok'; o.visible_glossy=False; o.visible_diffuse=False; R['bk'].append(o)
     fl=model.P('flake',(.9,.92,.95),0,.8)[0]; e=fl.node_tree.nodes['Principled BSDF']; e.inputs['Emission Color'].default_value=(1,.93,.84,1); e.inputs['Emission Strength'].default_value=.25; R['fl']=fl
 def strip(P,W,name='lt',nx=10,th=.05,curl=0.):
     """полоса ткани вдоль P с шириной W[i] (вектор полуширины)"""
     P,W=np.asarray(P,float),np.asarray(W,float); n=len(P)
     if n<3: return
     T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; Nn=np.cross(T,W); Nn/=np.linalg.norm(Nn,axis=1)[:,None]+1e-9; u=np.linspace(-1,1,nx); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; vs=[];uv=[]
-    for sd in (1,-1):
+    for sd in (1,):
         for j in range(n): vs+= [tuple(P[j]+W[j]*a+Nn[j]*(sd*th/2*(1-a**8)+curl*(1-a*a)+.03*math.sin(a*2.3+s[j]*.35))) for a in u]; uv+=[((a+1)/2,s[j]*.4) for a in u]
     F=[]
-    for q in (0,1):
+    for q in (0,):
         o=q*n*nx
         for j in range(n-1):
             for i in range(nx-1): a=o+j*nx+i; F.append((a,a+1,a+nx+1,a+nx) if q==0 else (a,a+nx,a+nx+1,a+1))
-    o=n*nx
-    for j in range(n-1):
-        for i in (0,nx-1): a=j*nx+i; F.append((a,a+nx,a+nx+o,a+o))
     me=bpy.data.meshes.new(name); me.from_pydata(vs,[],F); U=me.uv_layers.new(); idx=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',idx); U.data.foreach_set('uv',np.array(uv)[idx].ravel()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.update(); ob=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(ob); me.materials.append(R['m']); DYN.append(ob); return ob
 def band(k,d,t):
     """лента k пройдена на d см; свободный кончик отходит от корпуса и колышется"""
@@ -79,19 +81,20 @@ def snow(t,a=1.0):
 def pose(s,f):
     for o in DYN:
         me=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
-    DYN.clear(); n=dict(SH)[s]; t=f/(n-1); e=.6*t+.4*ez(t); T=f/24; LA,LB=R['len']; S=l.S
+    DYN.clear(); [setattr(o,'hide_render',s=='l1') for o in R['bk']]; n=dict(SH)[s]; t=f/(n-1); e=.6*t+.4*ez(t); T=f/24; LA,LB=R['len']; S=l.S
     if s=='l1':   # ручка: лента поднимается мимо, загораются кольцо и экран
         l.LEN['dial']=n; l.pose('dial',f); at=(lerp(11.4,11.0,e),-11,lerp(10.6,19.5,e)); h=math.radians(lerp(-60,-72,e)); r=lerp(50,68,e); l.cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),at[2]+lerp(5,7,e)),at,85,(lerp(12.6,11.5,e),-12.4,lerp(11,17,e)),lerp(5,7,e),.6); band('a',lerp(3,37,ez((f-6)/(n-10))*.6+.4*max(0,min(1,(f-6)/(n-10)))),T)
-        S('rimR',(95,50,45),(5,0,20),130000,l.GOLD,16,120); snow(T,.35)
+        S('rimR',(95,50,45),(5,0,20),130000,l.GOLD,16,120)
     elif s=='l2':   # имя: лента проходит рядом и уходит наверх
-        l.LEN['logo']=n; l.pose('logo',f); at=(lerp(1.6,2.6,e),-8.8,lerp(34.6,37.6,e)); h=math.radians(lerp(-112,-97,e)); r=lerp(62,68,e); l.cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),at[2]+lerp(3,13,e)),at,85,(1.2,-8.8,36.4),lerp(5.5,7,e),.6); band('a',lerp(27,62,.5*t+.5*ez(t)),T+4); l.glow(at,(at[0],-r,40),(-.12,.22),.28,.24); l.em('m_disp',1.5); l.em('m_glow',2.0); snow(T+4,.5)
-        S('rimL',(-95,40,60),(-6,0,36),90000,l.GOLD,16,110); S('key',(-60,-95,52),(-1,-8,36),34000,(1,.96,.92),40,110)
+        l.LEN['logo']=n; l.pose('logo',f); at=(lerp(1.6,2.6,e),-8.8,lerp(34.6,37.6,e)); h=math.radians(lerp(-112,-97,e)); r=lerp(62,68,e); l.cam(f,(at[0]+r*math.cos(h),at[1]+r*math.sin(h),at[2]+lerp(3,13,e)),at,85,(1.2,-8.8,36.4),lerp(5.5,7,e),.6); band('a',lerp(33,64,.5*t+.5*ez(t)),T+4); l.glow(at,(at[0],-r,40),(-.10,.30),.40,.40); l.em('m_disp',1.5); l.em('m_glow',2.0)
+        S('top',(-6,12,120),(-2,0,38),76000,(1,.92,.80),90,40,120); S('sweep',(lerp(-60,45,t),-80,72),(2,-8.8,37),62000,(1,.94,.86),10,90,95); S('rimR',(80,60,60),(4,0,38),60000,l.WARM,16,90)
+        S('rimL',(-95,40,60),(-6,0,36),90000,l.GOLD,16,110); S('key',(-60,-95,52),(-1,-8,36),50000,(1,.96,.92),40,110)
     elif s=='l3':   # сверху: вторая лента навстречу и бант
-        l.show('mixer'); at=(lerp(4.5,7.2,e),-1,lerp(41,42.6,e)); h=math.radians(lerp(-104,-80,e)); r=lerp(120,104,e); el=math.radians(lerp(33,27,e)); l.cam(f,(at[0]+r*math.cos(el)*math.cos(h),at[1]+r*math.cos(el)*math.sin(h),at[2]+r*math.sin(el)),at,85,(X0,-2,43.5),9,.6); l.glow(at,(at[0]-.2*r,-r,75),(-.05,.10),.42,.34)
+        l.show('mixer'); at=(lerp(4.5,7.2,e),-1,lerp(40.5,42.4,e)); h=math.radians(lerp(-104,-80,e)); r=lerp(120,106,e); el=math.radians(lerp(33,27,e)); l.cam(f,(at[0]+r*math.cos(el)*math.cos(h),at[1]+r*math.cos(el)*math.sin(h),at[2]+r*math.sin(el)),at,85,(X0,-3,43.5),6.5,.6); l.glow(at,(at[0]-.2*r,-r,75),(-.05,.10),.42,.34)
         S('rimL',(-95,60,72),(0,0,38),170000,(1,.80,.56),18,100); S('rimR',(98,62,70),(0,0,38),170000,l.WARM,18,100); S('top',(0,6,135),(0,0,40),90000,(1,.93,.84),100,40,120); S('key',(-95,-100,92),(0,-6,38),110000,(1,.96,.92),40,120); S('fill',(105,-90,60),(6,0,36),52000,(.90,.95,1),30,120); S('sweep',(lerp(-95,95,t),-95,94),(4,-4,40),80000,(1,.95,.88),10,120,100); S('wall',(0,0,-500),at,0)
         band('a',LA,T); band('b',lerp(26,LB,ez((f-2)/40)),T+7); bow(max(0,min(1,(f-36)/34)),T); l.em('m_disp',1.5); l.em('m_glow',2.0); snow(T+7,.6)
     else:   # весь комбайн с бантом, снег, имя
-        l.LEN['hero']=n; l.pose('hero',f); u=ez(t*1.05); h=math.radians(lerp(-72,-95,u)); r=lerp(196,236,u); at=(lerp(2,-.3,u),-1,lerp(34,35,u)); l.cam(f,(r*math.cos(h),r*math.sin(h),lerp(60,50,u)),at,85,(4,-10,24),9,.6); l.glow(at,(at[0]+r*math.cos(h),r*math.sin(h),44),(0,.02),.30,.25); band('a',LA,T); band('b',LB,T); bow(1,T); snow(T+10,1); l.O['piv_whisk'].rotation_euler[2]=0
+        l.LEN['hero']=n; l.pose('hero',f); u=ez(t*1.05); h=math.radians(lerp(-72,-95,u)); r=lerp(212,240,u); at=(lerp(2,-.3,u),-1,lerp(34,35,u)); l.cam(f,(r*math.cos(h),r*math.sin(h),lerp(60,50,u)),at,85,(5,-10,30),2.7,.6); l.glow(at,(at[0]+r*math.cos(h),r*math.sin(h),44),(0,.02),.30,.25); band('a',LA,T); band('b',LB,T); bow(1,T); snow(T+10,1); l.BN['tent'].inputs[1].default_value=3.2*l.TENT; l.BN['rx'].inputs[1].default_value=900; l.O['piv_whisk'].rotation_euler[2]=0
         for q in l.O:
             if q.name.split('.')[0]=='w': q.rotation_euler[2]=0
     l.O['piv_knob'].rotation_euler[1]=math.radians(80) if s!='l1' else l.O['piv_knob'].rotation_euler[1]
@@ -100,7 +103,7 @@ def main():
     J=[]
     if st: J=[(s,int(f),os.path.abspath(f'{M[3]}_{s}_{f}.png')) for s,f in (q.split(':') for q in M[2].split(','))]
     else:
-        os.makedirs(M[2],exist_ok=True); N,k=int(M[5]),int(M[6]); on=M[7].split(',') if len(M)>7 else None; J=[(s,f,os.path.abspath(f'{M[2]}/{s}_{f:04d}.png')) for s,n in SH if not on or s in on for f in range(n)][k::N]
+        os.makedirs(M[2],exist_ok=True); N,k=int(M[5]),int(M[6]); on=M[7].split(',') if len(M)>7 else None; J=[(s,f,os.path.abspath(f'{M[2]}/{s}_{f:04d}.png')) for s,n in SH if not on or s in on for f in range(0,n,int(os.environ.get('STEP','1')))][k::N]
     for s,f,o in J:
         if not st and os.path.exists(o): continue
         pose(s,f); RR.filepath=o; bpy.ops.render.render(write_still=True)

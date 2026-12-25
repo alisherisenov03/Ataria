@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/code"; for k in 0 1 2; do CLAY=1 LEN=s1=4,s2=4,s3=1.6,s4=2.4,s5=4,s6=4,s7=4,s8=4,s9=4,s10=4 python3 nyfam.py anim ../nyb/CL 432 5 3 $k s1,s2,s3,s4,s5,s7,s8,s9,s10 > ../nyb/cl$k.log 2>&1 & done; wait; echo готово

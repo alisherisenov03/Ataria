@@ -132,7 +132,7 @@ def s1(t,T):   # общий: вся комната, у каждого своё �
     rn=min(1,t/1.35); go=1-ez((t-1.2)/.3); ps=lerp(V(2,-196,0),V(44,-64,0),rn); hop=2.4*abs(q(t*11))*go+3.2*ez((t-2.5)/.3); s.set(ps[0],ps[1],FL+hop,lerp(-18,38,ez((t-.9)/.6)),4+7*go,4*q(t*11)*go,look=(0,-5,30) if t<1.6 else ((-40,44,62) if t<2.5 else (14,-10,27)))
     table(t,(60,0,40) if t>2.6 else (178,0,5)); k=.82+.18*ez(t/.5); jug(m,k); cake(-84,-8,0,ice=False)
     F['aje'].lap(0);F['aje'].lap(1);F['dau'].lap(0); w=ez((t-1.6)/.5); F['dau'].arm(1,F['dau'].w(20,16,120+40*w+5*q(t*9)*w),V(0,-.1,1),V(0,-1,0),(.05,.05,.05,.08))
-    d=F['dad']; W=ST['wk'][0]+V(3.5,2.5,1.5); match(d,W,t); sw=14*q(t*11)*go; s.rest(0,sw); s.rest(1,-sw) if t<1.45 else s.arm(1,lerp(s.w(21,8,88),V(30,-34,2.2),ez((t-1.45)/.3)),V(-.5,.8,-.1),V(0,0,-1),(.2,.2,.25,.3)); candles((0,0,ez((t-.2)/.4)),t*12)
+    d=F['dad']; W=ST['wk'][0]+V(3.5,2.5,1.5); match(d,W,t); sw=14*q(t*11)*go; s.rest(0,sw); s.rest(1,-sw); candles((0,0,ez((t-.2)/.4)),t*12)
     cam(t,T,(-158,-292,46),(-128,-248,40),(38,-20,24),(38,-20,27),28,(30,-10,20),5.6)
 def jug(m,k,lift=0):
     p=lerp(V(-26,25,34),V(-24,14,43),k); tl=lerp(5,62,k); ax=Vector((-.45,-.9,0)).normalized(); d_=V(.80,-.60,0); R=Matrix.Rotation(math.radians(tl),4,Vector(np.cross(V(0,0,1),d_))); M=Matrix.Translation(Vector(p))@R@Matrix.Translation(Vector((0,0,-7))); ST['jug'].matrix_world=M; bpy.context.view_layer.update()
@@ -146,10 +146,10 @@ def s2(t,T):   # мама льёт сливки, сын поворачивает
     base(10,.5); tumhome(); m,s=F['mom'],F['son']; q=math.sin; g=ez((t-1.7)/.35)
     s.set(43,-55,FL,40,8+2*g,0,look=lerp(V(14,-10,17),V(*MS,62),g),roll=5*g); eye=s.face(0,12,158); m.set(*MS,FL,184,11-4*g,1.5*q(t*1.7),look=lerp(V(-12,4,24),eye,ez((t-1.5)/.4)),roll=-6*ez((t-1.6)/.5)); k=1-.0*t; jug(m,1-.55*ez((t-1.9)/.6)); cake(-84,-8,0,ice=False)
     l.O['piv_knob'].rotation_euler[1]=math.radians(lerp(0,80,ez((t-.5)/.7))); l.em('m_glow',2.0*ez((t-.9)/.3)); l.em('m_disp',1.5)
-    kb=np.array(l.O['piv_knob'].matrix_world.translation); s.arm(0,kb+V(4,-15.5,-1),V(-.25,1,.06),V(-.3,0,1)*(1),(.5,.55,.6,.65),'wrap'); s.arm(1,(42,-34,2.2),V(-.3,.9,-.1),V(0,0,-1),(.2,.2,.25,.3)); table(t,(178,0,5)); F['dad'].rest(0);F['dad'].rest(1);F['aje'].lap(0);F['aje'].lap(1);F['dau'].lap(0);F['dau'].lap(1); candles((0,0,1),t*12)
+    kb=np.array(l.O['piv_knob'].matrix_world.translation); s.arm(0,kb+V(4,-15.5,-1),V(-.25,1,.06),V(-.3,0,1)*(1),(.5,.55,.6,.65),'wrap'); s.rest(1); table(t,(178,0,5)); F['dad'].rest(0);F['dad'].rest(1);F['aje'].lap(0);F['aje'].lap(1);F['dau'].lap(0);F['dau'].lap(1); candles((0,0,1),t*12)
     cam(t,T,(-58,-222,42),(-54,-198,40),(-3,-8,32),(-3,-8,36),38,(0,-8,30),3.2)
 def s3(t,T):   # через плечо сына: экран идёт вниз
-    base([9,8,7][min(2,int(t/.533))],.45); tumhome(); s=F['son']; s.set(46,-57,FL,38,6,0,look=(13.5,-10,27)); F['mom'].set(*MS,FL,186,9,0,look=(-10,0,22)); F['mom'].arm(1,(-26,20,6),V(.6,-.8,-.1),V(0,0,-1)); F['mom'].arm(0,(-40,22,2),V(.3,-.9,0),V(0,0,-1)); s.rest(0); s.arm(1,(40,-32,2.2),V(-.3,.9,-.1),V(0,0,-1)); cake(-84,-8,0,ice=False); table(t,(178,0,5)); [F[k].lap(i) for k in('aje','dau') for i in(0,1)]; F['dad'].rest(0);F['dad'].rest(1); candles((0,0,1),t*12)
+    base([9,8,7][min(2,int(t/.533))],.45); tumhome(); s=F['son']; s.set(46,-57,FL,38,6,0,look=(13.5,-10,27)); F['mom'].set(*MS,FL,186,9,0,look=(-10,0,22)); F['mom'].arm(1,(-26,20,6),V(.6,-.8,-.1),V(0,0,-1)); F['mom'].arm(0,(-40,22,2),V(.3,-.9,0),V(0,0,-1)); s.rest(0); s.rest(1); cake(-84,-8,0,ice=False); table(t,(178,0,5)); [F[k].lap(i) for k in('aje','dau') for i in(0,1)]; F['dad'].rest(0);F['dad'].rest(1); candles((0,0,1),t*12)
     cam(t,T,(36,-112,44),(33,-104,42),(18,-10,28),(17,-10,28),42,(13.4,-10,27),2.2)
 def s4(t,T):   # лицо сына: синий свет, считает на пальцах, оборачивается к столу
     base(6,.75); s=F['son']; q=math.sin; r=ez((t-1.25)/.35); s.set(40,-58,FL,30-28*r,7-5*r,0,look=lerp(V(14,-10,27),V(185,-10,20),r),mx=1.5,roll=4*q(t*2)); n=min(3,1+int(t/.42)); cu=[.05 if i<n else 1.35 for i in range(4)]
@@ -176,8 +176,8 @@ def walk(t,x,y,yaw,a,H,look,sp=5.2,lean=5): b=abs(math.sin(t*sp)); a.set(x,y,FL+
 def carry(m,dx=26,h=108):
     c=m.w(0,34,h); cake(*c,ice=True,ber=1); u,sd=m.dirw(0,1,0),m.dirw(1,0,0); m.arm(1,c+sd*13.5-u*7+V(0,0,1.5),un(u-sd*.45),un(V(0,0,1)-sd*.4),(.5,.5,.55,.6)); m.arm(0,c-sd*13.5-u*7+V(0,0,1.5),un(u+sd*.45),un(V(0,0,1)+sd*.4),(.5,.5,.55,.6)); return c
 def s7(t,T):   # экран крупно, перед ним проносят торт
-    base(3 if t<.8 else 2,.45); tumhome(); m,s=F['mom'],F['son']; x=lerp(-120,140,t/T); walk(t,x,-70,-90,m,1,(200,-20,40)); carry(m); s.show(False); table(t,(40,-40,40)); [F[k].lap(i) for k in('aje','dau') for i in(0,1)]; F['dad'].rest(0);F['dad'].rest(1); candles((1,1,1),t*12)
-    cam(t,T,(-4,-150,30),(4,-142,30),(10,-8,25),(11,-8,25),55,(13.4,-10,27),2.0)
+    base(3 if t<T*.45 else 2,.45); tumhome(); m,s=F['mom'],F['son']; x=lerp(-84,66,t/T); walk(t,x,56,-90,m,1,(200,20,40)); carry(m,h=131); s.show(False); table(t,(40,40,40)); F['dad'].show(False); [F[k].lap(i) for k in('aje','dau') for i in(0,1)]; candles((1,1,1),t*12)
+    cam(t,T,(-10,-150,36),(-2,-144,36),(6,-8,29),(7,-8,29),47,(13.4,-10,27),2.0)
 def s8(t,T):   # камера идёт вместе с ними к столу
     base(1,.5); tumhome(); m,s=F['mom'],F['son']; u=t/T; x=lerp(14,96,ez(u)*.5+u*.5); sw=walk(t,x,-66,-90+30*ez((u-.6)/.4),m,1,(180,0,20)); carry(m); s2_=walk(t+.3,x-31+4*u,-92,-80,s,.72,lerp(V(180,0,30),V(x,-60,60),ez((t-.8)/.4)),6.4); s.arm(1,s.w(8,26,116),s.dirw(-.2,1,.1),s.dirw(-1,0,0),(.7,.75,.8,.85),'wrap'); s.rest(0,10*s2_); g=ez((t-.9)/.8); table(t,(x,-60,45),stand=g); a=F['aje']; [a.arm(i,a.w((-1)**(i+1)*(16+10*g),34,104+14*g),a.dirw((-1)**(i+1)*.3,1,.3*g),V(0,0,1)*(2*g-1) if abs(2*g-1)>.1 else V(0,0,1),(.2,.2,.25,.3)) for i in(0,1)]; F['dau'].lap(0);F['dau'].arm(1,F['dau'].w(18,18,112+34*g+4*math.sin(t*10)*g),V(-.1,-.1,1),V(0,-1,0),(.05,)*4)
     d=F['dad']; [d.arm(i,d.w((-1)**(i+1)*(20+12*g),28,104+12*g),d.dirw((-1)**(i+1)*.5,1,.2),V(0,0,1),(.2,.2,.25,.3)) for i in(0,1)]; candles((1,1,1),t*12)
