@@ -43,16 +43,21 @@ def mat_basic():
     g=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.74); g.inputs['Base Color'].default_value=srgb('#918d9c'); g.inputs['Sheen Weight'].default_value=.45; g.inputs['Sheen Roughness'].default_value=.45
     L(bump(H((seamh,.09),(fine.outputs['Fac'],.005)),1.0,1.0),g.inputs['Normal'])
     mx=N(t,'ShaderNodeMixShader'); L(grey,mx.inputs[0]); L(w.outputs[0],mx.inputs[1]); L(g.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs[0]); return m
-def mat_silk():                                 # satin: dusty rose from the real photos / etalon, bright soft highlights, dark folds
-    m=bpy.data.materials.new('silk'); m.use_nodes=True; t=m.node_tree; L=t.links.new; p=t.nodes['Principled BSDF']
-    p.inputs['Base Color'].default_value=srgb(SILK); p.inputs['Metallic'].default_value=.38; p.inputs['Roughness'].default_value=.43; p.inputs['Sheen Weight'].default_value=.25; p.inputs['Sheen Tint'].default_value=srgb('#f3dcd8'); p.inputs['Specular IOR Level'].default_value=.6
-    co=N(t,'ShaderNodeTexCoord').outputs['Object']; mp=N(t,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.13,.045,.13); mp.inputs['Rotation'].default_value=(0,0,.6); L(co,mp.inputs[0])
-    n=N(t,'ShaderNodeTexNoise',i_Scale=1.0,i_Detail=2.0,i_Distortion=.8); L(mp.outputs[0],n.inputs['Vector'])
-    m2=N(t,'ShaderNodeMapping'); m2.inputs['Scale'].default_value=(.9,.10,.35); m2.inputs['Rotation'].default_value=(0,0,-.35); L(co,m2.inputs[0]); n2=N(t,'ShaderNodeTexNoise',i_Scale=1.0,i_Detail=1.0,i_Distortion=.4); L(m2.outputs[0],n2.inputs['Vector'])
-    s=N(t,'ShaderNodeAttribute',attribute_name='seam').outputs['Fac']; a=math_(t,'ABSOLUTE',s); sh=math_(t,'MINIMUM',math_(t,'MULTIPLY',a,7.0),1.0); near=math_(t,'MAXIMUM',math_(t,'SUBTRACT',1.0,math_(t,'MULTIPLY',a,.35)),0.0)      # small gathers only along the seams
-    h=math_(t,'ADD',math_(t,'ADD',math_(t,'MULTIPLY',sh,.05),math_(t,'MULTIPLY',n.outputs['Fac'],.10)),math_(t,'MULTIPLY',math_(t,'MULTIPLY',n2.outputs['Fac'],near),.14))
-    b=N(t,'ShaderNodeBump',i_Strength=1.0,i_Distance=1.0); L(h,b.inputs['Height']); L(b.outputs[0],p.inputs['Normal']); return m
-SILK='#b9979a'
+def mat_silk():                                 # satin of the real photos: greyed dusty rose, wide soft sheen, fine dark seams with small gathers across them
+    m=bpy.data.materials.new('silk'); m.use_nodes=True; t=m.node_tree; L=t.links.new; p=t.nodes['Principled BSDF']; A=lambda k:N(t,'ShaderNodeAttribute',attribute_name=k).outputs['Fac']
+    p.inputs['Metallic'].default_value=.36; p.inputs['Roughness'].default_value=.5; p.inputs['Sheen Weight'].default_value=.35; p.inputs['Sheen Tint'].default_value=srgb('#e6dedd'); p.inputs['Specular IOR Level'].default_value=.45
+    co=N(t,'ShaderNodeTexCoord').outputs['Object']; mul=lambda a,b:math_(t,'MULTIPLY',a,b); add=lambda a,b:math_(t,'ADD',a,b); clip=lambda a:math_(t,'MINIMUM',math_(t,'MAXIMUM',a,0.0),1.0)
+    s=A('seam'); a=A('sd'); nz=A('nz')
+    band=mul(math_(t,'LESS_THAN',s,-.6),clip(math_(t,'SUBTRACT',1.0,mul(math_(t,'ABSOLUTE',math_(t,'SUBTRACT',nz,.6)),9.0))))      # second seam: base top / side wall
+    line=clip(math_(t,'SUBTRACT',1.0,mul(a,4.2)))
+    cv=N(t,'ShaderNodeAttribute',attribute_name='sp'); g=N(t,'ShaderNodeTexNoise',i_Scale=1.5,i_Detail=2.0); L(cv.outputs['Vector'],g.inputs['Vector'])                                     # gathers run across the seam
+    near=math_(t,'POWER',clip(math_(t,'SUBTRACT',1.0,mul(a,.36))),1.6)
+    mp=N(t,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.42,.05,.2); mp.inputs['Rotation'].default_value=(0,0,.75); L(co,mp.inputs[0]); n=N(t,'ShaderNodeTexNoise',i_Scale=1.0,i_Detail=2.0,i_Distortion=.5); L(mp.outputs[0],n.inputs['Vector'])   # faint tension folds
+    h=add(add(mul(line,-.12),mul(mul(g.outputs['Fac'],near),GATHER)),add(mul(n.outputs['Fac'],.2),mul(band,-.09)))
+    b=N(t,'ShaderNodeBump',i_Strength=1.0,i_Distance=1.0); L(h,b.inputs['Height']); L(b.outputs[0],p.inputs['Normal'])
+    c=N(t,'ShaderNodeMix',data_type='RGBA'); c.inputs[6].default_value=srgb(SILK); c.inputs[7].default_value=srgb('#6a585a'); L(clip(add(mul(line,1.0),mul(band,.75))),c.inputs[0]); L(c.outputs[2],p.inputs['Base Color']); return m
+GATHER=.42
+SILK='#ab9592'
 def simple(name,col,r=.5): 
     m=bpy.data.materials.new(name); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=srgb(col); p.inputs['Roughness'].default_value=r; return m
 def pillow(kind='basic'):
@@ -61,6 +66,8 @@ def pillow(kind='basic'):
     me.polygons.add(len(f)); me.polygons.foreach_set('loop_start',np.arange(0,f.size,3)); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth',np.ones(len(f),bool))
     a=me.attributes.new('seam','FLOAT','POINT'); a.data.foreach_set('value',s); 
     for k in ('u','nz','zp'): a=me.attributes.new(k,'FLOAT','POINT'); a.data.foreach_set('value',q[k])
+    if kind=='silk':
+        k=np.load(D+'silk_seams.npz'); me.attributes.new('sd','FLOAT','POINT').data.foreach_set('value',k['d']); me.attributes.new('sp','FLOAT_VECTOR','POINT').data.foreach_set('vector',k['sp'].ravel())
     me.validate(); o=bpy.data.objects.new('pillow_'+kind,me); bpy.context.collection.objects.link(o)
     me.materials.append(mat_basic() if kind=='basic' else mat_silk())
     c=np.hypot(v[:,0],v[:,1]-.4)<.5; z=v[c][:,2].max()

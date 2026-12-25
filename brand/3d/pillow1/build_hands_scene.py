@@ -19,7 +19,7 @@ def make_hands():
         g=key(t,[(0,0),(1.55,0),(1.95,1)]); a=key(t,[(0,0),(1.7,0),(2.7,1)])
         for sx,o,so in out:
             o.data.shape_keys.key_blocks['open'].value=g; hide=t>2.75; o.hide_render=so.hide_render=hide
-            X=Vector((-sx*FX,FY,.12)).normalized(); Z=Vector((-sx*ROLL,-.1,1)); Z=(Z-X*Z.dot(X)).normalized(); Y=Z.cross(X)          # fingers point inward under the pillow, palm up
+            X=Vector((-sx*FX,FY,key(t,[(0,-.42),(.35,-.42),(1.5,.12)]))).normalized(); Z=Vector((-sx*ROLL,-.1,1)); Z=(Z-X*Z.dot(X)).normalized(); Y=Z.cross(X)          # forearms stay above the duvet, fingers point inward under the pillow, palm up
             zh=key(min(t,1.7),[(0,-57.2),(.35,-57.2),(1.7,-32)]); p=Vector((sx*(29.5+g*3+a*26),-10-a*30,zh-6+1-g*1.0-a*20))
             R=Matrix((X,Y,Z)).transposed(); o.matrix_world=Matrix.Translation(p)@R.to_4x4()
     return upd
