@@ -21,6 +21,7 @@ def pluck(f,l=1.1): q=tt(l); return sum(np.sin(2*np.pi*f*k*q+.3*k)*np.exp(-q*(3.
 def bass(f,l): q=tt(l); return np.tanh(1.6*(np.sin(2*np.pi*f*q)+.25*np.sin(4*np.pi*f*q)))*np.clip(q/.01,0,1)*np.clip((l-q)/.06,0,1)*np.exp(-q*.9)
 CH=J.get('chords',[[38,57,62,65,69],[34,58,62,65,69],[41,57,60,65,72],[36,55,60,64,67]])   # Dm Bb F C
 k=0; a=0.0
+if J.get('align') and drop%bar>.01: a=drop%bar-bar   # такты отсчитываются от вступления ритма
 while a<T:   # гармония
     c=CH[k%len(CH)]; l=min(bar+.9,T-a+.5); q=tt(l); e=np.clip(q/.7,0,1)**1.3*np.clip((l-q)/.9,0,1)
     for i,m in enumerate(c[1:]):
