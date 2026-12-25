@@ -38,7 +38,7 @@ def mat_basic():
     zy=N(t,'ShaderNodeAttribute',attribute_name='zp').outputs['Fac']; zc=math_(t,'MINIMUM',math_(t,'MULTIPLY',math_(t,'ABSOLUTE',math_(t,'ADD',zy,1.15)),3.4),1.0)   # crease under the zip flap
     puff=math_(t,'MULTIPLY',puff,zc); sb=None; H=lambda *k:__import__('functools').reduce(lambda a,b:math_(t,'ADD',a,b),[math_(t,'MULTIPLY',h,c) for h,c in k])   # one bump node: nested bumps are 3x slower each
     w=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.82); w.inputs['Base Color'].default_value=srgb('#ece9ea'); w.inputs['Sheen Weight'].default_value=.25
-    L(bump(H((puff,.27),(zc,.24),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
+    L(bump(H((puff,.27),(zc,.13),(seamh,.09),(weave.outputs['Fac'],.004)),1.0,1.0),w.inputs['Normal'])
     dk=N(t,'ShaderNodeMix',data_type='RGBA'); dk.inputs[6].default_value=srgb('#cfcace'); dk.inputs[7].default_value=srgb('#efecec'); L(puff,dk.inputs[0]); L(dk.outputs[2],w.inputs['Base Color'])
     g=N(t,'ShaderNodeBsdfPrincipled',i_Roughness=.74); g.inputs['Base Color'].default_value=srgb('#918d9c'); g.inputs['Sheen Weight'].default_value=.45; g.inputs['Sheen Roughness'].default_value=.45
     L(bump(H((seamh,.09),(fine.outputs['Fac'],.005)),1.0,1.0),g.inputs['Normal'])
@@ -63,8 +63,8 @@ def pillow(kind='basic'):
     me.validate(); o=bpy.data.objects.new('pillow_'+kind,me); bpy.context.collection.objects.link(o)
     me.materials.append(mat_basic() if kind=='basic' else mat_silk())
     c=np.hypot(v[:,0],v[:,1]-.4)<.5; z=v[c][:,2].max()
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.62,location=(0,.4,z+.05),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btn'+kind,'#4a4850' if kind=='basic' else '#f3f1ee',.55)); b.parent=o
-    zb=v[c][:,2].min(); bpy.ops.mesh.primitive_uv_sphere_add(radius=.62,location=(0,.4,zb-.05),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btb'+kind,'#4a4850' if kind=='basic' else '#f3f1ee',.55)); b.parent=o; return o
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.55,location=(0,.4,z+.05),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btn'+kind,'#7d7b88' if kind=='basic' else '#f3f1ee',.55)); b.parent=o
+    zb=v[c][:,2].min(); bpy.ops.mesh.primitive_uv_sphere_add(radius=.55,location=(0,.4,zb+.02),segments=32,ring_count=16); b=bpy.context.object; b.scale=(1,1,.5); bpy.ops.object.shade_smooth(); b.data.materials.append(simple('btb'+kind,'#7d7b88' if kind=='basic' else '#f3f1ee',.55)); b.parent=o; return o
 def look(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
 def area(loc,size,e,col='#ffffff',t=(0,0,0)):
     l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=e; l.color=srgb(col)[:3]; o=bpy.data.objects.new('a',l); o.location=loc; bpy.context.collection.objects.link(o); look(o,t); return o
