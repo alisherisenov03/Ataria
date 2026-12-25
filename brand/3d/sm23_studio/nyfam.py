@@ -20,7 +20,7 @@ class A:
     def __init__(s,nm,kind,H,cloth,hair,bun=False,dress=False,seat=False):
         s.nm,s.H,s.cloth=nm,H,C[cloth]; b=set(bpy.data.objects); ny.MT['skin'],a=C['skin'],ny.MT['skin']; ny.MT['_c'],ny.MT['_h']=C[cloth],C[hair]; s.p,s.sh=ny.person(kind,0,0,0,0,H,'_c','_h',bun=bun,dress=dress,seat=seat,nm=nm); s.h=ny.SET['head_'+nm]; T=lambda *q:V(*q)*H
         def add(o): o.parent=s.h; o.location=(0,0,-143*H); return o
-        s.lid=[add(ny.ball('eye',[T(x,9.7,160.6)],1.15*H,C['eye'])) for x in (-3.5,3.5)]; [add(model.tube('brow',[tuple(T(x-1.7,10.1,163.4)),tuple(T(x,10.5,164.0)),tuple(T(x+1.7,10.0,163.5))],.32*H,C[hair])) for x in (-3.6,3.6)]
+        s.lid=[add(ny.ball('eye',[T(x,8.9,160.6)],1.15*H,C['eye'])) for x in (-3.5,3.5)]; [add(model.tube('brow',[tuple(T(x-1.7,9.3,163.4)),tuple(T(x,9.7,164.0)),tuple(T(x+1.7,9.2,163.5))],.32*H,C[hair])) for x in (-3.6,3.6)]
         add(model.tube('mouth',[tuple(T(x,10.9-abs(x)*.22,153.4+.09*x*x)) for x in np.linspace(-3,3,9)],.42*H,C['lip'])); s.o=[o for o in bpy.data.objects if o not in b]; s.arms={}
     def set(s,x,y,z,yaw,rx=0,ry=0,look=None,roll=0,mx=1.15):
         s.p.location=(x,y,z); s.p.rotation_euler=(math.radians(-rx),math.radians(ry),math.radians(yaw)); bpy.context.view_layer.update()
@@ -97,7 +97,7 @@ def base(dig,ex=.5):
     l.em('m_disp',1.5); l.em('m_glow',2.0); l.O['piv_knob'].rotation_euler[1]=math.radians(80); ny.show_digit(dig); ny.kl(1.0,1.2)
     W=(1,.74,.48); area('kw',(60,-250,170),(60,-10,10),260000,(1,.80,.60),220,120); area('kt',(180,-20,150),(180,0,0),150000,W,120,70); area('kn',(162,135,90),(120,0,0),70000,(.45,.6,1),190,150); area('ks',(-60,40,120),(-40,20,20),60000,W,70,50)
     for i,k in enumerate(('c0','c1','c2')): ST[k].location=tuple(ST['wk'][i]+V(0,-2,5)); ST[k].data.energy=0; ST[k].data.color=(1,.6,.28)
-    ST['bl'].location=(17,-24,28); ST['bl'].data.color=(.25,.4,1); ST['bl'].data.energy=900; ST['bl'].data.shadow_soft_size=5
+    ST['jug'].matrix_world=Matrix.Translation((-150,120,0)); ST['bl'].location=(17,-24,28); ST['bl'].data.color=(.25,.4,1); ST['bl'].data.energy=900; ST['bl'].data.shadow_soft_size=5
 def cake(x,y,z,ice=True,ber=0,rz=0):
     e=ST['cake']; e.location=(x,y,z); e.rotation_euler=(0,0,rz); bpy.context.view_layer.update()
     for o in ST['ck']: o.hide_render=False
@@ -128,10 +128,11 @@ def hold(a,i,p,tu,pole=None):
 MS=(-46,47)   # мама стоит за островом лицом к нам
 def s1(t,T):   # общий: вся комната, у каждого своё дело
     base(10,.55); tumhome(); m,s=F['mom'],F['son']; q=math.sin
-    m.set(*MS,FL,184,9+2*q(t*1.6),0,look=(-14,0,26)); s.set(44,-64,FL,38,5,2*q(t*2),look=(-20,20,45) if t<2.2 else (14,-10,27))
-    table(t,(60,0,40) if t>2.6 else (178,0,5)); k=ez((t-1.0)/1.0); jug(m,k); cake(-84,-8,0,ice=False)
+    m.set(*MS,FL,184,9+2*q(t*1.6),0,look=(-14,0,26)); 
+    rn=min(1,t/1.35); go=1-ez((t-1.2)/.3); ps=lerp(V(2,-196,0),V(44,-64,0),rn); hop=2.4*abs(q(t*11))*go+3.2*ez((t-2.5)/.3); s.set(ps[0],ps[1],FL+hop,lerp(-18,38,ez((t-.9)/.6)),4+7*go,4*q(t*11)*go,look=(0,-5,30) if t<1.6 else ((-40,44,62) if t<2.5 else (14,-10,27)))
+    table(t,(60,0,40) if t>2.6 else (178,0,5)); k=.82+.18*ez(t/.5); jug(m,k); cake(-84,-8,0,ice=False)
     F['aje'].lap(0);F['aje'].lap(1);F['dau'].lap(0); w=ez((t-1.6)/.5); F['dau'].arm(1,F['dau'].w(20,16,120+40*w+5*q(t*9)*w),V(0,-.1,1),V(0,-1,0),(.05,.05,.05,.08))
-    d=F['dad']; W=ST['wk'][0]+V(3.5,2.5,1.5); match(d,W,t); s.arm(1,(28,-34,2.2),V(-.5,.8,-.1),V(0,0,-1),(.2,.2,.25,.3)); s.rest(0); candles((0,0,ez((t-.2)/.4)),t*12)
+    d=F['dad']; W=ST['wk'][0]+V(3.5,2.5,1.5); match(d,W,t); sw=14*q(t*11)*go; s.rest(0,sw); s.rest(1,-sw) if t<1.45 else s.arm(1,lerp(s.w(21,8,88),V(30,-34,2.2),ez((t-1.45)/.3)),V(-.5,.8,-.1),V(0,0,-1),(.2,.2,.25,.3)); candles((0,0,ez((t-.2)/.4)),t*12)
     cam(t,T,(-158,-292,46),(-128,-248,40),(38,-20,24),(38,-20,27),28,(30,-10,20),5.6)
 def jug(m,k,lift=0):
     p=lerp(V(-26,25,34),V(-24,14,43),k); tl=lerp(5,62,k); ax=Vector((-.45,-.9,0)).normalized(); d_=V(.80,-.60,0); R=Matrix.Rotation(math.radians(tl),4,Vector(np.cross(V(0,0,1),d_))); M=Matrix.Translation(Vector(p))@R@Matrix.Translation(Vector((0,0,-7))); ST['jug'].matrix_world=M; bpy.context.view_layer.update()
@@ -160,17 +161,17 @@ def s5(t,T):   # стол: последняя свеча, все оборачи�
     if t<1.25: match(d,lerp(ST['wk'][0]+V(1,1,.6),ST['wk'][0]+V(10,14,8),ez((t-.85)/.4)),t)
     else: b=ez((t-1.2)/.35); y=.5+.5*q((t-1.3)*9); d.arm(1,d.w(27,24,134+7*y*b),un(V(-.25+.75*y,-.35,.9-.5*y)),un(V(1,-.1,.2)),(.1+.5*y,.12+.5*y,.15+.5*y,.2+.5*y)); d.rest(0)
     a.arm(1,a.w(12,30,108+16*r),a.dirw(-.6,.6,.5),a.dirw(-.8,0,-.2),(.3,.3,.35,.4)); a.arm(0,a.w(-12,30,108+16*r),a.dirw(.6,.6,.5),a.dirw(.8,0,-.2),(.3,.3,.35,.4)); g.lap(0); w=r; g.arm(1,g.w(20,18,112+34*w+4*q(t*10)*w),un(V(-.2,-.1,1)),V(0,-1,0),(.05,.05,.05,.08)); F['mom'].show(False); F['son'].show(False)
-    cam(t,T,(168,-222,34),(171,-198,32),(190,14,14),(191,14,17),35,(178,20,14),2.6)
+    cam(t,T,(168,-222,34),(171,-198,32),(184,14,14),(185,14,17),35,(178,20,14),2.6)
 CK=(-58,-14,0)
 def s6(t,T):   # мама дописывает крем, сын крадёт с пальца, мама мажет ему нос
-    base(4,.5); m,s=F['mom'],F['son']; q=math.sin; cake(*CK,ice=True,ber=t>.0); a=ez((t-.25)/.45)*(1-ez((t-.95)/.4)); eat=ez((t-.95)/.4); tch=ez((t-1.75)/.35); bk=ez((t-2.35)/.3)
-    s.set(-104,-20,FL,-82+4*eat,10*a+2-7*tch,0,look=lerp(lerp(V(*CK)+V(0,0,20),V(-60,40,60),eat),V(-60,40,56),tch),roll=6*q(t*6)*bk); nose=s.face(0,12.6,157.4); m.set(-54,44,FL,176+10*tch,13+5*tch,0,look=lerp(V(*CK)+V(0,0,18),nose,ez((t-.9)/.4)),roll=7*tch)
-    st=V(*CK)+V(-10,-3,20.5); mouth=s.face(0,12.2,152.5); p=lerp(lerp(s.w(10,30,118),st,ez((t-.1)/.45)),mouth,eat); s.arm(1,p,un(lerp(V(.8,.1,-.5),V(-.35,.35,.85),eat)),un(lerp(V(.2,.2,-1),V(-.9,0,.1),eat)),(.12,1.1,1.2,1.25),'wrap',pole=V(.1,-.5,-1),tip=True); s.arm(0,(-82,2,2),V(.95,.1,0),V(0,0,-1),(.2,.2,.25,.3))
+    base(4,.5); m,s=F['mom'],F['son']; q=math.sin; cake(*CK,ice=True,ber=1); a=ez((t-.25)/.45)*(1-ez((t-.95)/.4)); eat=ez((t-.95)/.4); tch=ez((t-1.75)/.35); bk=ez((t-2.35)/.3)
+    s.set(-111+3*eat,-17,FL,-84+4*eat,10*a+2-7*tch,0,look=lerp(lerp(V(*CK)+V(0,0,20),V(-60,40,60),eat),V(-60,40,56),tch),roll=6*q(t*6)*bk); nose=s.face(0,12.6,157.4); m.set(-54,44,FL,176+10*tch,13+5*tch,0,look=lerp(V(*CK)+V(0,0,18),nose,ez((t-.9)/.4)),roll=7*tch)
+    st=V(*CK)+V(-10,-3,20.5); mouth=s.face(0,12.2,152.5); p=lerp(lerp(s.w(10,30,118),st,ez((t-.1)/.45)),mouth,eat); s.arm(1,p,un(lerp(V(.8,.1,-.5),V(-.35,.35,.85),eat)),un(lerp(V(.2,.2,-1),V(-.9,0,.1),eat)),(.12,1.1,1.2,1.25),'wrap',pole=V(-.2,-.25,-1),tip=True); s.arm(0,(-84,2,2),V(.95,.1,0),V(0,0,-1),(.2,.2,.25,.3))
     c=lerp(V(-54,0,26),nose+V(2.2,.6,1.0),tch)+V(14,8,6)*bk; m.arm(1,c,un(lerp(V(-.1,-.9,-.4),V(-.9,-.4,-.1),tch)),un(V(-.2,.2,-1)),(.10,1.0,1.1,1.2),'wrap',tip=True); m.arm(0,(-33,12,2),V(.1,-.95,-.1),V(0,0,-1),(.2,.2,.25,.3))
     if tch>.97: ny.dyn(ny.ball('dab',[s.face(0,13.0,157.8)],1.5*s.H,C['white']))
     if .5<t<1.35: ny.dyn(ny.ball('dab2',[p],1.0,C['white']))
     table(t,(-60,0,40)); [F[k].lap(i) for k in('aje','dau') for i in(0,1)]; F['dad'].rest(0);F['dad'].rest(1); candles((1,1,1),t*12)
-    cam(t,T,(-72,-232,44),(-78,-206,42),(-74,0,33),(-83,0,35),43,(-70,-14,30),3.0)
+    cam(t,T,(-72,-232,44),(-78,-206,42),(-79,0,33),(-89,0,35),41,(-70,-14,30),3.0)
 def walk(t,x,y,yaw,a,H,look,sp=5.2,lean=5): b=abs(math.sin(t*sp)); a.set(x,y,FL+2.2*b*H,yaw,lean,2.0*math.sin(t*sp),look=look); return math.sin(t*sp)
 def carry(m,dx=26,h=108):
     c=m.w(0,34,h); cake(*c,ice=True,ber=1); u,sd=m.dirw(0,1,0),m.dirw(1,0,0); m.arm(1,c+sd*13.5-u*7+V(0,0,1.5),un(u-sd*.45),un(V(0,0,1)-sd*.4),(.5,.5,.55,.6)); m.arm(0,c-sd*13.5-u*7+V(0,0,1.5),un(u+sd*.45),un(V(0,0,1)+sd*.4),(.5,.5,.55,.6)); return c
@@ -198,12 +199,30 @@ def s9(t,T):   # 00:00: бокалы, объятия, салют
     hug=ez((t-1.5)/.6); F['mom'].arm(0,lerp(F['mom'].w(-20,18,100),F['son'].w(4,-10,134),hug),V(-.2,-.9,-.3),V(-.4,.4,-1),(.2,.2,.25,.3)); F['dad'].arm(1,lerp(F['dad'].w(20,10,95),F['mom'].w(13,-12,128),hug),V(-.9,-.3,0),V(0,-1,-.2),(.2,.2,.25,.3)); F['dau'].rest(0);F['aje'].rest(1);F['son'].rest(1); candles((1,1,1),t*12); fw(t,-.1); cr=.6+.4*math.sin(t*9); ST['kn'].data.energy=70000+90000*cr; ST['kn'].data.color=(.9,.66,.45)
     cam(t,T,(168,-238,30),(168,-212,32),(168,20,26),(168,20,30),33,(176,10,30),3.6)
 def s10(t,T):   # комбайн на острове, за ним семья в тепле
-    base(0,.5); tumhome(); fam(t+3.2,.35); cake(178,-14,TZ,ice=True,ber=1,rz=.6); q=math.sin; F['mom'].arm(0,F['son'].w(4,-10,134),V(-.2,-.9,-.3),V(-.4,.4,-1),(.2,.2,.25,.3)); F['mom'].arm(1,F['dad'].w(15,8,112),V(.8,.3,0),V(0,1,0),(.2,.2,.25,.3)); F['dad'].arm(1,F['mom'].w(13,-12,128),V(-.9,-.3,0),V(0,-1,-.2),(.2,.2,.25,.3)); F['dad'].arm(0,F['dau'].w(-10,-6,128),V(.9,-.3,0),V(0,-1,-.2),(.2,.2,.25,.3)); F['dau'].lap(0);F['dau'].arm(1,F['dau'].w(20,18,150+4*q(t*9)),V(-.1,-.1,1),V(0,-1,0),(.05,)*4); F['aje'].lap(0);F['aje'].lap(1);F['son'].rest(1);F['son'].rest(0); candles((1,1,1),t*12); fw(t,-1.2); ST['kn'].data.energy=120000; ST['kn'].data.color=(.9,.66,.45)
-    cam(t,T,(-56,-186,36),(-66,-200,38),(52,-22,32),(46,-22,34),24,(2,-10,22),2.4)
+    base(0,.5); tumhome(); fam(t+3.2,.35); sn=F['son']; sn.set(106,-22,FL,118,3,2*math.sin(t*2),look=(20,-60,40) if t<2.2 else sn.w(30,30,190),roll=6*math.sin(t*2.4)); cake(178,-14,TZ,ice=True,ber=1,rz=.6); q=math.sin; F['mom'].arm(0,sn.w(-8,-8,140),V(-.5,-.8,-.2),V(-.3,.2,-1),(.2,.2,.25,.3)); F['mom'].arm(1,F['dad'].w(15,8,112),V(.8,.3,0),V(0,1,0),(.2,.2,.25,.3)); F['dad'].arm(1,F['mom'].w(13,-12,128),V(-.9,-.3,0),V(0,-1,-.2),(.2,.2,.25,.3)); F['dad'].arm(0,F['dau'].w(-10,-6,128),V(.9,-.3,0),V(0,-1,-.2),(.2,.2,.25,.3)); F['dau'].lap(0);F['dau'].arm(1,F['dau'].w(20,18,150+4*q(t*9)),V(-.1,-.1,1),V(0,-1,0),(.05,)*4); F['aje'].lap(0);F['aje'].lap(1);sn.rest(0); sn.arm(1,sn.w(25,18,146+5*q(t*9)),V(-.25+.3*q(t*9),-.1,1),V(-.5,-.85,0),(.05,)*4); candles((1,1,1),t*12); fw(t,-1.2); ST['kn'].data.energy=120000; ST['kn'].data.color=(.9,.66,.45)
+    cam(t,T,(-44,-188,30),(-52,-200,31),(47,-20,30),(43,-20,33),23,(2,-10,22),2.4)
+CG={'fam_green':.42,'fam_red':.26,'fam_navy':.16,'fam_cream':.5,'fam_rose':.36,'fam_white':.62,'fam_hair':.06,'fam_ghair':.5,'fam_skin':.34,'fam_wall':.2,'fam_floor':.17,'fam_blk':.09,'fam_dark':.07,'fam_wood':.22}
+def clay():
+    """серый макет для ИИ: только кадр и движение; у людей разный тон серого"""
+    for o in bpy.data.objects:
+        if o.type not in('MESH','CURVE','META'): continue
+        ns=[q.material.name if q.material else '' for q in o.material_slots]
+        if any(n.split('.')[0] in('fam_bulb','fam_fire','fam_fw','fam_led') for n in ns): o.hide_render=True; continue
+        for q in o.material_slots:
+            if q.material and not q.material.name.startswith(('m_','clay')):
+                n=q.material.name.split('.')[0]; v=round(CG.get(n,.3),2); k=f'clay{v}'; m=bpy.data.materials.get(k)
+                if not m: m=bpy.data.materials.new(k); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(v,v,v,1); b.inputs['Roughness'].default_value=.9
+                q.link='OBJECT'; q.material=m
+def clights():
+    for o in bpy.data.objects:
+        if o.type=='LIGHT': o.data.color=(1,1,1)
 def main():
-    M=sys.argv; build(); w,spp=int(M[4 if M[1]=='still' else 3]),int(M[5 if M[1]=='still' else 4]); scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=5; y.diffuse_bounces=2; y.glossy_bounces=3; y.transmission_bounces=3; R=l.sc.render; R.use_motion_blur=False; R.use_persistent_data=False; D=dict(SH)
+    M=sys.argv
+    if os.environ.get('LEN'):
+        ov={a.split('=')[0]:float(a.split('=')[1]) for a in os.environ['LEN'].split(',')}; SH[:]=[(a,ov.get(a,b)) for a,b in SH]
+    build(); w,spp=int(M[4 if M[1]=='still' else 3]),int(M[5 if M[1]=='still' else 4]); scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=5; y.diffuse_bounces=2; y.glossy_bounces=3; y.transmission_bounces=3; R=l.sc.render; R.use_motion_blur=False; R.use_persistent_data=False; D=dict(SH)
     if M[1]=='still':
-        for q in M[2].split(','): s,t=q.split(':'); globals()[s](float(t),D[s]); R.filepath=os.path.abspath(f'{M[3]}_{s}_{t}.png'); bpy.ops.render.render(write_still=True)
+        for q in M[2].split(','): s,t=q.split(':'); globals()[s](float(t),D[s]); R.filepath=os.path.abspath(f'{M[3]}_{s}_{t}.png'); os.environ.get('CLAY') and (clay(),clights()); bpy.ops.render.render(write_still=True)
     else:
         os.makedirs(M[2],exist_ok=True); N,k=int(M[5]),int(M[6]); J=[]; i=0
         for s,T in SH:
@@ -212,5 +231,7 @@ def main():
         for i,s,t,T in J[k::N]:
             o=os.path.abspath(f'{M[2]}/f{i:04d}.png')
             if (only and s not in only) or os.path.exists(o): continue
-            globals()[s](t,T); R.filepath=o; bpy.ops.render.render(write_still=True)
+            globals()[s](t,T); R.filepath=o
+            if os.environ.get('CLAY'): clay(); clights()
+            bpy.ops.render.render(write_still=True)
 if __name__=='__main__': main()

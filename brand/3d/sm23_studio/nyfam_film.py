@@ -4,7 +4,7 @@ import nyfilm as N
 from nyfam_sh import SH
 sys.path.insert(0,'/home/user/Ataria/brand/3d/sm23_studio'); import montazh as m
 t=0; A={}
-for s,d in SH: A[s]=t; t+=d
+for s,d in SH: A[s]=t; t+=round(d*12)/12
 z=A['s9']; N.T=round(t,3); N.B=z/35; N.CL=.30; N.BIG=[A['s3'],A['s3']+.53,A['s3']+1.07,A['s4'],A['s5'],A['s6'],A['s7'],A['s7']+.8,A['s8'],z]
 N.T0=dict(a=0,cs1=1.9,b=A['s3'],cs2=A['s5'],c=A['s6'],cs3=A['s7'],d=z-1.8,cs4=z+.55,e=A['s10'])
 D,O=sys.argv[1:3]; N.sound(O[:-4]+'.wav'); F=sorted(glob.glob(D+'/f*.png')); K=O[:-4]+'_k'; os.makedirs(K,exist_ok=True); IV,GO=(246,240,230,255),(236,208,160,255); ez=N.ez; print(len(F),t*12)
