@@ -3,9 +3,7 @@ python3 nyf.py test ПРЕФИКС СЦЕНА[,..] W SPP | layer СЦЕНА СЛ
 import sys,os,math,numpy as np
 import ny, live as l, scene, bpy
 FR={'s0':21,'s2':9,'s4':10,'s6':5,'s8':30}; SWP={'s0':(-55,-5,45),'s4':(-85,-30,30,85),'s8':(-90,-30,30,90),'s6':()}
-def look():
-    m=bpy.data.materials['ny_night'].node_tree; e=[n for n in m.nodes if n.type=='EMISSION'][0]; e.inputs[0].default_value=(.13,.19,.34,1); r=[n for n in m.nodes if n.type=='MAP_RANGE'][0]; r.inputs[3].default_value=.115; r.inputs[4].default_value=.022
-    [n for n in bpy.data.materials['ny_bulb'].node_tree.nodes if n.type=='EMISSION'][0].inputs[1].default_value=26
+from nyf_look import look
 def pose(s,f=None,snow=False):
     f=FR[s] if f is None else f; ny.pose(s,f); look(); ap={'s0':3.4,'s2':5.5,'s4':3.0,'s6':3.2,'s8':1.7}[s]; l.co.data.dof.aperture_fstop=ap/100
     if not snow:

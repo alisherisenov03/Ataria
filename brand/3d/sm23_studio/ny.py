@@ -52,11 +52,12 @@ MT={}
 def mats():
     P=model.P; q=MT
     q['skin']=P('ny_skin',(.50,.27,.18),0,.48,Specular_IOR_Level=.35)[0]; q['hair']=P('ny_hair',(.035,.016,.008),0,.42)[0]; q['hair2']=P('ny_hair2',(.10,.05,.022),0,.45)[0]
-    q['silk']=P('ny_silk',(.004,.060,.034),.15,.30,Specular_IOR_Level=.6)[0]; q['black']=P('ny_black',(.010,.010,.012),0,.6)[0]; q['knit']=P('ny_knit',(.030,.032,.045),0,.85)[0]; q['dark2']=P('ny_wine',(.055,.006,.012),0,.5)[0]
+    q['silk']=P('ny_silk',(.004,.058,.033),.10,.42,Specular_IOR_Level=.45)[0]; q['black']=P('ny_black',(.010,.010,.012),0,.6)[0]; q['knit']=P('ny_knit',(.030,.032,.045),0,.85)[0]; q['dark2']=P('ny_wine',(.055,.006,.012),0,.5)[0]
     q['cream']=P('ny_cream',(.80,.70,.52),0,.45)[0]; q['white']=P('ny_white',(.80,.76,.68),0,.55)[0]; q['wax']=P('ny_wax',(.72,.60,.42),0,.5)[0]; q['red']=P('ny_red',(.42,.006,.012),0,.25)[0]; q['orange']=P('ny_orange',(.80,.20,.01),0,.42)[0]
     q['gold']=P('ny_gold',(.85,.55,.22),1,.22)[0]; q['plate']=P('ny_plate',(.012,.012,.013),0,.30)[0]; q['bowl']=P('ny_bowl',(.030,.022,.016),0,.35)[0]; q['wood']=P('ny_wood',(.16,.075,.03),0,.5)[0]; q['fir']=P('ny_fir',(.010,.040,.014),0,.6)[0]; q['leafy']=q['fir']; q['cab']=P('ny_cab',(.009,.009,.010),0,.36)[0]; q['frame']=P('ny_frame',(.006,.006,.007),0,.35)[0]
     q['glass']=P('ny_glass',(1,1,1),0,.0,IOR=1.45,Transmission_Weight=1.0)[0]; q['drink']=P('ny_drink',(.62,.008,.016),0,.05,IOR=1.34,Transmission_Weight=.25,Emission_Color=(.5,.004,.01,1),Emission_Strength=.18)[0]
     q['bulb']=room.glow('ny_bulb',(1,.55,.20),34); q['flame']=room.glow('ny_flame',(1,.50,.15),30); q['spark']=room.glow('ny_spark',(1,.62,.25),60); q['snow']=room.glow('ny_snow',(.72,.82,1),.55); q['fw']=room.glow('ny_fw',(1,.55,.25),16)
+    q['ntree']=room.glow('ny_ntree',(.022,.040,.050),.16); q['tsnow']=room.glow('ny_tsnow',(.42,.55,.80),.16)
     m,N,K,p=P('ny_check',(.2,.01,.01),0,.8); c=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeSeparateXYZ'); K.new(c.outputs['Position'],s.inputs[0]); tot=None
     for i in (0,2):
         a=N.new('ShaderNodeMath'); a.operation='PINGPONG'; a.inputs[1].default_value=2.4; K.new(s.outputs[i],a.inputs[0]); b=N.new('ShaderNodeMath'); b.operation='GREATER_THAN'; b.inputs[1].default_value=1.2; K.new(a.outputs[0],b.inputs[0])
@@ -102,11 +103,12 @@ def person(kind,x,y,yaw,z0,H=1.0,cloth='black',hair='hair',bun=False,dress=False
     elif seat: body+=[(T(-6,0,95),T(6,0,95),13*s,13*s)]
     else: body+=[(T(-7,0,93),T(7,0,93),11.5*s,11.5*s,V(0,1,0),.9)]+[(T(q*8,0,90),T(q*9,0,8),9*s,6*s) for q in (-1,1)]
     blob('body',body,MT[cloth],1.5*s,6*s,e)
-    blob('head',[(T(0,0,141),T(0,1,152),4.6*s,4.8*s),(T(0,2.5,156),T(0,0,164),7.6*s,9.2*s,V(1,0,0),.86),(T(0,10.0,158),T(0,10.8,157),1.3*s,1.2*s)],MT['skin'],.8*s,3*s,e)
+    h_=bpy.data.objects.new('head_'+nm,None); bpy.context.scene.collection.objects.link(h_); h_.parent=e; h_.location=(0,0,143*s); SET['head_'+nm]=h_
+    hd_=blob('head',[(T(0,0,141),T(0,1,152),4.6*s,4.8*s),(T(0,2.5,156),T(0,0,164),7.6*s,9.2*s,V(1,0,0),.86),(T(0,10.0,158),T(0,10.8,157),1.3*s,1.2*s)],MT['skin'],.8*s,3*s,e); hd_.parent=h_; hd_.location=(0,0,-143*s)
     hr=[(T(0,-2.2,161),T(0,-.8,167),9.8*s,9.4*s,V(1,0,0),.90)]
     if bun: hr.append((T(0,-11,160),T(0,-12.5,161),5.0*s,4.6*s))
     elif kind=='f': hr+=[(T(-6,-4,158),T(-8,-5,138),6*s,4*s),(T(6,-4,158),T(8,-5,138),6*s,4*s),(T(0,-6,158),T(0,-8,136),7*s,5*s)]
-    blob('hairv',hr,MT[hair],.8*s,2.5*s,e)
+    hv_=blob('hairv',hr,MT[hair],.8*s,2.5*s,e); hv_.parent=h_; hv_.location=(0,0,-143*s)
     if not dress and not seat: blob('feet',[(T(q*9,-3,3),T(q*9,11,2.5),4.4*s,3.8*s) for q in (-1,1)],MT['knit'],1.2*s,2,e)
     e.location=(x,y,z0); e.rotation_euler=(0,0,yaw); return e,[V(-w*s,0,136*s),V(w*s,0,136*s)]
 def world(e,p): return np.array(e.matrix_world@Vector(p))
@@ -135,8 +137,17 @@ def build():
         for x,h in ((-60,16),(-72,11)): p=candle(x,Y-30,-1,h,3.0,False); model.lathe('flame',[(0,0),(.5,.8),(.6,1.6),(.3,3),(0,4.4)],MT['flame'],tuple(p),n=16)
         # ночь за окном
         me=bpy.data.meshes.new('night'); me.from_pydata([(-260,260,-60),(420,260,-60),(420,260,260),(-260,260,260)],[],[(0,1,2,3)]); m=bpy.data.materials.new('ny_night'); m.use_nodes=True; N,K=m.node_tree.nodes,m.node_tree.links; N.clear(); ge=N.new('ShaderNodeNewGeometry'); se=N.new('ShaderNodeSeparateXYZ'); K.new(ge.outputs['Position'],se.inputs[0]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=0; mr.inputs[2].default_value=190; mr.inputs[3].default_value=.32; mr.inputs[4].default_value=.05; K.new(se.outputs[2],mr.inputs[0]); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.10,.20,.48,1); K.new(mr.outputs[0],em.inputs[1]); ou=N.new('ShaderNodeOutputMaterial'); K.new(em.outputs[0],ou.inputs[0]); model.add('night',me,m,False)
-        for i in range(9):   # ели
-            x=-120+i*52+R.uniform(-14,14); h=R.uniform(80,150); model.lathe('tree',sum([[(h*.24*(1-j/7)+2,-20+h*j/7),(h*.13*(1-j/7)+1,-20+h*(j+.75)/7)] for j in range(7)],[])+[(0,-20+h)],MT['frame'],(x,225+R.uniform(-12,12),0),n=14)
+        for i in range(8):   # ели: ветви с хвоей и снегом
+            x=-120+i*56+R.uniform(-14,14); y=224+R.uniform(-10,22); h=R.uniform(120,190); vs=[];fs=[];vn=[];fn=[]
+            model.lathe('treecore',[(h*.13,-30),(h*.07,-30+h*.5),(0,-30+h*.96)],MT['ntree'],(x,y,0),n=12)
+            for b in range(300):
+                q=(b/300)**.85; zc=-30+h*(.04+.95*q); L0=(h*.24*max(0,1-q)**.9+2)*R.uniform(.75,1.08); a=R.uniform(0,6.283); dr=.30*L0
+                for k in range(12):
+                    u=(k+1)/12; p=V(x+math.cos(a)*L0*u,y+math.sin(a)*L0*u,zc-dr*u**1.5+.10*L0*u**4)
+                    for sd in (-1,1):
+                        ln=(1.05-u*.6)*L0*.22+1.0; n=V(math.cos(a+sd*1.0),math.sin(a+sd*1.0),R.uniform(-.45,-.05)); e=p+n*ln; w=V(0,0,.75); m=len(vs); vs+=[(p-w).tolist(),(p+w).tolist(),e.tolist()]; fs.append((m,m+1,m+2))
+                        if R.random()<.5: m=len(vn); o=V(0,0,.55); g=p+n*ln*.75; c=np.cross(un(n),V(0,0,1))*.9; vn+=[(p+o-c).tolist(),(p+o+c).tolist(),(g+o*.8).tolist()]; fn.append((m,m+1,m+2))
+            for nm,vv,ff,mt in (('tree',vs,fs,MT['ntree']),('treesnow',vn,fn,MT['tsnow'])): me=bpy.data.meshes.new(nm); me.from_pydata(vv,[],ff); model.add(nm,me,mt,False)
     with grp('table'):
         for x,y in ((-40,-36),(2,-40),(44,-36),(-40,30),(6,32),(50,30)): model.lathe('plate',model.fil([(0,0),(8,0),(13.5,1.4),(13.5,1.8),(8,.8),(0,.8)],.2),MT['plate'],(x,y,0),n=64); model.lathe('plate2',model.fil([(0,.9),(6,.9),(9.5,2.2),(9.5,2.5),(6,1.6),(0,1.6)],.2),MT['plate'],(x,y,0),n=64)
         for x in (-57,-15,27): room.box('fork',x,x+.8,-46,-27,0,.35,MT['gold'],.15); room.box('knife',x+33.4,x+34.2,-46,-27,0,.35,MT['gold'],.15)
