@@ -82,6 +82,6 @@ def frame(t):
 if ONLY:
     cv2.imwrite(OUT,np.hstack([cv2.resize(frame(x),(405,720),interpolation=cv2.INTER_AREA) for x in ONLY]))
 else:
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+bicubic','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
     for i in range(int(TOT*FPS)): p.stdin.write(frame(i/FPS).tobytes())
     p.stdin.close(); p.wait(); print(OUT,round(TOT,2),'s')
