@@ -90,7 +90,7 @@ def cream(g,dp):
     me=bpy.data.meshes.new('cream'); me.from_pydata(vs,[],fs); ny.dyn(ny.model.add('cream',me,ny.MT['cream2']))
 def p3(f):
     t=f/24; base(f,.55,140); ny.show_digit(4); ny.kl(1.9,1.9); l.S('rimL',(-120,95,100),(0,-10,20),70000,(1,.72,.45),60,90,120); ny.vis(True,'child','cbowl'); c=cin(t)
-    camarc(c,V(-30,-20,27),V(-30,-20,27.5),-90,-93.5,234,211,31,28,50,50,V(-38,-34,22),3.0)
+    camarc(c,V(-26,-20,20),V(-26,-20,20.5),-88,-90.5,262,238,24,22,50,50,V(-30,-34,22),2.8)
     a,b=ez(t/.95),ez((t-1.55)/.85); joy=ez((t-2.5)/.3); p,h=ny.SET['cpiv'],ny.SET['head_c']; p.location=(-51,-53,-54); p.rotation_euler=(math.radians(7+4*a-8*b),math.radians(2.2*math.sin(t*2.3)*joy),-.42-.06*a+.10*b); h.rotation_euler=(math.radians(-13*a+8*b+4*math.sin(t*5)*joy),math.radians(8*b+5*math.sin(t*3.1)*joy),-.10*a+.22*b); bpy.context.view_layer.update(); sh=[ny.world(p,q) for q in ny.SET['csh']]; mouth=np.array(h.matrix_world@Vector((0,14.5*.655,11.0*.655)))
     dp=(1.0,-4.2); hit=CB+V(dp[0],dp[1],13.0); swp=ez((t-.95)/.4)*(1-ez((t-1.45)/.2)); g=ez((t-.85)/.35); cream(g,(dp[0]+.6,dp[1]+.4))
     d=un(lerp(V(.42,.62,-.62),V(-.35,.50,.62),b)); n=lerp(V(.1,-.45,-1),V(-.55,-.75,.2),b); s=.60; kw=dict(curls=(.10,.80,.90,.95),thumb='wrap',m=ny.MT['skin'],s=s,mir=-1); tip=lerp(lerp(hit+V(-4,-8,8),hit+V(.8*swp,.5*swp,-.9),.3+.7*a),mouth+V(1.2,.8,-.6),b)+V(0,0,3.0*math.sin(math.pi*b)); W=tip-hand3(V(0,0,0),d,n,draw=False,**kw); hand3(W,d,n,**kw); arm3(sh[1],W,V(.9,-.3,-.8),ny.MT['check'],20.5,20,.66,name='прав')
@@ -104,8 +104,8 @@ def fw(t):
             for j in range(80): v=un(V(rq.gauss(0,1),.15*rq.gauss(0,1),rq.gauss(0,1))); a0=V(x,176,z)+v*R0*rq.uniform(.30,1)-V(0,0,9*u*u); ny.dyn(ny.model.tube('fw',[tuple(a0-v*R0*.32*fade),tuple(a0)],.26*fade,ny.MT['fw']))
 def p4(f):
     t=f/24; base(f,.55,220); ny.show_digit(0); ny.kl(1.9,1.9); l.S('rimL',(-120,95,100),(0,-10,20),70000,(1,.72,.45),60,90,120); ny.vis(True,'cake','glasses'); c=cin(t)
-    camarc(c,V(-10,-24,26),V(-10,-24,26.5),-89,-85.5,178,157,38,35,50,50,V(-6,-44,18),3.2); a=ez((t-.35)/1.15); im=1.5; x=max(0,t-im); bo=math.exp(-x*7)*math.sin(x*22)*1.0 if t>im else 0; r=lerp(25,6.02,a)+abs(bo)*1.1+1.6*ez((t-2.5)/1.2); C=V(-7,-60,lerp(0,7.5,a)+.7*math.sin(t*1.7)+2.2*ez((t-2.5)/1.2))
-    for i,(ang,S0,cl,sg) in enumerate(((148,(-74,-80,12),'silk',1),(226,(-54,-118,5),'black',-1),(314,(40,-118,5),'knit',1),(32,(58,-80,12),'black',-1))):
+    camarc(c,V(-22,-24,17),V(-22,-24,17.5),-90,-87.5,232,208,62,58,50,50,V(-10,-44,18),3.6); a=ez((t-.35)/1.15); im=1.5; x=max(0,t-im); bo=math.exp(-x*7)*math.sin(x*22)*1.0 if t>im else 0; r=lerp(25,6.02,a)+abs(bo)*1.1+1.6*ez((t-2.5)/1.2); C=V(-7,-60,lerp(0,7.5,a)+.7*math.sin(t*1.7)+2.2*ez((t-2.5)/1.2))
+    for i,(ang,S0,cl,sg) in enumerate(((148,(-74,-80,25),'silk',1),(226,(-54,-118,31),'black',-1),(314,(40,-118,31),'knit',1),(32,(58,-80,25),'black',-1))):
         q=math.radians(ang); g=C+V(math.cos(q)*r,math.sin(q)*r,(0,-.5,.4,.2)[i]); T=ny.SET['tum'][i]; ti=math.radians(9*a+4*bo); tl=(math.sin(q)*ti,-math.cos(q)*ti,0); T.location=tuple(g); T.rotation_euler=tl; R=np.array(T.rotation_euler.to_matrix()); up=R[:,2]
         lv=6.9; sl=.10*math.sin(t*19+i)*math.exp(-x*3) if t>im else .03*math.sin(t*6+i); wv=un(V(math.cos(q)*sl,math.sin(q)*sl,1)); rr=3.62; na=64; rings=[(0,1.58),(3.35,1.58),(3.48,3.2),(3.6,5.0)]; vs=[];fs=[]   # морс: поверхность горизонтальна
         for rad,z in rings[1:]: vs+=[tuple(g+R@V(rad*math.cos(6.2832*k/na),rad*math.sin(6.2832*k/na),z)) for k in range(na)]
@@ -119,7 +119,7 @@ def p4(f):
         rq=random.Random(i+5)
         for k in range(3): bpy.ops.mesh.primitive_cube_add(size=1.75); o=bpy.context.object; o.rotation_euler=(rq.random()*3+.3*sl*k,rq.random()*3,rq.random()*3+t*.3); o.location=tuple(cc+V(1.55*math.cos(2.1*k+i),1.55*math.sin(2.1*k+i),.12+.15*math.sin(t*3+k)+1.5*sl)); m=o.modifiers.new('b','BEVEL'); m.width=.28; m.segments=3; o.data.materials.append(ny.MT['ice']); ny.dyn(o)
         S0=V(*S0)+(1-a)*V(math.cos(q)*17,math.sin(q)*17,-4); u=un((g-S0)*V(1,1,0)); sd=np.cross(u,V(0,0,1))*sg; out=un(-u*.60+sd*.80); d=un(u*.80+sd*.55+up*.10); d=un(d-out*(d@out)); s=.80 if cl in('silk',) or i==3 else .92; W=g+up*3.6+out*(4.0+1.35*s/.8)-d*4.6*s
-        hand3(W,d,-out,(.36,.38,.40,.44),'wrap',ny.MT['skin'],s,mir=1 if sg>0 else -1); arm3(S0,W,V(0,-.4,-1),ny.MT[cl],35,33,1.0,name=str(i))
+        hand3(W,d,-out,(.36,.38,.40,.44),'wrap',ny.MT['skin'],s,mir=1 if sg>0 else -1); arm3(S0,W,V(0,-.6,-.35),ny.MT[cl],35,33,1.0,name=str(i))
     rr=random.Random(f*7+1); pts=[]
     for p in ny.SET['sp']:
         p=p-V(0,0,2.0*t); pts.append(p)

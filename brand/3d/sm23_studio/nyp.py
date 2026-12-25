@@ -36,6 +36,25 @@ def p1(f):
         out=un(sg*ey-ex*back); d=un(ex*fw+ez_*(1-fw)); d=un(d-out*(d@out)); W=O_+ez_*zh+out*6.55-d*4.4*hs; ny.MIR=-1 if sg<0 else 1; print('рука',round(float(np.linalg.norm(W-sl)),1)) if f%8==0 else None; W=W; ny.arm(sl,W,pole,d,-out,.36,ny.MT['silk'],ny.MT['skin'],33,30,hs/.80*.97); ny.MIR=1
     grip(-1,3.0,.95,.40,sh[1],V(.55,-.25,-1)); grip(1,3.4,.45,.40,sh[0],V(-.9,.1,-.8))
 import nyp2; from nyp2 import p2,p3,p4
+def clay():
+    """серый макет: задаёт только кадр и движение, материалы и снег в ИИ не попадают"""
+    m=bpy.data.materials.get('clay')
+    if not m:
+        m=bpy.data.materials.new('clay'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.32,.32,.32,1); b.inputs['Roughness'].default_value=.9
+    hid=set(q.name for k,q in ny.MT.items() if k in('snow','ntree','tsnow','bulb','spark','flame'))
+    for o in bpy.data.objects:
+        if o.type not in('MESH','CURVE') or not o.material_slots: continue
+        ns=[s.material.name if s.material else '' for s in o.material_slots]
+        if any(n in hid for n in ns) or o.name.startswith(('needle','garl','night')): o.hide_render=True; continue
+        for s in o.material_slots:
+            if s.material and not s.material.name.startswith('m_') and s.material!=m: SEEN.add(s.material.name); s.link='OBJECT'; s.material=m
+SEEN=set()
+def deep():
+    """полночь: мрамор до нижнего края кадра"""
+    for o in ny.RM:
+        if o.name.split('.')[0] in('top','island') and o.type=='MESH':
+            for v in o.data.vertices:
+                if v.co.y<-50: v.co.y-=75
 def shallow():
     """столешница мельче: до комбайна можно дотянуться рукой"""
     for o in ny.RM:
@@ -43,7 +62,8 @@ def shallow():
             for v in o.data.vertices:
                 if v.co.y<-50: v.co.y+=25
 def setup(s):
-    if s!='p2': shallow()
+    if s=='p4': deep()
+    elif s!='p2': shallow()
     Q.build(); flow() if s=='p1' else nyp2.prep(s)
 def main():
     A=sys.argv; ny.build(); SC=A[2].split(':')[0]; setup(SC);  R=l.sc.render
@@ -53,6 +73,8 @@ def main():
     for s,f,o in J:
         if A[1]=='anim' and os.path.exists(o): continue
         globals()[s](int(f)); R.filepath=o
+        if os.environ.get('CLAY'): clay()
         if os.environ.get('CROP'): c=[float(q) for q in os.environ['CROP'].split(',')]; R.use_border=R.use_crop_to_border=True; R.border_min_x,R.border_max_x,R.border_min_y,R.border_max_y=c
         bpy.ops.render.render(write_still=True)
 main()
+print('SEEN',sorted(SEEN))
