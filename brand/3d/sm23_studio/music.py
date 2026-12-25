@@ -27,6 +27,9 @@ while a<T:   # гармония
         for d in (-.004,.003): put(lp(sum(np.sin(2*np.pi*hz(m)*(1+d)*h*q+g.uniform(0,6.28))/h**1.7 for h in range(1,6)),1500 if a>=drop else 700)*e,a,.030,.5+.32*(1 if d>0 else -1)*((i%2)*2-1),.5)
     if a>=drop-1e-6:
         for s in (0,1.5,2.5,3): put(bass(hz(c[0]),B*(.9 if s!=1.5 else .7)),a+s*bar/4,.17,.5,0)
+        if J.get('stab'):   # мягкие аккорды «клавиш» в синкопу
+            for s,v in ((0,1),(.75,.7),(1.5,.9),(2.5,.8),(3.25,.65)):
+                for i,m in enumerate(c[1:]): put(lp(pluck(hz(m),.9),2600),a+s*bar/4,J['stab']*v,.3+.13*i,.45)
         for i,s in enumerate(np.arange(0,4,.5)): put(pluck(hz(c[1+(i*3)%4]+12)),a+s*bar/4,.040*(1.25 if i%4==0 else .85),.25+.5*(i%2),.75)
     else:
         for i,s in enumerate((0,1.5,3)): put(pluck(hz(c[1+i]+12),1.6),a+s*bar/4,.032,.3+.2*i,.9)
