@@ -21,10 +21,20 @@ for k in range(56,200):
     p=b; Q.append(tuple(b))
 Q=np.array(Q); t=np.arange(len(Q)); ok=~np.isnan(Q[:,0]); print('часы найдены',ok.sum(),'из',len(Q),Q[ok][::14].round(1).tolist())
 E_=t[ok].max(); Q=np.stack([np.interp(t,t[ok],Q[ok,j]) for j in range(3)],1); Q=np.stack([savgol_filter(Q[:,j],15,2) for j in range(3)],1)
+KM=None
+if 'RT' in os.environ:   # плавный проход: кадры после plavno.py
+    KM=np.load(os.environ['RT']+'/km.npy'); N=int(os.environ['N']); TT=N/24-3.2; pn=np.load(os.environ['PAN'])
+    a0=Q[100]; ax,ay=int(a0[0]),int(a0[1]); tp=L[156][ay-75:ay+85,ax+4:ax+145]; X=[]   # правая половина часов и стена как метка
+    for k in range(156,200):
+        rs=cv2.matchTemplate(L[k][:ay+110,:ax+180],tp,cv2.TM_CCOEFF_NORMED); _,v_,_,l_=cv2.minMaxLoc(rs); X.append((l_[0]-4,l_[1]+75,v_))
+        if v_<.8 or l_[0]<=2: X.pop(); break
+    X=np.array(X); X[:,0]=savgol_filter(X[:,0],5,2); X[:,1]=savgol_filter(X[:,1],7,1); print('метка до кадра',156+len(X),X[::4].round(1).tolist()); Q=np.vstack([Q[:100],np.c_[X[:,:2],np.full(len(X),a0[2])]]); E_=len(Q)-1
+src=lambda k:float(k) if KM is None else float(KM[min(k,len(KM)-1)])
+pos=lambda k:np.array([np.interp(src(k)-56,np.arange(len(Q)),Q[:,j]) for j in range(3)])
 def hand(im,k):
     s=(k-64)/24.; n=int(s)
-    if k<88 or k-56>min(E_,len(Q)-1): return im
-    f=(s-n)*24; st=n if f>=6 else n-1+[0,.45,1.05,1.14,1.05,.98][int(f)]; x,y,r=Q[k-56]*1.5; a=2*np.pi*st/60; ux,uy=np.sin(a),-np.cos(a)
+    if k<88 or src(k)-56>min(E_,len(Q)-1): return im
+    f=(s-n)*24; st=n if f>=6 else n-1+[0,.45,1.05,1.14,1.05,.98][int(f)]; x,y,r=pos(k)*1.5; a=2*np.pi*st/60; ux,uy=np.sin(a),-np.cos(a)
     R=int(r*1.05); x0,y0=int(x)-R,int(y)-R; yy,xx=np.mgrid[y0:y0+2*R,x0:x0+2*R].astype(np.float32); al=(xx-x)*ux+(yy-y)*uy; pe=np.abs(-(xx-x)*uy+(yy-y)*ux)
     M=np.clip(max(1.5,.0105*r)-pe+.5,0,1)*np.clip(.76*r-al,0,1)*np.clip(al+.2*r,0,1); M=np.maximum(M,np.clip(.045*r-np.hypot(xx-x,yy-y),0,1)); M=cv2.GaussianBlur(M.astype(np.float32),(0,0),1.3); S=cv2.GaussianBlur(np.roll(M,(3,3),(0,1)),(0,0),3)*.45
     X0,Y0=max(0,x0),max(0,y0); X1,Y1=min(1080,x0+2*R),min(1920,y0+2*R)
@@ -36,7 +46,7 @@ P=None if 'F' in os.environ else subprocess.Popen(['ffmpeg','-y','-v','error','-
 for i in Fs:
     u=i/24; x=ez((u-6.3)/1.05)
     if x<1: im=np.clip(cv2.resize(cv2.imread(f'{DP}/d_{min(172,i):04d}.png'),(1080,1920),interpolation=cv2.INTER_CUBIC),0,255).astype(np.float32)
-    if x>0: k=min(max(0,i-K0),len(L)-1); e=hand(np.clip(up(L[k]),0,255),k)*(.5+.5*ez((u-6.3)/1.6)); im=e if x>=1 else im*(1-x)+e*x
+    if x>0: k=min(max(0,i-K0),(len(L) if KM is None else len(KM))-1); fr=L[k] if KM is None else cv2.imread(os.environ['RT']+f'/{k:04d}.png'); e=hand(np.clip(up(fr),0,255),k)*(.5+.5*ez((u-6.3)/1.6)); im=e if x>=1 else im*(1-x)+e*x
     im=im*(1-np.float32([.78,.70,.62])*SHD*ez((u-6.9)/.5)*ez((9.95-u)/.55)); im=np.clip(im,0,255).astype(np.uint8)
     for q in (3,2,1):
         v=u-(10-q)
