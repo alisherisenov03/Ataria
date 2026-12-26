@@ -58,6 +58,6 @@ for i in range(int(T*24)):
         v=u-(10-k)
         if 0<=v<1: m.over(im,m.line(str(k),150,0,(250,236,212,255)),540,1560,ez(v/.18)*ez((1-v)/.16))
     v=u-15.2
-    if v>0: m.over(im,m.logo(560),540,300,ez(v/.6)); m.over(im,m.line('С Новым годом!',82,3,GO),540,450,ez((v-.4)/.6))
+    if v>0: m.over(im,m.logo(560),540,225,ez(v/.6)); m.over(im,m.line('С Новым годом!',82,3,GO),540,362,ez((v-.4)/.6))
     m.over(im,m.line('макет движения, Blender',30,1,(225,225,225,255)),540,1850,.6); im=(im*(.75+.25*ez(u/.35))*(1-ez((u-(T-.4))/.4))).astype(np.uint8); P.stdin.write(im.tobytes())
 P.stdin.close(); P.wait()
