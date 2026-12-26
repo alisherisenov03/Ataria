@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/code"; for k in 0 1 2; do (python3 otschet_w.py anim ../nyb/TW 432 8 3 $k; python3 takt5.py anim ../nyb/TC6 432 6 3 $k) > ../nyb/t6_$k.log 2>&1 & done; wait; python3 takt6_film.py ../nyb/OF ../nyb/TW ../nyb/TC6 ../nyb/takt6.mp4 > ../nyb/takt6film.log 2>&1; tail -2 ../nyb/takt6film.log

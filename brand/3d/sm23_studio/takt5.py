@@ -123,11 +123,43 @@ def clock():
     d=bpy.data.lights.new('kc','AREA'); d.shape='RECTANGLE'; o=bpy.data.objects.new('kc',d); bpy.context.scene.collection.objects.link(o); ST['kc']=o
 def tick(t):
     k=math.floor(t+1e-6); p=t-k; x=50+k-1+(min(1,p/.09) if p<.09 else 1+.22*math.exp(-(p-.09)*16)*math.cos((p-.09)*55)*(1 if p<.5 else 0)); mn=59+x/60; HAND['s'].rotation_euler=(0,0,-math.radians(x*6)); HAND['m'].rotation_euler=(0,0,-math.radians(mn*6)); HAND['h'].rotation_euler=(0,0,-math.radians((11+mn/60)*30))
+# ---- семья: стопы на месте, каждое движение одно и длинное (1,5-2 с), ничего не повторяется
+FM=dict(mom=(131,58,212),dad=(173,62,192),son=(100,20,226),dau=(213,50,176),aje=(253,26,128))
+def fig(k,dy=0,lean=0,roll=0,look=None,hr=0,mx=1.1):
+    a=F[k]; x,y,w=FM[k]; h=a.H; a.set(x,y,FL+(26 if k=='dau' else 3 if k=='aje' else -.4*h),w+dy,lean,roll,look=look,roll=hr,mx=mx)
+    if k in('dau','aje'): return a
+    for i in(0,1):
+        c_=math.radians(w+(9 if i==0 else -9)); w_=math.radians(w); sx=(-8.5 if i==0 else 8.5)*h; an=V(x+sx*math.cos(w_),y+sx*math.sin(w_),FL+8*h); fw_=V(-math.sin(c_),math.cos(c_),0); bare=k=='mom'; m=n.C['skin'] if bare else a.cloth; r=(7.0,5.2,3.6) if bare else (8.6,6.6,5.6); hip=a.w(-8 if i==0 else 8,0,90)
+        kn,_=ny.ik(hip,an,41.7*h,40.8*h,fw_+V(0,0,.05)); ny.dyn(ny.blob('leg',[(hip,kn,r[0]*h,r[1]*h),(kn,an,r[1]*h,r[2]*h)],m,1.3*h,2.0)); ny.dyn(ny.blob('shoe',[(an-fw_*3*h-V(0,0,4.6*h),an+fw_*12*h-V(0,0,5.4*h),4.4*h,3.6*h)],n.C['dark'],1.2*h,2.0))
+    return a
+def fam5(t):
+    n.base(0,.5); n.tumhome()
+    for o in ST['set']:
+        if o.name.split('.')[0]=='st' and (abs(sum((o.matrix_world@n.Vector(c)).x for c in o.bound_box)/8-212)>18): o.hide_render=True
+    n.cake(*TC,ice=True,ber=1); ck=CC; mid=V(176,0,32); up=S(t,11.5,13.4); hu=S(t,13.2,15.2); br=lambda p,s=.35:s*q(t*1.5+p)
+    L=lambda a,b,t0,t1:lerp(a,b,S(t,t0,t1))
+    m=fig('mom',dy=-8*hu,lean=4+br(0)+2*hu,roll=2.0*hu,look=lerp(L(ck,V(172,30,48),11.0,12.8),V(100,10,40),S(t,13.6,15.4)),hr=4*hu)
+    d=fig('dad',dy=6*hu,lean=4+br(2)+2*hu,look=lerp(L(ck,V(170,0,45),11.2,13.0),V(120,20,55),S(t,13.8,15.6)),hr=-3*hu)
+    s=fig('son',dy=-10*hu,lean=3+br(1),look=lerp(L(ck,V(172,34,66),10.9,12.6),V(40,-120,36),S(t,14.2,16.0)))
+    g=fig('dau',lean=4+br(3),look=L(ck,V(172,10,44),11.1,12.9),hr=5*hu); a=fig('aje',dy=6*hu,lean=5+br(4)+2*hu,look=L(V(190,30,40),V(176,20,48),11.3,13.1),hr=-3*hu)
+    def glass(k,i,tu,p0,p1): n.hold(k,i,lerp(lerp(k.w(*p0),k.w(*p1),up),k.w(*p0)*.45+k.w(*p1)*.55,hu*.8),tu)
+    glass(m,0,0,(-13,27,109),(-9,37,130)); glass(d,0,1,(-14,27,108),(-12,38,131)); glass(g,0,2,(-11,27,110),(-7,33,130)); glass(a,0,3,(-12,27,108),(-10,37,129)); glass(s,0,4,(-12,27,110),(-8,34,136))
+    put(m,1,(s.w(-3,-10,136),V(-.62,-.72,-.30),V(-.1,.2,-1),(.22,)*4),pole=V(-.3,.5,-.8)); put(d,1,(m.w(-13,-12,130),V(-.95,-.25,-.05),V(0,-1,-.2),(.22,)*4),pole=V(.1,.5,-.9)); put(a,1,(g.w(-6,-9,133),V(-.75,.45,-.25),V(0,-.3,-1),(.22,)*4),pole=V(.2,.5,-.8))
+    put(s,1,rest(s,1)); put(g,1,(g.w(10,27,103),g.dirw(-.4,1,0),V(0,0,-1),(.2,)*4))
+    n.candles((1,1,1),t*5); n.fw(t-10,-.05); u=S(t,10,10.8); ST['kn'].data.energy=lerp(70000,125000+14000*q(t*2.2),u); ST['kn'].data.color=tuple(lerp(V(.45,.6,1),V(.9,.66,.45),u))
 def scene5(t):
     if not HAND: clock()
-    if t>=10.3 or not HAND.get('ok'): scene_(max(10.0,t-.45)); HAND['ok']=1
+    if t>=10.3 or not HAND.get('ok'): fam5(max(10.0,t)); HAND['ok']=1
     tick(t); u=S(t,9.6,11.6); n.area('kc',(262,40,150),tuple(CC),lerp(62000,16000,u),(1,.80,.58),60,40)
     p_=CAM5(t); mm=float(31-3*S(t,12.6,17.5)); l.cam(0,tuple(p_[:3]),tuple(p_[3:]),mm,tuple(p_[3:]) if t>11.4 else tuple(lerp(CC,V(*p_[3:]),S(t,10.2,11.4))),3.6,0)
+def jerk():
+    """проверка рук: положение локтя и кисти в каждом кадре, рывок = скачок скорости"""
+    Q={}; o_=n.P2.arm3
+    def spy(Sh,W,pole,cloth,a_,b_,s_,r=0,name=''): E,W2=ny.ik(Sh,W,a_,b_,pole); Q.setdefault(name,[]).append(np.concatenate([E,W2])); 
+    n.P2.arm3=spy; bl=ny.blob; e_=n.bpy.data.meshes.new('e'); ny.blob=lambda *a,**k:n.bpy.data.objects.new('x',n.bpy.data.meshes.new('x')); h3=n.P2.hand3; n.P2.hand3=lambda *a,**k:h3(*a,**k) if k.get('draw')is False else None; n.fw=lambda *a:None; n.flame=lambda *a:None; print('старт',flush=True)
+    for f in range(int(10.3*24),int(T*24)): fam5(f/24)
+    print('кадров',len(next(iter(Q.values()))),flush=True)
+    for k,v in Q.items(): v=np.array(v); sp=np.diff(v,axis=0)*24; ac=np.abs(np.diff(sp,axis=0)).reshape(-1,2,3); print(k,'скорость локоть/кисть см/с',np.round(np.linalg.norm(sp.reshape(-1,2,3),axis=2).max(0)).tolist(),'рывок за кадр',np.round(np.linalg.norm(ac,axis=2).max(0),1).tolist())
 def clayit(): n.clay(); n.clights()
 def main():
     M=sys.argv; [stepper(k,h) for k,h in (('mom',1.0),('son',.72),('dad',1.07))]
@@ -135,7 +167,9 @@ def main():
         for k in P:
             p=np.array([P[k](i/FPS) for i in range(int(T*FPS)+1)]); v=np.abs(np.diff(p,axis=0))*FPS; st=sum(1 for i in range(1,len(FT[k])) for j in(0,1) if FT[k][i][1][j]>0 and FT[k][i-1][1][j]==0); print(k,'скорость см/с',round(np.hypot(v[:,0],v[:,1]).max()),'поворот °/с',round(v[:,2].max()),'шагов',st)
         c=np.array([CAM(i/FPS) for i in range(int(T*FPS)+1)]); print('камера см/с',np.round(np.linalg.norm(np.diff(c[:,:3],axis=0),axis=1)[::24]*FPS).tolist()); return
-    n.build(); st=M[1]=='still'; w,spp=int(M[4 if st else 3]),int(M[5 if st else 4]); n.scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=4; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=2; R=l.sc.render; R.use_motion_blur=False; R.use_persistent_data=False; cl=os.environ.get('CLAY')
+    n.build(); 
+    if M[1]=='jerk': jerk(); return
+    st=M[1]=='still'; w,spp=int(M[4 if st else 3]),int(M[5 if st else 4]); n.scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=4; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=2; R=l.sc.render; R.use_motion_blur=False; R.use_persistent_data=False; cl=os.environ.get('CLAY')
     if st: J=[(float(x),os.path.abspath(f"{M[3]}_{float(x):05.2f}.png")) for x in M[2].split(',')]
     else: os.makedirs(M[2],exist_ok=True); sp=int(M[7]) if len(M)>7 else 1; J=[(f/FPS,os.path.abspath(f'{M[2]}/f{f:04d}.png')) for f in range(int(round(T0*FPS)),int(T*FPS),sp)][int(M[6])::int(M[5])]
     for t,o in J:
