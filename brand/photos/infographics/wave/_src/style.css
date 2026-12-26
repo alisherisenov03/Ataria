@@ -11,3 +11,4 @@ h1 span{display:block;background:linear-gradient(95deg,#3a5796,#14234d 75%);-web
 .tile{border-radius:26px;overflow:hidden;background:#17264f;color:#fff;box-shadow:0 14px 34px #3b2f1f40;border:4px solid #fff}
 .tile i{display:block;background-size:cover}
 .tile p{font-weight:600;text-align:center}
+.dk h1{color:#fff}.dk h1 span{background-image:linear-gradient(95deg,#9dbcff,#eaf1ff)}
