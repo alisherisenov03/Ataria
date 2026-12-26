@@ -62,8 +62,9 @@ up=lambda f:(lambda a:cv2.addWeighted(a,1.35,cv2.GaussianBlur(a,(0,0),1.6),-.35,
 q0=cv2.resize(cv2.imread(f'{DC}/f0240.png'),(720,1280)).astype(np.float32); w0=lambda a:np.array([a[60:380,300:660].reshape(-1,3).mean(0),a[900:1200,300:660].reshape(-1,3).mean(0)]).mean(0); GN=np.ones(3,np.float32); I0=int(os.environ.get('I0',262)); TT=T-3.2; SHY=float(os.environ.get('SHY',0)); print('цвет',GN)
 ROOM={   # часы, центр и радиус на первом кадре (1080x1920), яркость b,g,r, фото для резкости, перспектива стены
  '1':('grafit',(925,259),62,(.66,.68,.70),'s1',0),'2':('emal',(318,500),74,(.66,.72,.78),None,1),'3':('krem',None,87,(.62,.68,.74),None,0),
+ '7':('krem',((372-262)*1920/720,47*1920/720),38*1920/720,(.93,.95,.97),None,0),
  '4':('mult',(545,322),56,(.70,.76,.86),'c4',0),'5':('voilok',(890,335),100,(1.0,1.0,1.0),'c5',0),'6':('guash',(890,335),98,(.80,.86,.90),'c6b',0)}
-NR=os.environ['N']; V9=os.path.dirname(VB)+'/'; cn_,pc,rc,tint,st_,pers=ROOM[NR]; TR=np.load(V9+'t%s.npy'%os.path.basename(VB)[1:-4])
+NR=os.environ['N']; V9=os.path.dirname(os.path.abspath(VB))+'/'; cn_,pc,rc,tint,st_,pers=ROOM[NR]; TR=np.load(V9+'t%s.npy'%('7' if NR=='7' else os.path.basename(VB)[1:-4]))
 if pc is None:
     g_=cv2.medianBlur(cv2.cvtColor(cv2.resize(LB[0],(1080,1920)),6),5)[480:760,840:]; h_=cv2.HoughCircles(g_,3,1,400,param1=90,param2=30,minRadius=60,maxRadius=100)[0,0]; pc=(h_[0]+840,h_[1]+480); print('старые часы',pc,h_[2])
 tx=cv2.imread(V9+'clk/%s.png'%cn_,-1); tx=cv2.resize(tx,(900,900),interpolation=3).astype(np.float32); al=tx[...,3:]/255; rgb=tx[...,:3]*np.float32(tint); PAD=150
@@ -72,7 +73,7 @@ k_=1/.92; QT=np.float32([[PAD,PAD],[PAD+900,PAD],[PAD+900,PAD+900],[PAD,PAD+900]
 big=np.zeros((900+2*PAD,900+2*PAD,4),np.float32); big[PAD:-PAD,PAD:-PAD,:3]=rgb*al; big[PAD:-PAD,PAD:-PAD,3:]=al
 shd=cv2.GaussianBlur(np.roll(big[...,3],(34,(-30 if NR=='2' else 26)),(0,1)),(0,0),26)*.62
 # секундная стрелка: в полночь на 12, дальше тик каждую секунду (быстрый шаг с лёгкой отдачей)
-SH_={'1':(.66,15,(38,40,205),19,0),'2':(.66,15,(36,38,195),19,0),'3':(.66,15,(36,38,195),19,0),'4':(.73,15,(95,48,22),0,.072),'5':(.61,24,(52,96,30),0,.072),'6':(.62,17,(38,46,196),0,.056)}[NR]
+SH_={'1':(.66,15,(38,40,205),19,0),'2':(.66,15,(36,38,195),19,0),'3':(.66,15,(36,38,195),19,0),'7':(.66,15,(36,38,195),19,0),'4':(.73,15,(95,48,22),0,.072),'5':(.61,24,(52,96,30),0,.072),'6':(.62,17,(38,46,196),0,.056)}[NR]
 _yy,_xx=np.mgrid[0:big.shape[0],0:big.shape[1]].astype(np.float32); _xx-=PAD+450; _yy-=PAD+450
 def SECF(i):
     n=max(0,(i-240)/24.); j=int(n); f=(n-j)*24; st=0 if j==0 else j-1+(1.0 if f>=6 else [0,.45,1.05,1.14,1.05,.98][int(f)]); a=2*np.pi*st/60; ux,uy=np.sin(a),-np.cos(a); ln,wd,c,hub,cap=SH_
@@ -91,8 +92,9 @@ if pers:   # часы на боковой стене уходят в персп�
     QN=np.float32([pr(P0+d*a*rw*k_+np.array([0,b*rw*k_,0])) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])
 else: QN=sq(pc,rc*k_)
 CN=np.float32(pc); Bf=np.arange(226,241,2); Br=np.interp(np.arange(226,241),Bf,[379.5,368.3,356.3,345,333.8,322.5,310.5,299.3])*295/299.3; By=np.interp(np.arange(226,241),Bf,[994.5,993.8,992.3,990,986.3,982.5,978,972.8])-5.5; Z1=int(os.environ.get('Z1',335))
+YS=612 if NR=='7' else 0   # NR=7: камера чуть опускается, чтобы часы встали у верхнего края стеллажа
 def view(i):
-    j=min(max(i,226),240)-226; R_=Br[j]; c0=np.float32([534.5,By[j]]); Z0=R_/rc
+    j=min(max(i,226),240)-226; R_=Br[j]; c0=np.float32([534.5,By[j]-YS*ez((i-206)/33.)]); Z0=R_/rc
     if i<=240: lz=np.log(Z0); 
     else: t=min(1,(i-240)/(Z1-240)); lz=np.log(Z0)*(2*t**3-3*t*t+1)-.018*(Z1-240)*(t**3-2*t*t+t)
     Z=np.exp(lz); s_=lz/np.log(Z0); F_=(Z0*CN-c0)/(Z0-1); c=F_+Z*(CN-F_); w=max(0,min(1,(s_-.15)/.85)); w=w*w*(3-2*w) if pers else 1
@@ -121,6 +123,18 @@ def room(i):
     o=o*(1-L_[...,4:5]*(1-L_[...,3:4])); o=o*(1-L_[...,3:4])+L_[...,:3]
     if Z>1.02: o=o+GRN[i%6]*min(1,(Z-1)/1.5)
     return np.clip(o,0,255).astype(np.float32)
+if NR=='7':
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from stok7 import Stok,U
+    SK=Stok(os.environ['STOK'],TR)
+    def room(i):
+        k=min(max(0,i-I0),SK.n-1); H,Z=view(i); f=SK.get(k); s0=1920/f.shape[0]; dx=SK.dx(k,ez); C=np.array([[s0,0,-dx*U],[0,s0,0],[0,0,1.]]); M=H@C
+        o=cv2.warpPerspective(f,M,(1080,1920),flags=cv2.INTER_AREA if Z<1.2 else cv2.INTER_CUBIC,borderMode=1).astype(np.float32)
+        T=TR[min(k,len(TR)-1)].copy(); g=1280/1080*U; D=np.diag([g,g,1.]); T=D@T@np.linalg.inv(D); A=np.array([[1,0,-dx*U],[0,1,0],[0,0,1.]]); B=np.array([[1,0,262*U],[0,1,0],[0,0,1.]])
+        Q=H@A@T@B@cv2.getPerspectiveTransform(QT,QN); q=cv2.perspectiveTransform(QT[None],Q)[0]; sz=np.linalg.norm(q[0]-q[1])/900; S_=np.dstack([SECF(i),shd*.8]); n=1
+        while sz*n<.5: S_=cv2.pyrDown(S_); n*=2
+        L_=cv2.warpPerspective(S_,Q@np.array([[n,0,(n-1)/2],[0,n,(n-1)/2],[0,0,1.]]),(1080,1920),flags=1,borderMode=0); bl=1.9*np.clip((2.2-Z)/1.0,0,1)
+        if bl>.3: L_=cv2.GaussianBlur(L_,(0,0),bl)
+        o=o*(1-L_[...,4:5]*(1-L_[...,3:4])); o=o*(1-L_[...,3:4])+L_[...,:3]; yy=np.arange(1920,dtype=np.float32)[:,None,None]/1920; xx=np.abs(np.arange(1080,dtype=np.float32)[None,:,None]/540-1); o=255*np.clip(o/255,0,1)**1.10*np.float32([.93,.97,1.0]); o*=1-.20*np.clip(xx-.35,0,1)**1.5-.16*np.clip(.35-yy,0,1)/.35-.14*np.clip(yy-.72,0,1)/.28; return np.clip(o+GRN[i%6]*.5,0,255).astype(np.float32)   # вечерний свет
 def zoom(a,z): M=np.float32([[z,0,540*(1-z)],[0,z,1000*(1-z)]]); return cv2.warpAffine(a,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1)
 P=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','24','-i','-','-i',W,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-af',f'volume={g}dB,alimiter=limit=.82:level=0','-ar','48000','-c:a','aac','-b:a','192k','-t',str(T),'-movflags','+faststart',O],stdin=subprocess.PIPE)
 for i in (map(int,os.environ['F'].split(',')) if 'F' in os.environ else range(int(T*24))):
@@ -129,6 +143,7 @@ for i in (map(int,os.environ['F'].split(',')) if 'F' in os.environ else range(in
     if x>0:
         y=ez((u-9.62)/.5)   # стык часов из Blender и живой съёмки
         if y<1: e=rdi(f'{DC}/f{min(i,240):04d}.png',.45+.55*ez((u-6.3)/1.7))*(1+(GN-1)*ez((u-7.4)/2.4)).astype(np.float32)
+        if YS and x>0 and y<1: e=cv2.warpAffine(e,np.float32([[1,0,0],[0,1,-YS*ez((i-206)/33.)]]),(1080,1920),flags=1,borderMode=1)
         if y>0: b=room(i); e=b if y>=1 else e*(1-y)+b*y
         im=e if x>=1 else im*(1-x)+e*x
     im=np.clip(im,0,255).astype(np.uint8)
