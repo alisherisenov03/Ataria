@@ -23,6 +23,7 @@ C={
 '15_зайчонок':('zay',.0,.04,1,None,0,.92,'НОВЫЙ ГОД','Кто съел крем?'),
 '16_новый_облёт':('obl',.0,-.115,1,None,0,.96,'КУХОННЫЙ КОМБАЙН','Со всех сторон'),
 '17_лента':('len',.0,.02,1,None,0,1.0,'НОВЫЙ ГОД','Кому-то\nочень повезёт'),
+'18_отсчёт':('ots',.0,.0,1,None,0,1.0,'НОВЫЙ ГОД','До Нового года'),
 }
 ss=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def crop(im,x,y,w):
@@ -78,10 +79,13 @@ def topfade(k,im):
     if k=='kor': y=np.arange(H,dtype=np.float32)[:,None,None]; return (im*(.05+.95*ss(y,175,440))).astype(np.uint8)
     if k!='obl': return im
     y=np.arange(H,dtype=np.float32)[:,None,None]; a=ss(y,212,232); c=np.float32([16,24,34])*(.55+.45*ss(y,0,232)); return (im*a+c*(1-a)).astype(np.uint8)
+def blue(o,g):   # экран комбайна оставляем родного синего цвета
+    b=o.astype(np.float32); m=((b[...,0]>90)&(b[...,0]>b[...,2]*1.35)).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((25,25),np.uint8))
+    m=cv2.GaussianBlur(m.astype(np.float32),(0,0),2)[...,None]; return (g*(1-m)+b*m).astype(np.uint8)
 def main():
     S,D=sys.argv[1:3]; os.makedirs(D,exist_ok=True); N=sys.argv[3].split(',') if len(sys.argv)>3 else list(C)
     for n in N:
-        q=C[n]; im=clean(q[0],cv2.imread(f'{S}/{q[0]}.png')); im=text(topfade(q[0],grade(crop(im,*q[1:4]),*q[4:7])),*q[7:9]); cv2.imwrite(f'{D}/{n}.jpg',im,[1,95])
+        q=C[n]; im=clean(q[0],cv2.imread(f'{S}/{q[0]}.png')); o=crop(im,*q[1:4]); g=blue(o,grade(o,*q[4:7])) if q[0]=='ots' else grade(o,*q[4:7]); im=text(topfade(q[0],g),*q[7:9]); cv2.imwrite(f'{D}/{n}.jpg',im,[1,95])
     F=[cv2.resize(cv2.imread(f'{D}/{n}.jpg')[240:1680],(360,480),interpolation=3) for n in C if os.path.exists(f'{D}/{n}.jpg')]
     while len(F)%6: F.append(np.full_like(F[0],12))
     cv2.imwrite(f'{D}/_сетка.jpg',np.vstack([np.hstack([cv2.copyMakeBorder(x,2,2,2,2,0,value=(12,10,8)) for x in F[i:i+6]]) for i in range(0,len(F),6)]),[1,93])
