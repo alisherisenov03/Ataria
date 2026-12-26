@@ -1,0 +1,119 @@
+"""«Последние 10 секунд», v4: один дубль 16 с, 24 к/с, настоящие шаги (стопа стоит, пока на ней вес), движения не короче 0,7 с.
+python3 takt.py still 0,3.9 ПРЕФ W SPP | anim DIR W SPP N K [STEP]   (CLAY=1 серый макет для Higgsfield) | check"""
+import sys,os,math,types,numpy as np
+import ny
+D0=os.path.dirname(os.path.abspath(__file__))
+# фигуры без «приклеенных» ног: юбка до колена у мамы, ноги рисуются на каждый кадр
+s_=open(D0+'/ny.py').read(); i=s_.index('def person('); j=s_.index('def world('); p_=s_[i:j]
+p_=p_.replace("(T(0,0,92),T(0,2,6),16*s,25*s)","(T(0,0,92),T(0,1,56),15.5*s,18.5*s)").replace("+[(T(q*8,0,90),T(q*9,0,8),9*s,6*s) for q in (-1,1)]","").replace("if not dress and not seat:","if False:").replace("elif seat: body+=[(T(-6,0,95),T(6,0,95),13*s,13*s)]","elif seat: body+=[(T(-6,0,95),T(6,0,95),13*s,13*s),(T(0,0,92),T(0,1,56),15*s,17*s)]")
+exec(p_,ny.__dict__)
+s_=open(D0+'/nyfam.py').read().replace("((158,16),(186,20),(236,14))","((143,16),(203,20),(238,14))"); n=types.ModuleType('nyfam2'); n.__file__=D0+'/nyfam.py'; sys.modules['nyfam2']=n; exec(compile(s_,'nyfam2','exec'),n.__dict__)
+V,un,ez,lerp,F,ST,FL,TZ,l=n.V,n.un,n.ez,n.lerp,n.F,n.ST,n.FL,n.TZ,n.l
+from scipy.interpolate import CubicSpline
+q=math.sin; T=16.0; FPS=24; CK=V(60,-2,0); TC=V(173,0,TZ)
+S=lambda t,a,b:ez((t-a)/(b-a))
+def K(t,*k):
+    if t<=k[0][0]: return np.asarray(k[0][1],float)
+    for (a,p),(b,r) in zip(k,k[1:]):
+        if t<=b: return lerp(np.asarray(p,float),np.asarray(r,float),ez((t-a)/(b-a)))
+    return np.asarray(k[-1][1],float)
+# ---- где стоит и куда повёрнут каждый (x,y,yaw)
+def P_mom(t): x,y=K(t,(5.7,(54,47)),(8.8,(137,33))); w=K(t,(5.1,184),(6.7,266),(9.5,266),(10.9,200)); return x,y,float(w)
+def P_son(t): x,y=K(t,(5.2,(103,-10)),(6.9,(99,-22)),(12.6,(99,-22)),(14.2,(101,-20))); w=K(t,(0,97),(5.2,97),(7.2,278),(12.4,278),(14.4,205)); return x,y,float(w)
+def P_dad(t): x,y=K(t,(11.2,(185,55)),(12.9,(174,53))); w=K(t,(5.0,196),(6.4,166),(9.0,166),(10.0,184),(11.2,184),(12.6,170)); return x,y,float(w)
+P=dict(mom=P_mom,son=P_son,dad=P_dad); FT={}
+def stepper(k,H):
+    """опорные стопы: пока одна в воздухе, другая стоит неподвижно"""
+    f=P[k]; N=int(T*FPS)+1; hw=8*H
+    def home(i,t): x,y,w=f(min(t,T)); a=math.radians(w); sx=-hw if i==0 else hw; return np.array([x+sx*math.cos(a),y+sx*math.sin(a),w])
+    pl=[home(0,0),home(1,0)]; sw=None; out=[]; last=1; D=.42 if H>.9 else .36
+    for fr in range(N):
+        t=fr/FPS
+        if sw is None:
+            e=[]
+            for i in(0,1): h=home(i,t+.22); e.append(np.hypot(*(h[:2]-pl[i][:2]))/ (9*H)+abs(h[2]-pl[i][2])/20)
+            i=int(np.argmax(e)); 
+            if e[0]>1 and e[1]>1: i=1-last
+            if e[i]>1 or (e[i]>.35 and np.abs(np.array(f(min(T,t+.3)))-np.array(f(t))).max()<.4): sw=(i,t,pl[i].copy(),home(i,t+D+.16)); last=i
+        pos=[pl[0].copy(),pl[1].copy()]; z=[0,0]
+        if sw:
+            i,t0,a,b=sw; u=(t-t0)/D; 
+            if u>=1: pl[i]=b; pos[i]=b.copy(); sw=None
+            else: e_=ez(u); pos[i]=a+(b-a)*e_; z[i]=(3+.10*np.hypot(*(b-a)[:2]))*math.sin(math.pi*u)*H
+        out.append((pos,z))
+    FT[k]=out
+def body(k,t,lean=0,roll=0,look=None,hr=0,mx=1.15,dz=0):
+    a=F[k]; x,y,w=P[k](t); (p,z)=FT[k][min(len(FT[k])-1,int(round(t*FPS)))]; mid=(p[0][:2]+p[1][:2])/2; sep=np.hypot(*(p[0][:2]-p[1][:2])); drop=max(0,sep-16*a.H)**2/(330*a.H); up=(z[0]-z[1])*.10
+    c=lerp(V(x,y,0),V(mid[0],mid[1],0),.35); a.set(c[0],c[1],FL-drop-.3*a.H+dz,w,lean,roll+up,look=look,roll=hr,mx=mx)
+    for i in(0,1):
+        hip=a.w(-8 if i==0 else 8,0,90); yw=math.radians(p[i][2]); fw_=V(-math.sin(yw),math.cos(yw),0); an=V(p[i][0],p[i][1],FL+8*a.H+z[i]); bare=k=='mom'; m=n.C['skin'] if bare else a.cloth; r=(7.0,5.2,3.6) if bare else (8.6,6.6,5.6)
+        kn,_=ny.ik(hip,an,41.7*a.H,40.8*a.H,fw_+V(0,0,.05)); h=a.H; ny.dyn(ny.blob('leg',[(hip,kn,r[0]*h,r[1]*h),(kn,an,r[1]*h,r[2]*h)],m,1.3*h,2.0)); ny.dyn(ny.blob('shoe',[(an-fw_*3*h-V(0,0,4.6*h),an+fw_*12*h-V(0,0,5.4*h),4.4*h,3.6*h)],n.C['dark'],1.2*h,2.0))
+    return a
+def swing(k,t):
+    p,_=FT[k][min(len(FT[k])-1,int(round(t*FPS)))]; w=math.radians(P[k](t)[2]); f=V(-math.sin(w),math.cos(w),0); d=float(np.dot((p[1]-p[0])[:2],f[:2])); return d*.32
+# ---- рука = (запястье, направление, ладонь, пальцы); смешиваем плавно
+def rest(a,i,sw=0): x=-1 if i==0 else 1; return (a.w(x*(20 if a.H>.8 else 21),5+sw*(1 if i==0 else -1),87),a.dirw(-x*.08,.22+sw*.01,-1),a.dirw(-x,0,0),(.35,.4,.45,.5))
+def mix(*k):   # k: (вес, поза); первый — основа, далее накладываются
+    W,d,nn,c=k[0][1]; d,nn,c=un(d),un(nn),np.array(c,float); W=np.asarray(W,float)
+    for u,(W2,d2,n2,c2) in k[1:]: W=lerp(W,np.asarray(W2,float),u); d=un(lerp(d,un(d2),u)+1e-6); nn=un(lerp(nn,un(n2),u)+1e-6); c=lerp(c,np.array(c2,float),u)
+    return W,d,nn,tuple(c)
+def put(a,i,po,tip=False,pole=None,thumb='rest'): a.arm(i,po[0],po[1],po[2],po[3],thumb,pole=pole,tip=tip)
+def scene_(t):
+    n.base(max(0,10-int(t+1e-6)),.5); n.tumhome()
+    br=lambda p,s=1.0:s*q(t*1.9+p)
+    # --- мама
+    reach=S(t,3.0,4.0)*(1-S(t,4.5,5.2)); lift=S(t,5.0,5.9); down=S(t,8.7,9.7)
+    son_h=V(*P_son(t)[:2],FL+.72*160); face=V(88,-10,FL+.72*158)
+    lk=lerp(lerp(CK+V(0,0,18),face,S(t,2.6,3.4)),V(174,30,40),S(t,5.2,6.3)); lk=lerp(lk,TC+V(0,0,12),S(t,8.3,9.1)); lk=lerp(lk,V(150,150,105),S(t,10.0,10.9)); lk=lerp(lk,V(100,-20,30),S(t,11.6,12.7)); lk=lerp(lk,V(60,-120,45),S(t,14.0,15.2))
+    m=body('mom',t,lean=9+7*reach-9*S(t,5.0,6.0)+13*S(t,8.6,9.4)*(1-S(t,9.6,10.5))+3*S(t,11.6,12.8)+br(0,.5),roll=1.2*q(t*1.1)*(1-lift),look=lk,hr=5*reach+4*S(t,11.8,12.9))
+    c=lerp(lerp(CK,m.w(0,35,112),lift),TC,down); n.cake(*c,ice=True,ber=1)
+    u_,sd=m.dirw(0,1,0),m.dirw(1,0,0); g=[(c-sd*13.5-u_*7+V(0,0,1.5),un(u_+sd*.45),un(V(0,0,1)+sd*.4),(.5,.5,.55,.6)),(c+sd*13.5-u_*7+V(0,0,1.5),un(u_-sd*.45),un(V(0,0,1)-sd*.4),(.5,.5,.55,.6))]
+    grab=S(t,4.4,5.1); let=S(t,9.7,10.6)
+    tipoff=V(0,0,0); nose=F['son'].face(0,12.6,157.4) if False else None
+    # --- сын (до рук мамы: нужен нос)
+    gig=S(t,3.9,4.4)*(1-S(t,5.0,5.8)); joy=S(t,10.1,11.0)*(1-S(t,12.0,13.0))
+    ls=lerp(V(13.4,-10,27),CK+V(0,0,20),S(t,1.2,2.1)); ls=lerp(ls,V(56,44,62),S(t,2.6,3.4)); ls=lerp(ls,V(176,20,40),S(t,5.4,6.8)); ls=lerp(ls,TC+V(0,0,18),S(t,8.6,9.4)); ls=lerp(ls,V(150,150,105),S(t,10.0,10.8)); ls=lerp(ls,V(134,30,66),S(t,11.9,12.9)); ls=lerp(ls,V(14,-14,30),S(t,13.6,14.8))
+    s=body('son',t,lean=6+2*gig*q(t*11)-3*S(t,5,6)+br(1,.5),roll=1.4*gig*q(t*9),look=ls,hr=5*gig,mx=1.3,dz=1.6*joy*q(t*8.5)-1.2*joy)
+    if t>3.95: ny.dyn(ny.ball('dab',[s.face(0,13.0,157.8)],1.1,n.C['white']))
+    nose=s.face(0,12.9,157.6)
+    ov=S(t,5.0,5.9); cnt=(V(85,-20,2),V(-.9,.35,-.1),V(0,0,-1),(.15,.15,.2,.25)); sw=swing('son',t)
+    up=lambda i:(s.w((-1)**(i+1)*17,10,170),V(0,.1,1),s.dirw(0,1,0),(.12,)*4)
+    put(s,0,mix((1,rest(s,0,sw)),(1-ov,cnt),(joy,up(0)))); put(s,1,mix((1,rest(s,1,sw)),(joy,up(1))))
+    # --- руки мамы
+    bi=lerp(lerp(CK+V(-20,14,40),CK+V(-3,2,23.5),S(t,.3,1.7)),CK+V(-19,15,34),S(t,2.1,3.0)); A1=(bi,V(.4,-.7,-.6),V(-.1,.2,-1),(.35,.9,1.0,1.1))
+    hug1=(s.w(-6,-9,135),V(-.55,-.75,-.25),V(-.1,.2,-1),(.2,)*4); hug=S(t,11.5,12.8); r1=rest(m,1,swing('mom',t)); chest=(m.w(7,19,121),m.dirw(-.8,.2,.5),m.dirw(0,-1,0),(.3,)*4)
+    put(m,1,mix((1,A1),(S(t,2.3,3.2),(V(31,17,2),V(.15,-.95,-.1),V(0,0,-1),(.2,.2,.25,.3))),(grab,g[1]),(let,chest),(hug,hug1)),tip=False)
+    A0=(V(86,17,2),V(-.1,-.95,-.1),V(0,0,-1),(.2,.2,.25,.3)); w0=nose+V(1.2,2.0,.4)-un(V(.35,-.9,-.12))*17.5; N0=(w0,V(.35,-.9,-.12),V(.1,-.1,-1),(.10,1.0,1.1,1.2))
+    d=F['dad']; hugd=(V(166,60,-90+107*1.07*1.0),V(.9,.35,0),V(0,1,0),(.2,)*4)
+    put(m,0,mix((1,A0),(reach,N0),(grab,g[0]),(let,(m.w(-7,19,118),m.dirw(.8,.2,.5),m.dirw(0,-1,0),(.3,)*4)),(hug,hugd)))
+    # --- папа
+    ld=lerp(TC+V(0,0,10),V(100,40,55),S(t,4.8,5.9)); ld=lerp(ld,V(150,10,20),S(t,8.2,9.2)); ld=lerp(ld,V(160,150,110),S(t,10.1,11.0)); ld=lerp(ld,V(120,0,40),S(t,11.8,12.9)); ld=lerp(ld,V(60,-120,45),S(t,14.2,15.4))
+    d=body('dad',t,lean=4+br(2,.6)+3*S(t,11.6,12.8),roll=1.0*q(t*.9),look=ld); be=S(t,5.4,6.4)*(1-S(t,7.4,8.4)); y=.5+.5*q((t-5.4)*5.2)
+    wave=(d.w(-25,25,130+5*y),V(-.25+.4*y,-.3,.9),V(1,-.2,.1),(.15+.3*y,)*4); hg=S(t,11.4,12.7); hD=(m.w(-13,-12,128),V(-.9,-.3,0),V(0,-1,-.2),(.2,)*4); gg=F['dau']
+    put(d,1,mix((1,rest(d,1)),(hg,hD)),pole=lerp(d.dirw(.6,-.5,-1),V(.1,.4,-1),hg)); G=(V(206,24,FL+26+.66*132),V(.8,-.5,-.1),V(0,-.3,-1),(.2,)*4); put(d,0,mix((1,rest(d,0)),(be,wave),(S(t,11.9,13.2),G)))
+    # --- дочка на стульчике и бабушка: всё время здесь
+    lg=lerp(V(178,10,10),V(120,30,45),S(t,5.0,6.0)); lg=lerp(lg,TC+V(0,0,14),S(t,8.6,9.4)); lg=lerp(lg,V(170,150,110),S(t,10.05,10.8)); lg=lerp(lg,V(168,40,70),S(t,12.0,13.0)); lg=lerp(lg,V(60,-120,45),S(t,14.1,15.2))
+    g_=F['dau']; g_.set(212,34,FL+26,178+4*q(t*.8),4+br(3,.7)+3*S(t,8.6,9.3),1.6*q(t*1.3),look=lg,roll=4*q(t*1.1)); cl=S(t,5.8,6.6)*(1-S(t,8.0,8.8))+S(t,10.2,10.9)*(1-S(t,12.2,13.0)); kk=3.2+4.2*(.5+.5*q(t*13))
+    for i in(0,1): e=(-1)**(i+1); put(g_,i,mix((1,(g_.w(e*11,28,101),g_.dirw(-e*.3,1,0),V(0,0,-1),(.2,)*4)),(cl,(g_.w(e*kk,25,125),g_.dirw(-e*.2,.5,1),g_.dirw(-e,0,0),(.05,)*4))))
+    la=lerp(V(190,10,20),V(110,30,45),S(t,5.2,6.4)); la=lerp(la,TC+V(0,0,14),S(t,8.6,9.6)); la=lerp(la,V(170,150,105),S(t,10.2,11.2)); la=lerp(la,V(200,34,50),S(t,12.0,13.2)); la=lerp(la,V(60,-120,45),S(t,14.3,15.5))
+    a=F['aje']; a.set(240,14,FL+3,lerp(118,138,S(t,11.8,13.2)),5+br(4,.6),1.0*q(t*.9),look=la); ca=S(t,8.8,9.8)*(1-0*t)
+    for i in(0,1): e=(-1)**(i+1); put(a,i,mix((1,(a.w(e*8,20,102),a.dirw(-e*.8,.4,0),V(0,0,-1),(.3,)*4)),(ca,(a.w(e*4,17,122),a.dirw(-e*.5,.2,1),a.dirw(-e,0,0),(.12,)*4))))
+    n.candles((1,1,1),t*12*.7)
+    if t>10: n.fw(t-10,-.05); cr=.6+.4*q(t*5); ST['kn'].data.energy=lerp(70000,70000+80000*cr,S(t,10,10.6)); ST['kn'].data.color=tuple(lerp(V(.45,.6,1),V(.9,.66,.45),S(t,10,10.6)))
+    p_=CAM(t); l.cam(0,tuple(p_[:3]),tuple(p_[3:]),float(31-3*S(t,10.8,16)),tuple(p_[3:]),3.6,0)
+CK_=[(0,(20,-116,36, 27,-12,28)),(2.6,(52,-164,43, 53,-4,33)),(5.2,(68,-190,46, 70,2,36)),(8.8,(136,-238,43, 156,6,33)),(10.8,(146,-262,42, 166,8,35)),(16,(-72,-322,38, 96,2,38))]
+CAM=CubicSpline([k[0] for k in CK_],[k[1] for k in CK_],bc_type='clamped')
+def clayit(): n.clay(); n.clights()
+def main():
+    M=sys.argv; [stepper(k,h) for k,h in (('mom',1.0),('son',.72),('dad',1.07))]
+    if M[1]=='check':
+        for k in P:
+            p=np.array([P[k](i/FPS) for i in range(int(T*FPS)+1)]); v=np.abs(np.diff(p,axis=0))*FPS; st=sum(1 for i in range(1,len(FT[k])) for j in(0,1) if FT[k][i][1][j]>0 and FT[k][i-1][1][j]==0); print(k,'скорость см/с',round(np.hypot(v[:,0],v[:,1]).max()),'поворот °/с',round(v[:,2].max()),'шагов',st)
+        c=np.array([CAM(i/FPS) for i in range(int(T*FPS)+1)]); print('камера см/с',np.round(np.linalg.norm(np.diff(c[:,:3],axis=0),axis=1)[::24]*FPS).tolist()); return
+    n.build(); st=M[1]=='still'; w,spp=int(M[4 if st else 3]),int(M[5 if st else 4]); n.scene.cfg(l.sc,w,spp); y=l.sc.cycles; y.max_bounces=4; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=2; R=l.sc.render; R.use_motion_blur=False; R.use_persistent_data=False; cl=os.environ.get('CLAY')
+    if st: J=[(float(x),os.path.abspath(f"{M[3]}_{float(x):05.2f}.png")) for x in M[2].split(',')]
+    else: os.makedirs(M[2],exist_ok=True); sp=int(M[7]) if len(M)>7 else 1; J=[(f/FPS,os.path.abspath(f'{M[2]}/f{f:04d}.png')) for f in range(0,int(T*FPS),sp)][int(M[6])::int(M[5])]
+    for t,o in J:
+        if not st and os.path.exists(o): continue
+        scene_(t); R.filepath=o; cl and clayit(); n.bpy.ops.render.render(write_still=True)
+if __name__=='__main__': main()
