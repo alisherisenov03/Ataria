@@ -3,7 +3,7 @@ import cv2,numpy as np,numba as nb
 from scipy.ndimage import gaussian_filter1d
 W,H=1080,1920; F=1510.; CX,CY=540.,734.   # фокус, центр и горизонт исходной съёмки
 @nb.njit(fastmath=True)
-def raster(X,Y,Q,U,V,cut,zb,um,vm,fgm,z3,u3,v3):
+def raster(X,Y,Q,U,V,cut,zb,um,vm,fgm,z3,u3,v3,ct):
     h,w=X.shape; hh,ww=zb.shape
     for j in range(h-1):
         for i in range(w-1):
@@ -14,7 +14,7 @@ def raster(X,Y,Q,U,V,cut,zb,um,vm,fgm,z3,u3,v3):
                 if qa<=0 or qb<=0 or qc<=0: continue
                 da,db,dc=cut[a],cut[b],cut[c]; mx=max(da,db,dc); mn=min(da,db,dc)
                 far=0
-                if mx-mn>.045*mx+.02:   # разрыв: за передним человеком тянем край дальнего человека
+                if mx-mn>ct*mx+.02:   # разрыв: за передним человеком тянем край дальнего человека
                     f_=a if da==mn else (b if db==mn else c)
                     if fgm[f_]==0: continue
                     far=1; nr=a if da==mx else (b if db==mx else c); uf=U[f_]+(U[f_]-U[nr])*2; vf=V[f_]+(V[f_]-V[nr])*2; qf=Q[f_]
@@ -61,8 +61,8 @@ class Room:
     def disp(s,k):
         b,a=s.PR[k]; d=np.maximum((s.D[k]-b)/a,.12); d=cv2.resize(d,(540,960),interpolation=1); T=s.TR[min(k,len(s.TR)-1)]; bg=s.planes(k,d)
         (cx_,y0),(_,y1),(_,yl)=cv2.perspectiveTransform(np.float32([[[616,150],[616,552],[616,600]]]),T)[0]/2; L_=float(np.median(d[int(yl)-4:int(yl)+8,int(cx_)-14:int(cx_)+14])); y0=max(0,int(y0))   # шнур лампы висит на глубине самой лампы
+        bx=cv2.perspectiveTransform(np.float32([[[485-k*.25,470-k*.1],[745+k*.25,672+k*.45]]]),T)[0]/2; qy,qx=slice(max(0,int(bx[0,1])),int(bx[1,1])),slice(max(0,int(bx[0,0])),int(bx[1,0])); lz=d[qy,qx]; ml=lz>bg[qy,qx]*1.13+.04; L_=float(np.percentile(lz[ml],75)) if ml.sum()>200 else L_; lz[cv2.morphologyEx(ml.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))>0]=L_   # лампа целиком на одной глубине
         d[y0:int(y1),max(0,int(cx_)-3):int(cx_)+4]=L_; s.cord=(int(cx_),int(y1))
-        bx=cv2.perspectiveTransform(np.float32([[[485,470],[745,672]]]),T)[0]/2; qy,qx=slice(max(0,int(bx[0,1])),int(bx[1,1])),slice(max(0,int(bx[0,0])),int(bx[1,0])); lz=d[qy,qx]; lz[lz>bg[qy,qx]*1.22+.05]=L_   # лампа целиком на одной глубине
         fg=d>bg*1.10+.05; s.lw=s.left
         d=np.where(fg,d,np.minimum(d,bg*1.02) if False else d); d=cv2.dilate(d,np.ones((3,3),np.uint8)); d=cv2.dilate(d,np.ones((3,3),np.uint8)); return d,bg,fg
     def cam(s,k,m,pan,tgt,i,phi=14.):   # m: приближение к часам, pan: 1 часы в точке tgt, 0 обычный кадр; phi: в начале камера стоит прямее к стене
@@ -76,10 +76,10 @@ class Room:
         if rg:
             D_=lambda n:cv2.dilate(fr.astype(np.uint8),cv2.getStructuringElement(2,(n+1,n+1)))>0
             lf=s.left>=bg*.995; near_=cv2.dilate((d>bg*1.035+.015).astype(np.uint8),np.ones((3,3),np.uint8))>0; rm=((D_(rg)&lf)|(D_(max(1,rg//4))&~lf&~near_))&~fd; q=np.where(rm,-1,q).astype(np.float32)   # кайма волос и рукавов не остаётся на стене
-        z3=np.zeros((H,W),np.float32); u3=np.full((H,W),-1,np.float32); v3=u3.copy(); raster(xy[...,0].astype(np.float32),xy[...,1].astype(np.float32),q,U,V,d,zb,um,vm,cv2.morphologyEx(fd.astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(2,(31,31))),z3,u3,v3); ok=(zb>0).astype(np.uint8); zf=zb.copy(); ok=cv2.erode(ok,np.ones((3,3),np.uint8)); sx,sy=img.shape[1]/W,img.shape[0]/H
+        z3=np.zeros((H,W),np.float32); u3=np.full((H,W),-1,np.float32); v3=u3.copy(); raster(xy[...,0].astype(np.float32),xy[...,1].astype(np.float32),q,U,V,d,zb,um,vm,cv2.morphologyEx(fd.astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(2,(31,31))),z3,u3,v3,.045+3*max(0,1-max(0,(mg-1.05)/.05))); ok=(zb>0).astype(np.uint8); zf=zb.copy(); ok=cv2.erode(ok,np.ones((3,3),np.uint8)); sx,sy=img.shape[1]/W,img.shape[0]/H
         o=cv2.remap(img,(um+.5)*sx-.5,(vm+.5)*sy-.5,cv2.INTER_CUBIC,borderMode=1)
         lo=cv2.resize(img,(w,h),interpolation=3); m=cv2.dilate(fg.astype(np.uint8),cv2.getStructuringElement(2,(35,35))); m=1-m.astype(np.float32); pl=fill(lo*m[...,None],m,np.zeros_like(m)); mm=cv2.GaussianBlur(m,(0,0),2)[...,None]*m[...,None]; pl=lo*mm+pl*(1-mm)   # стена, закрытая людьми
-        Z=1/bg; P=np.stack([(U-CX)/F*Z,(V-CY)/F*Z,Z],-1).astype(np.float32); xy,z=s.proj(P,C); q=np.where(z>.05,1/np.maximum(z,.05),-1).astype(np.float32); z2=np.zeros((H,W),np.float32); u2=np.full((H,W),-1,np.float32); v2=u2.copy(); raster(xy[...,0].astype(np.float32),xy[...,1].astype(np.float32),q,U,V,np.ones_like(bg),z2,u2,v2,np.zeros(bg.shape,np.uint8),z3*0,u3*0,v3*0)
+        Z=1/bg; P=np.stack([(U-CX)/F*Z,(V-CY)/F*Z,Z],-1).astype(np.float32); xy,z=s.proj(P,C); q=np.where(z>.05,1/np.maximum(z,.05),-1).astype(np.float32); z2=np.zeros((H,W),np.float32); u2=np.full((H,W),-1,np.float32); v2=u2.copy(); raster(xy[...,0].astype(np.float32),xy[...,1].astype(np.float32),q,U,V,np.ones_like(bg),z2,u2,v2,np.zeros(bg.shape,np.uint8),z3*0,u3*0,v3*0,.045)
         b_=cv2.remap(pl.astype(np.float32),(u2+.5)*w/W-.5,(v2+.5)*h/H-.5,1,borderMode=1); g=(z2>0).astype(np.float32); b_=b_ if g.min()>0 else fill(b_*g[...,None],g,z2*0)
         h3=((z3>0)&(z3>z2)&(ok==0)).astype(np.float32)
         if h3.max()>0:

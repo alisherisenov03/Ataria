@@ -138,7 +138,8 @@ if NR=='2':   # ужин: настоящая камера по глубине в
         w=ez((i-206)/34.)
         if w<=0: return im
         g=min(1,(i-206)/12.); a=im.copy(); ya_=np.linspace(0,1,1920,dtype=np.float32)[:,None,None]; ref=im[:300,100:140].mean((0,1))*(1-ya_)+im[-300:,100:140].mean((0,1))*ya_; m=(np.clip((95-np.arange(1080))/30.,0,1)*g)[None,:,None].astype(np.float32); a=a*(1-m)+ref*m
-        j=min(max(i,226),240)-226; R_=Br[j] if i>=226 else 295*(1+.0185*(240-i)); c=np.float32([534.5,By[j]+(226-i if i<226 else 0)*.4]); _,_,xy=cam2(i); q=xy-xy.mean(0); q*=R_/(np.linalg.norm(q[1]-q[2])+np.linalg.norm(q[0]-q[3]))*4*.5/k_*k_; s0=sq((0,0),R_); q=q*(2*R_/((np.linalg.norm(q[1]-q[2])+np.linalg.norm(q[0]-q[3]))/2)); return cv2.warpPerspective(a,cv2.getPerspectiveTransform(c+s0,(c+s0*(1-w)+q*w).astype(np.float32)),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
+        j=min(max(i,226),240)-226; R_=Br[j] if i>=226 else 295*(1+.0185*(240-i)); c=np.float32([534.5,By[j]+(226-i if i<226 else 0)*.4]); _,_,xy=cam2(i); s0=sq((0,0),R_*k_); q=(xy-np.float32([534.5,By[j]]))*(R_/Br[j]); a=cv2.copyMakeBorder(a,0,0,700,700,cv2.BORDER_REPLICATE)
+        return cv2.warpPerspective(a,cv2.getPerspectiveTransform(c+s0+np.float32([700,0]),(c+s0*(1-w)+q*w).astype(np.float32)),(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
 def zoom(a,z): M=np.float32([[z,0,540*(1-z)],[0,z,1000*(1-z)]]); return cv2.warpAffine(a,M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=1)
 P=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','24','-i','-','-i',W,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-af',f'volume={g}dB,alimiter=limit=.82:level=0','-ar','48000','-c:a','aac','-b:a','192k','-t',str(T),'-movflags','+faststart',O],stdin=subprocess.PIPE)
 for i in (map(int,os.environ['F'].split(',')) if 'F' in os.environ else range(int(T*24))):
