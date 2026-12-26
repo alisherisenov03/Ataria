@@ -1,0 +1,13 @@
+@font-face{font-family:M;src:url(fonts/montserrat-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-04FF}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{font-family:M;color:#2b2d33}
+.c{position:relative;overflow:hidden;background:#ece5da}.c>*{position:absolute}
+h1{font-weight:750;letter-spacing:-.035em;line-height:1.02;text-transform:uppercase}
+h1 span{display:block;background:linear-gradient(95deg,#3a5796,#14234d 75%);-webkit-background-clip:text;color:transparent}
+.pill{background:#17264f;color:#fff;border-radius:16px;font-weight:550}
+.bar{background:linear-gradient(100deg,#22386f,#121e42);color:#fff;border-radius:28px;display:flex;align-items:center}
+.bar div{flex:1;text-align:center;border-left:2px solid #ffffff40}.bar div:first-child{border:0}
+.bar b{display:block;font-weight:750;letter-spacing:-.02em}
+.tile{border-radius:26px;overflow:hidden;background:#17264f;color:#fff;box-shadow:0 14px 34px #3b2f1f40;border:4px solid #fff}
+.tile i{display:block;background-size:cover}
+.tile p{font-weight:600;text-align:center}
