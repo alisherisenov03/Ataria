@@ -61,7 +61,7 @@ def art(t):
 def shade(x):                                                # soft darkening behind captions that sit on white fabric
     if x['kind']!='sub' or not x.get('grad',1): return None
     y0=x.get('y',1560)+x.get('s',58)*.6*len(x['text']); yy=np.arange(H,dtype=np.float32); return (.62*np.exp(-np.abs((yy-y0)/300)**2.4))[:,None,None]
-TT=[(x['t'][0],x['t'][1],art(x),shade(x)) for x in P.get('titles',[])]
+TT=[(x['t'][0],x['t'][1],art(x),shade(x),x.get('ink')) for x in P.get('titles',[])]
 sm=lambda u:(lambda t:t*t*(3-2*t))(min(max(u,0),1))
 lg=Image.open(R+'ataria_logo_reference.jpg').convert('L'); lg=lg.crop(lg.point(lambda v:255*(v>90)).getbbox()); lg=lg.resize((560,int(560*lg.height/lg.width)),Image.LANCZOS)
 def endcard():
@@ -72,11 +72,11 @@ def frame(t):
     for c,a in zip(clips,T0):
         if a-1e-6<=t<a+c.dur or (c is clips[-1] and t>=a):
             f=c.at(min(t-a,c.dur-1/FPS)); x=c.c.get('x',0); im=f if im is None or x==0 else im*(1-sm((t-a)/x))+f*sm((t-a)/x)
-    K=[sm((t-a)/.45)*sm((b-t)/.3) for a,b,_,_ in TT]
-    for k,(_,_,_,gr) in zip(K,TT):
+    K=[sm((t-a)/.45)*sm((b-t)/.3) for a,b,*_ in TT]
+    for k,(_,_,_,gr,_) in zip(K,TT):
         if k>0 and gr is not None: im=im*(1-gr*k)
-    for k,(_,_,(m,sh),_) in zip(K,TT):
-        if k>0: im=im*(1-sh*k*.7); im=im*(1-m*k)+np.float32([246,252,255])*m*k
+    for k,(_,_,(m,sh),_,ink) in zip(K,TT):                    # ink 'dark': mocha text for light scenes, no shadow
+        if k>0: im=im if ink else im*(1-sh*k*.7); im=im*(1-m*k)+np.float32([44,34,62] if ink else [246,252,255])*m*k
     if P.get('end',True): e=sm((t-END+.45)/.5); im=im*(1-e)+EC*e
     return np.clip(im,0,255).astype(np.uint8)
 if ONLY:
