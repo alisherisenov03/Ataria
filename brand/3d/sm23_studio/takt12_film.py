@@ -134,6 +134,12 @@ if NR=='2':   # ужин: настоящая камера по глубине в
         L_=cv2.warpPerspective(S_,M@np.array([[n,0,(n-1)/2],[0,n,(n-1)/2],[0,0,1.]]),(1080,1920),flags=1,borderMode=0); o=o*(1-L_[...,4:5]*(1-L_[...,3:4])); o=o*(1-L_[...,3:4])+L_[...,:3]
         yy=np.arange(1920,dtype=np.float32)[:,None,None]; xx=np.arange(1080,dtype=np.float32)[None,:,None]; vg=1-.34*np.clip(1-yy/760,0,1)**1.6*np.clip((i-262)/70,0,1)-.16*np.clip(np.abs(xx-540)/540-.45,0,1)   # верх комнаты уходит в тень
         return np.clip(o*vg+GRN[i%6]*.75,0,255).astype(np.float32)
+    if 'GEN' in os.environ:   # после часов идёт заново снятый дубль: кадр 5 дубля = кадр 248 фильма
+        GL=rd(os.environ['GEN']); room3=room
+        def room(i):
+            k=i-248+5; y=ez((i-243)/9.)
+            b=np.clip(up(GL[min(max(k,0),len(GL)-1)])+GRN[i%6]*.45,0,255) if y>0 else 0
+            return (b if y>=1 else room3(i) if y<=0 else room3(i)*(1-y)+b*y).astype(np.float32)
     def turn(im,i):   # наши часы чуть заранее поворачиваются под угол стены
         w=ez((i-206)/34.)
         if w<=0: return im
