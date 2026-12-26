@@ -1,7 +1,7 @@
 """Уменьшает кадр и дорисовывает пустой фон слева/сверху/снизу (без ИИ): место под заголовок."""
 import cv2, numpy as np, os
 D=os.path.dirname(os.path.abspath(__file__))+'/../'
-for n,k,top in (('wave/53',.735,218)):
+for n,k,top in (('wave/53',.735,218),):
     im=cv2.imread(D+n.replace('/','/gen/fix/')+'.jpg').astype(np.float32); W,H=1800,2400
     im=cv2.resize(im,(int(W*k),int(H*k)),interpolation=cv2.INTER_AREA); h,w=im.shape[:2]; l,t=W-w,top*2; b=max(0,H-h-t)
     o=cv2.copyMakeBorder(im,t,b,l,0,cv2.BORDER_REPLICATE)[:H]
