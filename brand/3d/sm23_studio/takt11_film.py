@@ -59,7 +59,7 @@ def rd(v):
     print(v,len(L),c.get(5),'исправлено',n); return L
 LB=rd(VB)
 up=lambda f:(lambda a:cv2.addWeighted(a,1.35,cv2.GaussianBlur(a,(0,0),1.6),-.35,0))(cv2.resize(f,(1080,1920),interpolation=cv2.INTER_LANCZOS4)).astype(np.float32)
-q0=cv2.resize(cv2.imread(f'{DC}/f0240.png'),(720,1280)).astype(np.float32); w0=lambda a:np.array([a[60:380,300:660].reshape(-1,3).mean(0),a[900:1200,300:660].reshape(-1,3).mean(0)]).mean(0); GN=np.ones(3,np.float32); I0=248; TT=T-3.2; SHY=float(os.environ.get('SHY',0)); print('цвет',GN)
+q0=cv2.resize(cv2.imread(f'{DC}/f0240.png'),(720,1280)).astype(np.float32); w0=lambda a:np.array([a[60:380,300:660].reshape(-1,3).mean(0),a[900:1200,300:660].reshape(-1,3).mean(0)]).mean(0); GN=np.ones(3,np.float32); I0=int(os.environ.get('I0',262)); TT=T-3.2; SHY=float(os.environ.get('SHY',0)); print('цвет',GN)
 ROOM={   # часы, центр и радиус на первом кадре (1080x1920), яркость b,g,r, фото для резкости, перспектива стены
  '1':('grafit',(925,259),62,(.66,.68,.70),'s1',0),'2':('emal',(318,500),74,(.66,.72,.78),None,1),'3':('krem',None,87,(.62,.68,.74),None,0),
  '4':('mult',(545,322),56,(.70,.76,.86),'c4',0),'5':('voilok',(890,335),100,(1.0,1.0,1.0),'c5',0),'6':('guash',(890,335),98,(.80,.86,.90),'c6b',0)}
@@ -71,18 +71,26 @@ sq=lambda c,r:np.float32([[c[0]-r,c[1]-r],[c[0]+r,c[1]-r],[c[0]+r,c[1]+r],[c[0]-
 k_=1/.92; QT=np.float32([[PAD,PAD],[PAD+900,PAD],[PAD+900,PAD+900],[PAD,PAD+900]])   # вся картинка часов = радиус/0,92
 big=np.zeros((900+2*PAD,900+2*PAD,4),np.float32); big[PAD:-PAD,PAD:-PAD,:3]=rgb*al; big[PAD:-PAD,PAD:-PAD,3:]=al
 shd=cv2.GaussianBlur(np.roll(big[...,3],(34,(-30 if NR=='2' else 26)),(0,1)),(0,0),26)*.62
-if NR in '123':   # красная секундная стрелка: ровно 12, дальше тикает
-    def sec(j):
-        L_=np.zeros(big.shape[:2],np.float32); a=2*np.pi*j/60; u=np.array([np.sin(a),-np.cos(a)]); C=np.array([PAD+450]*2,float); p=lambda q:tuple(int(round(z*16)) for z in C+u*q*414); cv2.line(L_,p(-.17),p(.585),1.,7,16,4); cv2.circle(L_,p(0),17,1.,-1,16,4); return L_
-    SEC=[]
-    for j in range(9):
-        L_=sec(j); b_=big.copy(); sh_=cv2.GaussianBlur(np.roll(L_,(9,8),(0,1)),(0,0),5)*.4; b_[...,:3]*=(1-sh_[...,None]); c_=np.float32([38,40,190])*np.float32(tint); b_[...,:3]=b_[...,:3]*(1-L_[...,None])+c_*L_[...,None]; SEC.append(b_)
-else: SEC=[big]*9
+# секундная стрелка: в полночь на 12, дальше тик каждую секунду (быстрый шаг с лёгкой отдачей)
+SH_={'1':(.66,15,(38,40,205),19,0),'2':(.66,15,(36,38,195),19,0),'3':(.66,15,(36,38,195),19,0),'4':(.73,15,(95,48,22),0,.072),'5':(.61,24,(52,96,30),0,.072),'6':(.62,17,(38,46,196),0,.056)}[NR]
+_yy,_xx=np.mgrid[0:big.shape[0],0:big.shape[1]].astype(np.float32); _xx-=PAD+450; _yy-=PAD+450
+def SECF(i):
+    n=max(0,(i-240)/24.); j=int(n); f=(n-j)*24; st=0 if j==0 else j-1+(1.0 if f>=6 else [0,.45,1.05,1.14,1.05,.98][int(f)]); a=2*np.pi*st/60; ux,uy=np.sin(a),-np.cos(a); ln,wd,c,hub,cap=SH_
+    al_=(_xx*ux+_yy*uy)/414; pe=-_xx*uy+_yy*ux; w=wd/2*(1.0 if NR!='6' else 1)*np.clip(1.12-.32*al_/ln,.7,1.2)
+    if NR=='6': w=w*(1+.14*np.sin(al_*31)); pe=pe+2.2*np.sin(al_*13)
+    m=np.clip(w-np.abs(pe)+.5,0,1)*np.clip((ln-al_)*414,0,1)*np.clip((al_+.19)*414,0,1); r_=np.hypot(_xx,_yy)
+    if hub: m=np.maximum(m,np.clip(hub-r_,0,1))
+    if cap: m=m*np.clip(r_-cap*414,0,1)
+    m=m.astype(np.float32); sh=cv2.GaussianBlur(np.roll(m,(9,8),(0,1)),(0,0),6)*(.42 if NR!='6' else .12); c_=np.float32(c)[None,None]*np.float32(tint)
+    if NR=='5': c_=c_*(.80+.32*np.sin(al_*150+pe*.28))[...,None]          # витая пряжа
+    elif NR=='6': c_=c_*(1+.10*np.sin(pe*1.3+al_*5))[...,None]
+    else: c_=c_*(1.12-.30*np.clip(pe/wd+.5,0,1))[...,None]
+    b_=big.copy(); b_[...,:3]*=1-(sh*big[...,3])[...,None]; b_[...,:3]=b_[...,:3]*(1-m[...,None])+c_*m[...,None]; return b_
 if pers:   # часы на боковой стене уходят в перспективу
     f=1510.; vx,vy=606*2.16,340*2.16; cx=540.; d=np.array([vx-cx,0,f]); d/=np.linalg.norm(d); P0=np.array([(pc[0]-cx)/f,(pc[1]-vy)/f,1.]); rw=rc/f; pr=lambda q:[f*q[0]/q[2]+cx,f*q[1]/q[2]+vy]
     QN=np.float32([pr(P0+d*a*rw*k_+np.array([0,b*rw*k_,0])) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])
 else: QN=sq(pc,rc*k_)
-CN=np.float32(pc); Bf=np.arange(226,241,2); Br=np.interp(np.arange(226,241),Bf,[379.5,368.3,356.3,345,333.8,322.5,310.5,299.3])*295/299.3; By=np.interp(np.arange(226,241),Bf,[994.5,993.8,992.3,990,986.3,982.5,978,972.8])-5.5; Z1=299
+CN=np.float32(pc); Bf=np.arange(226,241,2); Br=np.interp(np.arange(226,241),Bf,[379.5,368.3,356.3,345,333.8,322.5,310.5,299.3])*295/299.3; By=np.interp(np.arange(226,241),Bf,[994.5,993.8,992.3,990,986.3,982.5,978,972.8])-5.5; Z1=int(os.environ.get('Z1',335))
 def view(i):
     j=min(max(i,226),240)-226; R_=Br[j]; c0=np.float32([534.5,By[j]]); Z0=R_/rc
     if i<=240: lz=np.log(Z0); 
@@ -94,6 +102,7 @@ if NR=='3':   # старые часы закрываем ровной стено
     for k in range(len(LB)):
         q=cv2.perspectiveTransform(np.float32([[pc,(pc[0]+rc,pc[1])]]),TR[k])[0]*(720/1080); R_=np.linalg.norm(q[1]-q[0])*1.32; x0,y0=int(q[0][0]),int(q[0][1]); Yy,Xx=np.mgrid[0:1280,0:720].astype(np.float32); d=np.hypot(Xx-x0,Yy-y0)/R_
         xa=max(0,int(x0-R_*1.02)); ya,yb=int(y0-R_),int(y0+R_); L=LB[k].astype(np.float32); top=cv2.GaussianBlur(L[ya-8:ya],(0,0),5).mean(0); bot=cv2.GaussianBlur(L[yb:yb+8],(0,0),5).mean(0); w=np.clip((Yy[...,None]-ya)/(yb-ya),0,1); fl=top[None]*(1-w)+bot[None]*w+np.random.default_rng(k).normal(size=(1280,720,1))*1.2; m_=np.clip((1-d)/.12,0,1)[...,None]; LB[k]=np.clip(L*(1-m_)+fl*m_,0,255).astype(np.uint8)
+YL={'1':400,'4':470,'5':540,'6':470}.get(NR,0); STM=np.repeat(np.clip((YL-np.arange(1920,dtype=np.float32))/70+.5,0,1)[:,None],1080,1)   # резкое фото только на стене, люди всегда из видео
 def pyr(a,q):   # уменьшаем без ряби
     while q<.5: a=cv2.pyrDown(a); q*=2
     return a
@@ -104,8 +113,8 @@ def room(i):
     if Z>=1.02 and Z<1.35: q=(1.35-Z)/.33; o=o*(1-q)+wp(up(LB[k]),H)*q
     if st_:
         q=max(0,min(1,(Z-1.5)/.8)); 
-        if q>0: o=o*(1-q)+wp(ST,H@TR[k]@sc(ST))*q
-    M=H@TR[k]@cv2.getPerspectiveTransform(QT,QN); q=cv2.perspectiveTransform(QT[None],M)[0]; sz=min(np.linalg.norm(q[0]-q[1]),np.linalg.norm(q[1]-q[2]))/900; b=SEC[min(8,max(0,(i-240)//24))]; n=1
+        if q>0: q=cv2.warpPerspective(STM,H@TR[k],(1080,1920),flags=1,borderMode=1)[...,None]*q; o=o*(1-q)+wp(ST,H@TR[k]@sc(ST))*q
+    M=H@TR[k]@cv2.getPerspectiveTransform(QT,QN); q=cv2.perspectiveTransform(QT[None],M)[0]; sz=min(np.linalg.norm(q[0]-q[1]),np.linalg.norm(q[1]-q[2]))/900; b=SECF(i); n=1
     S_=np.dstack([b,shd])
     while sz*n<.5: S_=cv2.pyrDown(S_); n*=2
     L_=cv2.warpPerspective(S_,M@np.array([[n,0,(n-1)/2],[0,n,(n-1)/2],[0,0,1.]]),(1080,1920),flags=1,borderMode=0); L_=cv2.GaussianBlur(L_,(0,0),.9) if Z<1.6 else L_
