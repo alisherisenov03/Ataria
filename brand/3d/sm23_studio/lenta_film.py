@@ -43,9 +43,11 @@ K=O[:-4]+'_k'; os.makedirs(K,exist_ok=True); IV,GO=(246,240,230,255),(236,208,16
 for s,n in SH:
     for f in range(0,n,ST):
         u=(c+f)/FPS; im=cv2.imread(f'{D}/{s}_{f:04d}.png'); im=cv2.resize(im,(1080,1920),interpolation=cv2.INTER_LANCZOS4)
-        if s=='l1': m.over(im,m.line('Кому-то',84,3,IV),540,330,ez((u-.5)/.5)*ez((A['l2']-.3-u)/.3))
-        if s=='l2': v=u-A['l2']; a=ez((v-.3)/.5)*ez((A['l3']-.3-u)/.3); m.over(im,m.line('очень повезёт',84,3,IV),540,330,a)
-        if s=='l4': v=u-z_ if (z_:=A['l4']) else 0; m.over(im,m.logo(560),540,330,ez((v-1.0)/.8)); m.over(im,m.line('С Новым годом!',78,3,GO),540,480,ez((v-1.6)/.8))
-        m.over(im,m.line('3D-визуализация',26,1,(205,205,205,255)),540,1862,.55); im=(im*ez(u/.35+.15)*(1-ez((u-(T-.4))/.4))).astype(np.uint8); cv2.imwrite(f'{K}/{i:04d}.jpg',im,[1,96]); i+=1
+        if s=='l3':   # текст только на свободном фоне, над бантом
+            v=u-A['l3']; q=ez((A['l4']-.25-u)/.3); m.over(im,m.line('Кому-то',88,3,IV),540,290,ez((v-.15)/.45)*q); m.over(im,m.line('очень повезёт',88,3,IV),540,405,ez((v-.75)/.45)*q)
+        if s=='l4':   # фон под логотипом чуть темнее, чтобы огоньки не мешали читать
+            v=u-A['l4']; h=np.clip((800-np.arange(1920))/640,0,1); k=h*h*(3-2*h)*.55*ez((v-.3)/1.6); im=(im*(1-k)[:,None,None]).astype(np.uint8)
+            m.over(im,m.logo(560),540,330,ez((v-1.0)/.8)); m.over(im,m.line('С Новым годом!',78,3,GO),540,480,ez((v-1.6)/.8))
+        m.over(im,m.line('3D-визуализация',26,1,(205,205,205,255)),540,1862,.55); im=(im*(.72+.28*ez(u/.35))*(1-ez((u-(T-.4))/.4))).astype(np.uint8); cv2.imwrite(f'{K}/{i:04d}.jpg',im,[1,96]); i+=1
     c+=n
 subprocess.run(['ffmpeg','-y','-v','error','-framerate',str(FPS/ST),'-i',K+'/%04d.jpg','-i',W,'-r','24','-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-af',f'volume={g}dB,alimiter=limit=.82:level=0','-ar','48000','-c:a','aac','-b:a','256k','-t',str(T),'-movflags','+faststart',O],check=True)
