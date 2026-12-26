@@ -4,7 +4,7 @@ import sys,os,math,numpy as np
 import nyfam as n
 from nyfam import V,un,ez,lerp,F,ST,FL,TZ,base,kn,table,candles,fw,tumhome,cake,l
 from scipy.interpolate import PchipInterpolator as PC
-q=math.sin; T=dict(a=8.0,b=6.0); CK=(60,0,0)
+q=math.sin; T=dict(a=8.0,b=float(os.environ.get("TB","6"))); CK=(60,0,0)
 def path(t,K,mm):
     ts=[k[0] for k in K]; f=lambda j:tuple(float(PC(ts,[k[j][i] for k in K])(t)) for i in range(3)); a=f(2); l.cam(0,f(1),a,mm,a,3.2,0)
 def S(t,a,b): return ez((t-a)/(b-a))
@@ -12,7 +12,7 @@ def a(t):
     base(max(3,10-int(t+1e-6)),.5); tumhome(); m,s,d,g,j=[F[k] for k in('mom','son','dad','dau','aje')]
     lift=S(t,4.5,5.1); go=S(t,4.9,7.2); put=S(t,7.1,7.7); tch=S(t,3.35,3.75)*(1-S(t,4.3,4.6)); lg=S(t,3.7,4.0)
     # мама: ягода на торт -> нос -> поднимает торт -> несёт -> ставит на стол
-    mx=lerp(46,128,go); my=lerp(48,40,go); w=S(t,4.9,5.3)*(1-S(t,6.9,7.3)); b=abs(q(t*5.4))*w; myaw=lerp(184,184-94,S(t,4.7,5.2))
+    mx=lerp(46,128,go); my=lerp(48,40,go); w=S(t,4.9,5.3)*(1-S(t,6.9,7.3)); b=abs(q(t*5.4))*w; myaw=lerp(184,268,S(t,4.6,5.2))
     see=S(t,2.2,2.7); lk=lerp(lerp(V(*CK)+V(0,0,20),s_nose(t),see),V(175,0,25),S(t,4.5,5.0)); m.set(mx,my,FL+2.2*b,myaw,12*(1-lift)+4,1.8*q(t*5.4)*w,look=lk,roll=6*tch)
     # сын: считает у экрана -> крадёт крем -> смеётся -> бежит рядом к столу
     r=S(t,4.7,6.4); c0=S(t,1.45,2.35); run=max(S(t,4.7,5.0)*(1-S(t,6.1,6.4)),S(t,1.4,1.6)*(1-S(t,2.2,2.4))); sx=lerp(lerp(49,BX,c0),108,r); sy=lerp(lerp(-60,BY,c0),-46,r); hop=2.6*abs(q(t*10))*run+2.4*abs(q(t*12))*lg*(1-S(t,4.4,4.6)); yaw=lerp(lerp(32,98,c0),-80,S(t,4.6,5.0)); yaw=lerp(yaw,-50,S(t,7.0,7.5))
@@ -20,7 +20,7 @@ def a(t):
     eat=S(t,2.7,3.1); nose=s.face(0,12.6,157.4)
     if t<4.7:
         rim=V(*CK)+V(13,-6,17); p=lerp(s.w(11,28,122),rim,S(t,2.0,2.45)); p=lerp(p,s.face(0,12.2,152.5),eat); p=lerp(p,s.w(14,24,100),S(t,3.8,4.2)) if t>3.8 else p
-        s.arm(1,p,un(lerp(V(-.9,.1,-.3),V(-.7,.0,.7),eat)),un(lerp(V(0,0,-1),V(-.7,0,-.7),eat)),(.12,1.1,1.2,1.25),'wrap',tip=True); s.arm(0,(27,-36,2.2),V(-.3,.9,0),V(0,0,-1)) if t<1.4 else s.rest(0)
+        s.arm(1,p,un(lerp(V(-.9,.1,-.3),V(-.7,.0,.7),eat)),un(lerp(V(0,0,-1),V(-.7,0,-.7),eat)),(.12,1.1,1.2,1.25),'wrap',tip=True,pole=V(.3,-.5,-1)); s.arm(0,(27,-36,2.2),V(-.3,.9,0),V(0,0,-1)) if t<1.4 else s.rest(0)
         if 2.4<t<3.1: n.ny.dyn(n.ny.ball('dab2',[p],1.0,n.C['white']))
     else: k=14*q(t*10)*run; s.rest(0,k); s.rest(1,-k)
     if t>3.6: n.ny.dyn(n.ny.ball('dab',[s.face(0,13.0,157.8)],1.1,n.C['white']))
@@ -34,7 +34,7 @@ def a(t):
     w=S(t,5.2,5.6); g.lap(0); clap(g,t) if w>.5 else g.lap(1); [j.arm(i,j.w((-1)**(i+1)*(13+8*w),32,99+16*w),j.dirw((-1)**(i+1)*-.2,1,.3*w),V(0,0,-1),(.2,)*4) for i in(0,1)]
     candles((1,1,1),t*12)
     path(t,[(0,(17,-122,37),(27,-14,28)),(1.4,(24,-134,39),(31,-12,29)),(3.3,(60,-190,46),(63,0,37)),(4.6,(65,-198,47),(68,0,37)),(6.8,(118,-226,45),(136,0,32)),(8,(140,-206,42),(160,4,30))],33)
-BX,BY=100,-8
+BX,BY=105,-8
 def s_nose(t): return V(BX-12,BY,28)
 def hands(m,c):
     ice=cake(*c,ice=True,ber=1); u,sd=m.dirw(0,1,0),m.dirw(1,0,0)
