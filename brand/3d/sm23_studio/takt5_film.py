@@ -49,12 +49,13 @@ IV,GO=(246,240,230,255),(236,208,160,255); rd=lambda f,k=1.0:np.clip(cv2.resize(
 P=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','24','-i','-','-i',W,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-af',f'volume={g}dB,alimiter=limit=.82:level=0','-ar','48000','-c:a','aac','-b:a','192k','-t',str(T),'-movflags','+faststart',O],stdin=subprocess.PIPE)
 for i in range(int(T*24)):
     u=i/24; x=ez((u-5.72)/.48)
-    if i<96: im=rd(f'{D}/o1_{i:04d}.png')
+    if i<72: im=rd(f'{D}/o1_{i:04d}.png')
+    elif i<118: im=rd(f'{DP}/b_{i:04d}.png')
     else:
         if x<1: im=rd(f'{DP}/p_{min(53,i-96):04d}.png')
         if x>0: e=rd(f'{DC}/f{i:04d}.png',1+.3*ez((u-10)/1.5)); im=e if x>=1 else im*(1-x)+e*x
     im=im.astype(np.uint8)
-    if i<96: m.over(im,m.line('До Нового года',88,3,IV),540,335,ez((u-.25)/.5)*ez((3.7-u)/.3))
+    if i<96: m.over(im,m.line('До Нового года',88,3,IV),540,335,ez((u-.25)/.5)*ez((3.35-u)/.35))
     for k in (3,2,1):
         v=u-(10-k)
         if 0<=v<1: m.over(im,m.line(str(k),150,0,(250,236,212,255)),540,1560,ez(v/.18)*ez((1-v)/.16))
