@@ -16,6 +16,13 @@ a=cv2.inpaint(a,m,9,cv2.INPAINT_TELEA);r=Image.fromarray(a)
 def ring(d,q):
     for cx,cy,t,sz in((1373,1850,'OFF',50),(1462,1741,'3',86)): d.text(q(cx*k,cy*k),t,font=F(sz,'Bold'),fill=(58,62,70),anchor='mm')
 patch((1350*k,1715*k,1485*k,1875*k),ring)
+# бренд: убираем COOK MACHINE с площадки на полосе, ставим ATARIA
+a=np.array(r).astype(np.float32);x0,x1=int(828*k),int(1078*k)
+for y in range(int(1026*k),int(1092*k)):
+    l=a[y,x0-6:x0].mean(0);yr=min(y+int(3*k),int(1066*k));e=a[yr,x1:x1+6].mean(0);w=np.linspace(0,1,x1-x0)[:,None];a[y,x0:x1]=l*(1-w)+e*w
+r=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+lg=Image.open('logo.png').getchannel('A');lw=int(212*k);lg=lg.resize((lw*4,int(lw*4*291/2234)),1);c=Image.new('L',(lw*4+80,lg.height+120),0);c.paste(lg,(40,60));c=c.rotate(-1.3,3).resize((c.width//4,c.height//4),1)
+r.paste(Image.new('RGB',c.size,(34,36,40)),(int(956*k)-c.width//2,int(1061*k)-c.height//2),c)
 B=Image.merge('RGBA',(*r.split(),B.getchannel('A')))
 al=np.array(B.getchannel('A'));al=cv2.erode(al,np.ones((3,3)),iterations=2);al=cv2.GaussianBlur(al,(0,0),1.3);B.putalpha(Image.fromarray(al));B.save(O+'body.png')
 def poly(pts,blur=2,rnd=0):
