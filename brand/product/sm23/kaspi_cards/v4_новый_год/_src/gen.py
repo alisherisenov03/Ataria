@@ -60,13 +60,15 @@ page(1, 1, f'''<div class="a wd" style="left:40px;top:40px;font-size:11px;color:
 <div class="a sm" style="left:40px;top:650px;font-size:12px;color:#fff;border:1px solid {G};border-radius:30px;padding:10px 20px;background:rgba(10,8,6,.35)">Гарантия 1 год</div>''', L('90deg', .8, 48))
 
 # 2 — Почему ATARIA
-rows = [('2000 Вт мощность', '1000–1500 Вт'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
-r = ''.join(f'''<div class="a" style="left:60px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(60,230,120,.75))">{ico('check', '#4ef08a', 20, 2.2)}</span>{a}</div>
-<div class="a" style="left:410px;top:{164+i*38}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:500;font-size:16px;color:#e4e4e4;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(255,70,70,.7))">{ico('cross', '#ff5a5a', 18, 2.2)}</span>{b}</div>''' for i, (a, b) in enumerate(rows))
+SUB = lambda t, c: f'<div style="font-weight:500;font-size:13px;line-height:1.2;margin-top:1px;color:{c}">{t}</div>'
+rows = [('2000 Вт мощность', '1000–1500 Вт'), ('<div>Металлические насадки'+SUB('тестораскатка и лапшерезка', '#f1d293')+'</div>', '<div>Пластиковые насадки'+SUB('раскатка и лапшерезка', '#bdbdbd')+'</div>'), ('Защита от перегрева', 'Нет защиты мотора'), ('Тихая работа', 'Шумит, дребезжит'), ('Двойная коробка', 'Мнётся в дороге'), ('Честная цена', 'Переплата за бренд')]
+TOP = (158, 189, 234, 265, 296, 327)
+r = ''.join(f'''<div class="a" style="left:60px;top:{TOP[i]}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(60,230,120,.75))">{ico('check', '#4ef08a', 20, 2.2)}</span>{a}</div>
+<div class="a" style="left:410px;top:{TOP[i]}px;display:flex;align-items:center;gap:12px;font-family:Man;font-weight:500;font-size:16px;color:#e4e4e4;text-shadow:0 1px 10px rgba(0,0,0,.7)"><span style="display:flex;filter:drop-shadow(0 0 6px rgba(255,70,70,.7))">{ico('cross', '#ff5a5a', 18, 2.2)}</span>{b}</div>''' for i, (a, b) in enumerate(rows))
 page(2, 2, f'''<div class="a wd" style="left:0;width:750px;text-align:center;top:30px;font-size:11px;color:#f2f2f2;text-shadow:0 1px 8px rgba(0,0,0,.7)">Почему выбирают</div>
 <div class="a" style="left:0;width:750px;text-align:center;top:46px"><span class="it" style="font-size:62px;line-height:1;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.55))">ATARIA</span></div>
 <div class="a" style="left:60px;top:131px;width:118px;height:16px;background:linear-gradient(180deg,#fff4d8 0%,#f1d293 50%,#d6aa60 100%);-webkit-mask:url({LOGO64}) left center/contain no-repeat;mask:url({LOGO64}) left center/contain no-repeat;filter:drop-shadow(0 1px 8px rgba(0,0,0,.6))"></div><div class="a cn" style="left:410px;top:130px;font-size:15px;letter-spacing:.2em;color:#d6d6d6;text-shadow:0 1px 10px rgba(0,0,0,.7)">Другие</div>
-<div class="a" style="left:375px;top:130px;width:1px;height:210px;background:rgba(255,255,255,.3)"></div>{r}''', L('180deg', .7, 60))
+<div class="a" style="left:375px;top:130px;width:1px;height:220px;background:rgba(255,255,255,.3)"></div>{r}''', L('180deg', .7, 60))
 
 # 3 — Дисплей и таймер
 page(3, 3, f'''<div class="a h1 sil sh" style="left:40px;top:66px;font-size:56px">Дисплей<br>и таймер</div>
