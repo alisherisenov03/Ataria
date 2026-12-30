@@ -1,5 +1,5 @@
 import cv2,numpy as np
-for n in('p1','p5'):
+for n in('p1','p5','p3'):
     im=cv2.imread(f'out/{n}.png',-1).astype(np.float32);H,W=im.shape[:2];c,a=im[...,:3],im[...,3]/255
     L=c.mean(2);sat=c.max(2)-c.min(2)
     sm=cv2.GaussianBlur(L,(0,0),6);body=np.clip((112-sm)/30,0,1)*(a>.9)          # матовый корпус
