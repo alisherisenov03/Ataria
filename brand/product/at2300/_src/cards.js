@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();await Promise.all(require('./cl.json').map(async k=>{const p=await b.newPage({viewport:{width:1500,height:1500}});await p.goto(`file://${process.cwd()}/c_${k}.html`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`out/c_${k}.png`})}));await b.close()})()
